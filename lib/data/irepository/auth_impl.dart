@@ -9,19 +9,16 @@ import '../../core/utils/logger.dart';
 import '../../presentation/utils/custom_toast_and_loader_component.dart';
 import '../../presentation/utils/toast_view.dart';
 
-class AuthImpl extends AuthRepo{
+class AuthImpl extends AuthRepo {
   @override
   Future<ApiResponse> signupApi({required Map<String, dynamic> data}) async {
     try {
-      final res = await apiService.post(
-        url: UrlConst.signUp,
-        body: data,
-      );
+      final res = await apiService.post(url: UrlConst.signUp, body: data);
 
       final ApiResponse response = ApiResponse.fromJson(res.data);
       if (response.isSuccess) {
         logger.i("Backend signup/login success: ${response.data}");
-        if(response.data['role']==2){
+        if (response.data['role'] == 2) {
           CustomToastMessage.showToast(response.message, ToastType.error);
           return ApiResponse(message: response.message);
         }
@@ -29,25 +26,95 @@ class AuthImpl extends AuthRepo{
       }
       return ApiResponse(message: response.message);
     } catch (e) {
-      logger.e("AuthImpl Error: $e");
+      logger.e("Signup Error: $e");
       rethrow;
     }
   }
 
   @override
   Future<ApiResponse> loginApi({required Map<String, dynamic> data}) {
-    // TODO: implement loginApi
-    throw UnimplementedError();
+    try {
+      final res = apiService.post(url: UrlConst.login, body: data);
+
+      return res.then((response) {
+        final ApiResponse apiResponse = ApiResponse.fromJson(response.data);
+        if (apiResponse.isSuccess) {
+          logger.i("login success: ${apiResponse.data}");
+          if (apiResponse.data['role'] == 2) {
+            CustomToastMessage.showToast(apiResponse.message, ToastType.error);
+            return ApiResponse(message: apiResponse.message);
+          }
+          return apiResponse;
+        }
+        return ApiResponse(message: apiResponse.message);
+      });
+    } catch (e) {
+      logger.e("Login Error: $e");
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ApiResponse<dynamic>> googleLoginApi({
+    required Map<String, dynamic> data,
+  }) {
+    try {
+      final res = apiService.post(url: UrlConst.login, body: data);
+
+      return res.then((response) {
+        final ApiResponse apiResponse = ApiResponse.fromJson(response.data);
+        if (apiResponse.isSuccess) {
+          logger.i("Google login success: ${apiResponse.data}");
+          return apiResponse;
+        }
+        return ApiResponse(message: apiResponse.message);
+      });
+    } catch (e) {
+      logger.e("Google login Error: $e");
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ApiResponse<dynamic>> appleLoginApi({required Map<String, dynamic> data}) {
+    try {
+      final res = apiService.post(url: UrlConst.login, body: data);
+
+      return res.then((response) {
+        final ApiResponse apiResponse = ApiResponse.fromJson(response.data);
+        if (apiResponse.isSuccess) {
+          logger.i("Apple login success: ${apiResponse.data}");
+          return apiResponse;
+        }
+        return ApiResponse(message: apiResponse.message);
+      });
+    } catch (e) {
+      logger.e("Apple login Error: $e");
+      rethrow;
+    }
   }
 
   @override
   Future<ApiResponse> forgotPasswordApi({required String email}) {
-    // TODO: implement forgotPasswordApi
-    throw UnimplementedError();
+    try {
+      final res = apiService.post(
+        url: UrlConst.forgotPassword,
+        body: {'email': email},
+      );
+
+      return res.then((response) {
+        final ApiResponse apiResponse = ApiResponse.fromJson(response.data);
+        if (apiResponse.isSuccess) {
+          logger.i("Forgot password success: ${apiResponse.message}");
+          return apiResponse;
+        }
+        return ApiResponse(message: apiResponse.message);
+      });
+    } catch (e) {
+      logger.e("Forgot password Error: $e");
+      rethrow;
+    }
   }
 
 
-
-
-  }
-
+}

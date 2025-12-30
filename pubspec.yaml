@@ -94,6 +94,20 @@ dependencies:
   #secret key file
   flutter_dotenv: ^6.0.0
 
+  # google sign in
+  google_sign_in: ^7.2.0
+
+  # apple sign in
+  sign_in_with_apple: ^7.0.1
+
+  # shimmer loading
+  skeletonizer: ^2.1.2
+
+#  app_boilerplate:
+#    git:
+#      url: https://github.com/Equitysoft/flutter-boilerplate-package.git
+#      ref: initial_setup
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

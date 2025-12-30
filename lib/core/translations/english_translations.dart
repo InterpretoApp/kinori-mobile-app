@@ -145,5 +145,9 @@ class English {
     StrConst.cancel: "Cancel",
     StrConst.noDataFound: "No Data Found",
 
+    /* -------------------- ERRORS -------------------- */
+    StrConst.errorAcceptTermsAndConditions: "Please accept Terms & Conditions",
+
+
   };
 }

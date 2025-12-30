@@ -146,6 +146,10 @@ class StrConst {
   static const String cancel = "cancel";
   static const String noDataFound = "no_data_found";
 
+  /* -------------------- ERRORS -------------------- */
+  static const String errorAcceptTermsAndConditions =
+      "error_accept_terms_and_conditions";
+
 
 
 }

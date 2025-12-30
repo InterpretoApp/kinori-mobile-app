@@ -71,6 +71,7 @@ class SignUpScr extends StatelessWidget {
                       keyboardType: TextInputType.emailAddress,
                       currentFocus: c.emailFocus,
                       nextFocus: c.passwordFocus,
+
                       prefixWidget: SvgIconComponent(
                         icon: AppAssets.emailIcon,
                         height: 18,
@@ -168,7 +169,7 @@ class SignUpScr extends StatelessWidget {
                   /// Sign Up Button
                   ButtonComponent(
                     StrConst.signUp.tr,
-                    onBtnPressed: c.onSignUp,
+                    onBtnPressed: c.signupApiCall,
                   ).paddingSymmetric(horizontal: 20.w),
 
                   25.h.verticalSpace,
@@ -206,12 +207,12 @@ class SignUpScr extends StatelessWidget {
                     children: [
                       _socialIcon(
                         icon: AppAssets.googleLogoIcon,
-                        onTap: c.onGoogleSignUp,
+                        onTap: c.googleSignUp,
                       ),
                       16.w.horizontalSpace,
                       _socialIcon(
                         icon: AppAssets.appleLogoIcon,
-                        onTap: c.onAppleSignUp,
+                        onTap: c.appleSignUp,
                         color: AppColors.borderColor,
                       ),
                     ],

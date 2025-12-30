@@ -30,7 +30,7 @@ class LottieLoader extends StatelessWidget {
                     ? context.theme.secondaryHeaderColor
                     : context.theme.primaryColor,
                 borderRadius: BorderRadius.circular(8.r)),
-            child: SpinKitCircle(
+            child: SpinKitCubeGrid(
               color: isPrimary
                   ? context.theme.primaryColor
                   : AppColors.whiteColor,

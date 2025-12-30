@@ -118,7 +118,7 @@ class LoginScr extends StatelessWidget {
                   25.h.verticalSpace,
 
                   /// Sign In Button
-                  ButtonComponent(StrConst.signIn.tr, onBtnPressed: c.onEmailLogin),
+                  ButtonComponent(StrConst.signIn.tr, onBtnPressed: c.loginWithEmailPassword),
 
                   25.h.verticalSpace,
 
@@ -152,12 +152,12 @@ class LoginScr extends StatelessWidget {
                     children: [
                       _socialIcon(
                         icon: AppAssets.googleLogoIcon,
-                        onTap: c.onGoogleLogin,
+                        onTap: c.loginWithGoogle,
                       ),
                       16.w.horizontalSpace,
                       _socialIcon(
                         icon: AppAssets.appleLogoIcon,
-                        onTap: c.onAppleLogin,
+                        onTap: c.loginWithApple,
                         color: AppColors.borderColor
                       ),
                     ],

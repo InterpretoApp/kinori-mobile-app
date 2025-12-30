@@ -19,5 +19,6 @@ class UrlConst {
   //user
   static String getUser = '${baseUrl}user/get-user';
   static String updateUser = '${baseUrl}user/update-user';
+  static String getUserInterests = '${baseUrl}interests/get-all-interests';
 
 }

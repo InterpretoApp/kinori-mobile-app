@@ -8,6 +8,8 @@ import 'package:flutter_kinori/presentation/home/home_scr.dart';
 import 'package:flutter_kinori/presentation/profile/profile_scr.dart';
 import 'package:get/get.dart';
 
+import '../../core/services/init_service.dart';
+
 class BottomNavigationCtrl extends GetxController{
   final int index;
   BottomNavigationCtrl({this.index = 0});
@@ -21,7 +23,7 @@ class BottomNavigationCtrl extends GetxController{
 
   init() async {
     bottomIndex.value = index;
-   // await app.getUserDetails();
+   await app.getUserDetails();
   }
 
   // Screens for each tab

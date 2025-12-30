@@ -1,29 +1,14 @@
+// To parse this JSON data, do
+//
+//     final userModel = userModelFromJson(jsonString);
+
+import 'dart:convert';
+
+UserModel userModelFromJson(String str) => UserModel.fromJson(json.decode(str));
+
+String userModelToJson(UserModel data) => json.encode(data.toJson());
 
 class UserModel {
-  User? user;
-  String token;
-  String apikey;
-
-  UserModel({
-     this.user,
-     this.token='',
-     this.apikey='',
-  });
-
-  factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
-    user: User.fromJson(json["user"]??{}),
-    token: json["token"]??'',
-    apikey: json["apikey"]??'',
-  );
-
-  Map<String, dynamic> toJson() => {
-    "user": user?.toJson(),
-    "token": token,
-    "apikey": apikey,
-  };
-}
-
-class User {
   int id;
   String email;
   String fName;
@@ -31,8 +16,9 @@ class User {
   int loginType;
   int role;
   int isOnboardingComplete;
+  UserAuth? userAuth;
 
-  User({
+  UserModel({
      this.id=0,
      this.email='',
      this.fName='',
@@ -40,9 +26,10 @@ class User {
      this.loginType=0,
      this.role=0,
      this.isOnboardingComplete=0,
+     this.userAuth,
   });
 
-  factory User.fromJson(Map<String, dynamic> json) => User(
+  factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
     id: json["id"]??0,
     email: json["email"]??'',
     fName: json["f_name"]??'',
@@ -50,6 +37,7 @@ class User {
     loginType: json["login_type"]??0,
     role: json["role"]??0,
     isOnboardingComplete: json["is_onboarding_complete"]??0,
+    userAuth: UserAuth.fromJson(json["user_auth"]??{}),
   );
 
   Map<String, dynamic> toJson() => {
@@ -60,5 +48,26 @@ class User {
     "login_type": loginType,
     "role": role,
     "is_onboarding_complete": isOnboardingComplete,
+    "user_auth": userAuth?.toJson(),
+  };
+}
+
+class UserAuth {
+  String apikey;
+  String token;
+
+  UserAuth({
+     this.apikey='',
+     this.token='',
+  });
+
+  factory UserAuth.fromJson(Map<String, dynamic> json) => UserAuth(
+    apikey: json["apikey"]??'',
+    token: json["token"]??'',
+  );
+
+  Map<String, dynamic> toJson() => {
+    "apikey": apikey,
+    "token": token,
   };
 }

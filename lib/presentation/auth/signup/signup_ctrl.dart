@@ -1,11 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
+import 'package:flutter_kinori/presentation/utils/toast_view.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import '../../../core/constants/api_response_constants.dart';
+import '../../../core/constants/string_constants.dart';
+import '../../../core/routes/app_routes.dart';
+import '../../../core/services/init_service.dart';
+import '../../../core/services/prefs_service.dart';
+import '../../../core/utils/logger.dart';
+import '../../../data/models/user_model.dart';
 import '../../../domain/repositories/auth_repo.dart';
 
 class SignUpCtrl extends GetxController {
   final AuthRepo authRepo;
+
   SignUpCtrl(this.authRepo);
+
   final emailCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
   final confirmPasswordCtrl = TextEditingController();
@@ -16,16 +29,178 @@ class SignUpCtrl extends GetxController {
 
   RxBool isTermsAccepted = false.obs;
 
-  void onSignUp() {
-    // TODO: Sign up API call
+  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  RxBool isGoogleSignInInitialized = false.obs;
+
+  /// Initialize Google Sign-In (required in v7+)
+  Future<void> _initializeGoogleSignIn() async {
+    try {
+      await _googleSignIn.initialize();
+      isGoogleSignInInitialized(true);
+    } catch (e) {
+      logger.e('Failed to initialize Google Sign-In: $e');
+      isGoogleSignInInitialized(false);
+    }
   }
 
-  void onGoogleSignUp() {
-    // TODO
+  /// Ensure Google Sign-In is initialized before use
+  Future<void> _ensureGoogleSignInInitialized() async {
+    if (!isGoogleSignInInitialized.value) {
+      await _initializeGoogleSignIn();
+    }
   }
 
-  void onAppleSignUp() {
-    // TODO
+  void signupApiCall() async {
+    CustomLoaderMessage.showLoader(false);
+    try {
+      if (isTermsAccepted.isFalse) {
+        CustomToastMessage.showToast(
+          StrConst.errorAcceptTermsAndConditions.tr,
+          ToastType.error,
+        );
+        return;
+      }
+
+      Map<String, dynamic> data = {
+        'email': emailCtrl.text.trim(),
+        'password': passwordCtrl.text.trim(),
+        'role': 1, // user role
+        'login_type': 1, //email
+      };
+
+      var response = await authRepo.signupApi(data: data);
+
+      if (response.isSuccess) {
+        app.setUser = UserModel.fromJson(response.data ?? {});
+
+        CustomLoaderMessage.hideLoader();
+        Get.offNamed(AppRoutes.profileSetupFlowScr);
+      } else {
+        CustomLoaderMessage.hideLoader();
+        CustomToastMessage.showToast(response.message, ToastType.error);
+      }
+    } catch (e) {
+      logger.e('signup api call error $e');
+      CustomToastMessage.showToast(e.toString(), ToastType.error);
+      CustomLoaderMessage.hideLoader();
+    }
+  }
+
+  void googleSignUp() async {
+  CustomLoaderMessage.showLoader(false);
+    try {
+      // Ensure Google Sign-In is initialized
+      await _ensureGoogleSignInInitialized();
+
+      if (!isGoogleSignInInitialized.value) {
+        CustomToastMessage.showToast("Google Sign-In is not available. Please try again.", ToastType.error);
+        CustomLoaderMessage.hideLoader();
+        return;
+      }
+
+      // Check if authenticate is supported on this platform
+      if (!_googleSignIn.supportsAuthenticate()) {
+        CustomToastMessage.showToast("Google Sign-In is not supported on this platform.", ToastType.error);
+        CustomLoaderMessage.hideLoader();
+        return;
+      }
+
+      // First sign out to ensure clean sign-in
+      await _googleSignIn.signOut();
+
+      // Use authenticate() instead of signIn() in v7+
+      final GoogleSignInAccount googleUser = await _googleSignIn.authenticate(
+        scopeHint: ['email', 'profile'],
+      );
+
+      // Get authentication tokens (now synchronous in v7+)
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
+      // Check if we have the required tokens
+      if (googleAuth.idToken == null) {
+        CustomToastMessage.showToast("Google sign-in failed. Please try again.", ToastType.error);
+        CustomLoaderMessage.hideLoader();
+        return;
+      }
+
+      final fullName = googleUser.displayName ?? "";
+      final email = googleUser.email;
+      final authToken = googleAuth.idToken;
+
+      Map<String, dynamic> data = {
+        'f_name': fullName,
+        'email': email,
+        'login_type': 2, // 2 for Google
+        'role': 1, // 1 for user
+        'token': authToken,
+      };
+
+      ApiResponse response = await authRepo.signupApi(data: data);
+
+      if (response.isSuccess) {
+        UserModel user = UserModel.fromJson(response.data);
+        app.setUser = user;
+        app.redirect();
+      } else {
+        CustomToastMessage.showToast(response.message, ToastType.error);
+        CustomLoaderMessage.hideLoader();
+      }
+    } on GoogleSignInException catch (e) {
+      logger.e("Google Sign-In error: ${e.code.name} - ${e.description}");
+      CustomToastMessage.showToast(e.toString(), ToastType.error);
+      CustomLoaderMessage.hideLoader();
+    } catch (e) {
+      logger.e("Google sign-in error: $e");
+      CustomToastMessage.showToast("Google sign-in failed. Please try again.", ToastType.error);
+      CustomLoaderMessage.hideLoader();
+    }
+  }
+
+  void appleSignUp() async{
+    CustomLoaderMessage.showLoader(false);
+    try {
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+
+      logger.d('apple credential: $credential');
+
+      if (credential.identityToken == null) {
+        CustomToastMessage.showToast("Apple sign-in failed. Please try again.", ToastType.error);
+        CustomLoaderMessage.hideLoader();
+        return;
+      }
+
+      final fullName =
+      "${credential.givenName ?? ""} ${credential.familyName ?? ""}".trim();
+      final email = credential.email ?? "";
+      final authToken = credential.userIdentifier;
+
+      Map<String, dynamic> data = {
+        'f_name': fullName,
+        'email': email,
+        'login_type': 3, // 3 for apple
+        'role': 1, // 1 for user
+        'token': authToken,
+      };
+
+      ApiResponse response = await authRepo.signupApi(data: data);
+
+      if (response.isSuccess) {
+        UserModel user = UserModel.fromJson(response.data);
+        app.setUser = user;
+        app.redirect();
+      } else {
+        CustomToastMessage.showToast(response.message, ToastType.error);
+        CustomLoaderMessage.hideLoader();
+      }
+    } catch (e) {
+      logger.e(e.toString());
+      CustomLoaderMessage.hideLoader();
+    }
   }
 
   @override

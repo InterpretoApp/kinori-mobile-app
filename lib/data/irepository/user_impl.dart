@@ -45,4 +45,23 @@ class UserImpl extends UserRepo{
     }
   }
 
+  @override
+  Future<ApiResponse<dynamic>> getUserInterests() async {
+    try {
+      final res = await apiService.get(
+        url: UrlConst.getUserInterests,
+      );
+
+      ApiResponse response = ApiResponse.fromJson(res.data);
+
+      if (response.isSuccess) {
+        return response;
+      }
+      return ApiResponse(message: response.message);
+    } catch (e) {
+      logger.e('Error get interests list: ${e.toString()}');
+      rethrow;
+    }
+  }
+
 }

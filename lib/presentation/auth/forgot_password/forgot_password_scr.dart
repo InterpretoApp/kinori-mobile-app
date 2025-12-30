@@ -86,7 +86,7 @@ class ForgotPasswordScr extends StatelessWidget {
             25.h.verticalSpace,
 
             /// Button
-            ButtonComponent(StrConst.sendEmail.tr, onBtnPressed: c.onSendMail),
+            ButtonComponent(StrConst.sendEmail.tr, onBtnPressed: c.forgotPasswordSendMail),
 
             25.h.verticalSpace,
           ],
