@@ -1,0 +1,148 @@
+class StrConst {
+
+  /* -------------------- LOGIN -------------------- */
+  static const String loginTitle = "login_title";
+  static const String loginSubtitle = "login_subtitle";
+  static const String emailLabel = "email_label";
+  static const String emailHint = "email_hint";
+  static const String passwordLabel = "password_label";
+  static const String passwordHint = "password_hint";
+  static const String forgotPassword = "forgot_password";
+  static const String signIn = "sign_in";
+  static const String orSignInWith = "or_sign_in_with";
+  static const String dontHaveAccount = "dont_have_account";
+  static const String signUp = "sign_up";
+
+  /* -------------------- SIGN UP -------------------- */
+  static const String signUpTitle = "sign_up_title";
+  static const String signUpSubtitle = "sign_up_subtitle";
+  static const String confirmPasswordLabel = "confirm_password_label";
+  static const String confirmPasswordHint = "confirm_password_hint";
+  static const String iAgreeTo = "i_agree_to";
+  static const String termsAndConditions = "terms_and_conditions";
+  static const String alreadyHaveAccount = "already_have_account";
+
+  /* -------------------- FORGOT PASSWORD -------------------- */
+  static const String forgotPasswordTitle = "forgot_password_title";
+  static const String forgotPasswordSubtitle = "forgot_password_subtitle";
+  static const String sendEmail = "send_email";
+
+  /* -------------------- RESET PASSWORD -------------------- */
+  static const String resetPasswordTitle = "reset_password_title";
+  static const String resetPasswordSubtitle = "reset_password_subtitle";
+  static const String newPasswordLabel = "new_password_label";
+  static const String newPasswordHint = "new_password_hint";
+  static const String confirmNewPasswordLabel = "confirm_new_password_label";
+  static const String resetPassword = "reset_password";
+  static const String backToLogin = "back_to_login";
+
+  /* -------------------- SELECT COUNTRY -------------------- */
+  static const String selectCountryTitle = "select_country_title";
+  static const String selectCountryTabHometown = "select_country_tab_hometown";
+  static const String selectCountryTabBirthplace = "select_country_tab_birthplace";
+  static const String selectCountryTabCurrentCity = "select_country_tab_current_city";
+  static const String selectCountryTabFamilyCity = "select_country_tab_family_city";
+
+  static const String selectCountryLabel = "select_country_label";
+  static const String selectCountryHint = "select_country_hint";
+
+  static const String selectStateLabel = "select_state_label";
+  static const String selectStateHint = "select_state_hint";
+
+  static const String selectCityLabel = "select_city_label";
+  static const String selectCityHint = "select_city_hint";
+
+  static const String next = "next";
+  static const String back = "back";
+
+  /* -------------------- SET LOCATION -------------------- */
+  static const String setLocationTitle = "set_location_title";
+  static const String yourLocationLabel = "your_location_label";
+  static const String edit = "edit";
+  static const String miles5 = "miles_5";
+  static const String miles10 = "miles_10";
+  static const String miles15 = "miles_15";
+  static const String cityWide = "city_wide";
+
+  /* -------------------- SET UP PROFILE -------------------- */
+  static const String setUpProfileTitle = "set_up_profile_title";
+  static const String fullNameLabel = "full_name_label";
+  static const String fullNameHint = "full_name_hint";
+  static const String shortIntroLabel = "short_intro_label";
+  static const String shortIntroHint = "short_intro_hint";
+  static const String selectYourInterest = "select_your_interest";
+
+  static const String interestArts = "interest_arts";
+  static const String interestMusic = "interest_music";
+  static const String interestFashion = "interest_fashion";
+  static const String interestFitness = "interest_fitness";
+  static const String interestFood = "interest_food";
+  static const String interestTravel = "interest_travel";
+  static const String interestSports = "interest_sports";
+  static const String interestTech = "interest_tech";
+  static const String interestNature = "interest_nature";
+
+  /* -------------------- LANGUAGE PREFERENCES -------------------- */
+  static const String languagePreferencesTitle = "language_preferences_title";
+  static const String languageHindi = "language_hindi";
+  static const String languageEnglishUk = "language_english_uk";
+  static const String languageEnglishUs = "language_english_us";
+  static const String languageSpanish = "language_spanish";
+  static const String languageFrench = "language_french";
+  static const String languageGerman = "language_german";
+  static const String languagePortuguese = "language_portuguese";
+  static const String languageArabic = "language_arabic";
+  static const String languageRussian = "language_russian";
+  static const String languageJapanese = "language_japanese";
+
+  static const String finish = "finish";
+
+/* -------------------- Bottom tabs -------------------- */
+  static const String tabHome = "tab_home";
+  static const String tabChat = "tab_chat";
+  static const String tabCommunity = "tab_community";
+  static const String tabGroups = "tab_groups";
+  static const String tabProfile = "tab_profile";
+
+  /* -------------------- PROFILE -------------------- */
+  static const String profileTitle = "profile_title";
+
+  /* -------------------- PROFILE ORIGIN DETAILS -------------------- */
+  static const String profileOriginTitle = "profile_origin_title";
+  static const String profileBornIn = "profile_born_in";
+  static const String profileGrewUpIn = "profile_grew_up_in";
+  static const String profileMovedTo = "profile_moved_to";
+
+
+  static const String profileMutualConnectionsTitle =
+      "profile_mutual_connections_title";
+  static const String profileMutualConnectionsMore =
+      "profile_mutual_connections_more";
+
+  /* -------------------- PROFILE LOCATIONS -------------------- */
+  static const String profileLocationLagos = "profile_location_lagos";
+  static const String profileLocationTampa = "profile_location_tampa";
+  static const String profileLocationSaoPaulo =
+      "profile_location_sao_paulo";
+
+  /* -------------------- PROFILE ACTIONS -------------------- */
+  static const String profileEditProfile = "profile_edit_profile";
+  static const String profileSafetyMode = "profile_safety_mode";
+  static const String profileChangePassword =
+      "profile_change_password";
+  static const String profileNotificationSettings =
+      "profile_notification_settings";
+  static const String profileDarkMode = "profile_dark_mode";
+  static const String profilePrivacyPolicy =
+      "profile_privacy_policy";
+  static const String profileTermsConditions =
+      "profile_terms_conditions";
+  static const String profileLogout = "profile_logout";
+  static const String profileLogoutTitle = "profile_logout_title";
+  static const String profileLogoutSubtitle = "profile_logout_subtitle";
+
+  static const String cancel = "cancel";
+
+
+
+}

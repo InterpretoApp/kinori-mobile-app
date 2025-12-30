@@ -1,0 +1,82 @@
+import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password_binding.dart';
+import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password_scr.dart';
+import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_binding.dart';
+import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_scr.dart';
+import 'package:flutter_kinori/presentation/chat/chat_binding.dart';
+import 'package:flutter_kinori/presentation/chat/chat_scr.dart';
+import 'package:flutter_kinori/presentation/community/community_binding.dart';
+import 'package:flutter_kinori/presentation/groups/groups_binding.dart';
+import 'package:flutter_kinori/presentation/home/home_binding.dart';
+import 'package:flutter_kinori/presentation/home/home_scr.dart';
+import 'package:flutter_kinori/presentation/profile/profile_binding.dart';
+import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_binding.dart';
+import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_scr.dart';
+import 'package:get/get.dart';
+import 'package:flutter_kinori/core/routes/app_routes.dart';
+import 'package:flutter_kinori/presentation/on_boarding_scr/on_boarding_binding.dart';
+import 'package:flutter_kinori/presentation/on_boarding_scr/on_boarding_scr.dart';
+import 'package:flutter_kinori/presentation/splash_scr/splash_binding.dart';
+import 'package:flutter_kinori/presentation/splash_scr/splash_scr.dart';
+
+import '../../presentation/auth/login/login_binding.dart';
+import '../../presentation/auth/login/login_scr.dart';
+import '../../presentation/auth/signup/signup_binding.dart';
+import '../../presentation/auth/signup/signup_scr.dart';
+
+class AppPages {
+  static Transition downUp = Transition.downToUp;
+  static Transition rightLeft = Transition.rightToLeft;
+  static Transition cupertino = Transition.cupertino;
+
+  static List<GetPage> pages = <GetPage>[
+    GetPage(
+      name: AppRoutes.splashScr,
+      page: () => SplashScr(),
+      binding: SplashBinding(),
+      transition: downUp,
+    ),
+    GetPage(
+      name: AppRoutes.onBoardingScr,
+      page: () => OnBoardingScr(),
+      binding: OnBoardingBinding(),
+      transition: downUp,
+    ),
+    GetPage(
+      name: AppRoutes.loginScr,
+      page: () => LoginScr(),
+      binding: LoginBinding(),
+      transition: downUp,
+    ),
+    GetPage(
+      name: AppRoutes.signUpScr,
+      page: () => SignUpScr(),
+      binding: SignUpBinding(),
+      transition: downUp,
+    ),
+    GetPage(
+      name: AppRoutes.forgotPasswordScr,
+      page: () => ForgotPasswordScr(),
+      binding: ForgotPasswordBinding(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.profileSetupFlowScr,
+      page: () => ProfileSetupScr(),
+      binding: ProfileSetupFlowBinding(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.bottomNavigationScr,
+      page: () => BottomNavigationScr(),
+      bindings: [
+        BottomNavigationBinding(),
+        HomeBinding(),
+        ChatBinding(),
+        CommunityBinding(),
+        GroupsBinding(),
+        ProfileBinding(),
+      ],
+      transition: rightLeft,
+    ),
+  ];
+}

@@ -1,0 +1,479 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_kinori/presentation/profile_setup_flow/setup_profile/setup_profile_scr.dart';
+import 'package:flutter_kinori/presentation/utils/app_switch.dart';
+import 'package:flutter_kinori/presentation/utils/button_component.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import '../../core/constants/app_assets.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/string_constants.dart';
+import '../../core/routes/app_routes.dart';
+import '../utils/common_appbar.dart';
+import '../utils/main_scaffold.dart';
+import '../utils/profile_chip.dart';
+import '../utils/svg_icon_component.dart';
+import 'profile_ctrl.dart';
+
+class ProfileScr extends StatelessWidget {
+  ProfileScr({super.key});
+
+  final ProfileCtrl c = Get.find<ProfileCtrl>();
+
+  @override
+  Widget build(BuildContext context) {
+    return MainScaffold(
+      appBar: CommonPageAppBar(
+        title: StrConst.profileTitle.tr,
+        actionIcon: AppAssets.notificationBellIcon,
+        onActionPressed: () {
+          // handle bell tap
+        },
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// Profile Image
+              ProfileAvatar(),
+
+              12.h.verticalSpace,
+
+              /// Name
+              Center(
+                child: Text(
+                  "John Mathew",
+                  style: context.textTheme.headlineLarge?.copyWith(
+                    fontSize: 20,
+                  ),
+                ),
+              ),
+
+              15.h.verticalSpace,
+
+              /// Location Chips
+              LocationChipRow(),
+
+              const SizedBox(height: 20),
+
+              /// Origin Section
+              OriginInfoCard(
+                bornIn: "Lagos",
+                grewUpIn: "Ibadan",
+                movedTo: "Orlando",
+                mutualCount: 3,
+                avatarImages: [
+                  AppAssets.tempProfileImg,
+                  AppAssets.tempProfileImg,
+                  AppAssets.tempProfileImg,
+                ],
+              ),
+              15.h.verticalSpace,
+
+              /// Menu Items
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor.withValues(
+                    alpha: Get.isDarkMode ? 0.1 : 0.3,
+                  ),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Column(
+                  children: [
+                    8.h.verticalSpace,
+                    ProfileMenuItem(
+                      icon: AppAssets.editProfileIcon,
+                      title: StrConst.profileEditProfile.tr,
+                      onTap: () {},
+                    ),
+                    ProfileDivider(),
+                    ProfileMenuItem(
+                      icon: AppAssets.safetyModeIcon,
+                      title: StrConst.profileSafetyMode.tr,
+                      onTap: () {},
+                    ),
+                    ProfileDivider(),
+                    ProfileMenuItem(
+                      icon: AppAssets.changePwLockIcon,
+                      title: StrConst.profileChangePassword.tr,
+                      onTap: () {},
+                    ),
+                    ProfileDivider(),
+                    ProfileMenuItem(
+                      icon: AppAssets.notificationSettingIcon,
+                      title: StrConst.profileNotificationSettings.tr,
+                      onTap: () {},
+                    ),
+                    ProfileDivider(),
+
+                    /// Dark Mode
+                    Obx(() {
+                      return ProfileMenuSwitch(
+                        icon: AppAssets.themeModeIcon,
+                        title: StrConst.profileDarkMode.tr,
+                        value: c.isDarkMode.value,
+                        onChanged: c.toggleDarkMode,
+                      );
+                    }),
+                    8.h.verticalSpace,
+                  ],
+                ),
+              ),
+              15.h.verticalSpace,
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor.withValues(
+                    alpha: Get.isDarkMode ? 0.1 : 0.3,
+                  ),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Column(
+                  children: [
+                    8.h.verticalSpace,
+                    ProfileMenuItem(
+                      icon: AppAssets.privacyPolicyIcon,
+                      title: StrConst.profilePrivacyPolicy.tr,
+                      onTap: () {},
+                    ),
+                    ProfileDivider(),
+                    ProfileMenuItem(
+                      icon: AppAssets.termsAndConditionsIcon,
+                      title: StrConst.profileTermsConditions.tr,
+                      onTap: () {},
+                    ),
+                    8.h.verticalSpace,
+                  ],
+                ),
+              ),
+
+              15.h.verticalSpace,
+
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor.withValues(
+                    alpha: Get.isDarkMode ? 0.1 : 0.3,
+                  ),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: ProfileMenuItem(
+                  icon: AppAssets.logoutIcon,
+                  title: StrConst.profileLogout.tr,
+                  isLogout: true,
+                  onTap: () async {
+                    await LogoutDialog.show();
+                  },
+                ),
+              ),
+
+              20.h.verticalSpace,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ProfileAvatar extends StatelessWidget {
+  const ProfileAvatar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Stack(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.infoColor, width: 2.5),
+            ),
+            child: CircleAvatar(
+              radius: 60,
+              backgroundColor: AppColors.subtitleColor,
+              backgroundImage: const AssetImage(AppAssets.tempProfileImg),
+            ),
+          ),
+          Positioned(
+            bottom: 6,
+            right: 8,
+            child: SvgIconComponent(icon: AppAssets.profileVerifiedLogoIcon),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class LocationChipRow extends StatelessWidget {
+  const LocationChipRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: List.generate(3, (index) {
+            final locations = [
+              StrConst.profileLocationLagos.tr,
+              StrConst.profileLocationTampa.tr,
+              StrConst.profileLocationSaoPaulo.tr,
+            ];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ProfileChip(
+                title: locations[index],
+                isSelected: false,
+                onTap: () {},
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+}
+
+class OriginInfoCard extends StatelessWidget {
+  final String bornIn;
+  final String grewUpIn;
+  final String movedTo;
+  final int mutualCount;
+  final List<String> avatarImages; // asset or network urls
+
+  const OriginInfoCard({
+    super.key,
+    required this.bornIn,
+    required this.grewUpIn,
+    required this.movedTo,
+    required this.mutualCount,
+    required this.avatarImages,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor.withValues(
+          alpha: Get.isDarkMode ? 0.1 : 0.3,
+        ),
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// Origin Title
+          Text(
+            StrConst.profileOriginTitle.tr,
+            style: context.textTheme.headlineSmall,
+          ),
+
+          5.h.verticalSpacingRadius,
+
+          /// Origin Text
+          RichText(
+            text: TextSpan(
+              style: context.textTheme.titleSmall?.copyWith(fontSize: 12),
+              children: [
+                TextSpan(text: "${StrConst.profileBornIn.tr}: "),
+                TextSpan(text: bornIn),
+                const TextSpan(text: " → "),
+                TextSpan(text: "${StrConst.profileGrewUpIn.tr}: "),
+                TextSpan(text: grewUpIn),
+                const TextSpan(text: " → "),
+                TextSpan(text: "${StrConst.profileMovedTo.tr}: "),
+                TextSpan(text: movedTo),
+              ],
+            ),
+          ),
+
+          10.h.verticalSpace,
+
+          /// Mutual Connection Title
+          Text(
+            StrConst.profileMutualConnectionsTitle.tr,
+            style: context.textTheme.headlineSmall,
+          ),
+
+          5.h.verticalSpace,
+
+          /// Mutual Avatars + Text
+          Row(
+            children: [
+              MutualAvatarStack(images: avatarImages),
+              5.w.horizontalSpace,
+              Expanded(
+                child: Text(
+                  "$mutualCount ${StrConst.profileMutualConnectionsMore.tr}",
+                  style: context.textTheme.titleSmall?.copyWith(fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class MutualAvatarStack extends StatelessWidget {
+  final List<String> images;
+
+  const MutualAvatarStack({super.key, required this.images});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 30,
+      width: (images.length * 22).toDouble(),
+      child: Stack(
+        children: List.generate(images.length, (index) {
+          return Positioned(
+            left: index * 14,
+            child: CircleAvatar(
+              radius: 15,
+              backgroundColor: Colors.white,
+              child: CircleAvatar(
+                radius: 14,
+                backgroundImage: AssetImage(images[index]),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class ProfileMenuItem extends StatelessWidget {
+  final String icon;
+  final String title;
+  final bool isLogout;
+  final VoidCallback? onTap;
+
+  const ProfileMenuItem({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.isLogout = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsetsGeometry.symmetric(horizontal: 15),
+      leading: SvgIconComponent(icon: icon, color: AppColors.svgIconColor),
+      title: Text(title, style: context.textTheme.bodyMedium),
+      trailing: isLogout
+          ? SizedBox()
+          : Icon(
+              Icons.arrow_forward_ios,
+              color: AppColors.svgIconColor,
+              size: 18,
+            ),
+      onTap: onTap,
+    );
+  }
+}
+
+class ProfileMenuSwitch extends StatelessWidget {
+  final String icon;
+  final String title;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const ProfileMenuSwitch({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.only(left: 15, right: 5),
+      leading: SvgIconComponent(icon: icon, color: AppColors.svgIconColor),
+      title: Text(title, style: context.textTheme.bodyMedium),
+      trailing: AppSwitch(value: value, onChanged: onChanged),
+    );
+  }
+}
+
+class ProfileDivider extends StatelessWidget {
+  const ProfileDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Divider(
+      color: AppColors.secondaryColor.withValues(alpha: 0.2),
+      thickness: 0.5,
+    );
+  }
+}
+
+class LogoutDialog extends StatelessWidget {
+  const LogoutDialog({super.key});
+
+  static Future<void> show() {
+    return Get.dialog(const LogoutDialog());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: AppColors.dialogBgColor,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SvgIconComponent(
+            icon: AppAssets.logoutIcon,
+            color: AppColors.primaryColor,
+            height: 45,
+          ),
+          10.h.verticalSpace,
+          Text(
+            StrConst.profileLogoutTitle.tr,
+            textAlign: TextAlign.center,
+            style: context.textTheme.headlineMedium,
+          ),
+          5.h.verticalSpace,
+          Text(
+            StrConst.profileLogoutSubtitle.tr,
+            textAlign: TextAlign.center,
+            style: context.textTheme.bodyMedium,
+          ),
+          5.h.verticalSpace,
+          Row(
+            children: [
+              Expanded(
+                child: OutlineButtonComponent(
+                  btnText: StrConst.cancel.tr,
+                  onBtnPressed: () {
+                    Get.back();
+                  },
+                ),
+              ),
+              6.w.horizontalSpace,
+              Expanded(
+                child: ButtonComponent(
+                  StrConst.profileLogout.tr,
+                  onBtnPressed: () {
+                    Get.offAllNamed(AppRoutes.loginScr);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ).paddingAll(20),
+    );
+  }
+}

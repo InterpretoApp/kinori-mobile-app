@@ -1,0 +1,147 @@
+import '../constants/string_constants.dart';
+
+class English {
+  static const Map<String, String> data = {
+
+    /* -------------------- LOGIN -------------------- */
+    StrConst.loginTitle: "Sign In to Connect With Your Kin",
+    StrConst.loginSubtitle:
+    "Find people nearby who share your hometown.",
+    StrConst.emailLabel: "Email",
+    StrConst.emailHint: "Enter your Email",
+    StrConst.passwordLabel: "Password",
+    StrConst.passwordHint: "Enter your Password",
+    StrConst.forgotPassword: "Forgot Password?",
+    StrConst.signIn: "Sign In",
+    StrConst.orSignInWith: "Or Sign In with",
+    StrConst.dontHaveAccount: "Don't have an Account?",
+    StrConst.signUp: "Sign Up",
+
+    /* -------------------- SIGN UP -------------------- */
+    StrConst.signUpTitle: "Sign Up and Discover Your Kin",
+    StrConst.signUpSubtitle:
+    "Sign up and discover people who share your roots, wherever you are.",
+    StrConst.confirmPasswordLabel: "Confirm Password",
+    StrConst.confirmPasswordHint: "Enter your Confirm Password",
+    StrConst.iAgreeTo: "I agree to",
+    StrConst.termsAndConditions: "Terms & Conditions",
+    StrConst.alreadyHaveAccount: "Already have an Account?",
+
+    /* -------------------- FORGOT PASSWORD -------------------- */
+    StrConst.forgotPasswordTitle: "Forgot Password",
+    StrConst.forgotPasswordSubtitle:
+    "We'll help you reconnect with your account.",
+    StrConst.sendEmail: "Send Email",
+
+    /* -------------------- RESET PASSWORD -------------------- */
+    StrConst.resetPasswordTitle: "Reset Your Password",
+    StrConst.resetPasswordSubtitle:
+    "Let's secure your account and bring you back to the circle you left.",
+    StrConst.newPasswordLabel: "New Password",
+    StrConst.newPasswordHint: "Enter your New Password",
+    StrConst.confirmNewPasswordLabel: "Confirm New Password",
+    StrConst.resetPassword: "Reset Password",
+    StrConst.backToLogin: "Back to Login",
+
+    /* -------------------- SELECT COUNTRY -------------------- */
+    StrConst.selectCountryTitle: "Select Country",
+    StrConst.selectCountryTabHometown: "Hometown",
+    StrConst.selectCountryTabBirthplace: "Birthplace",
+    StrConst.selectCountryTabCurrentCity: "Current City",
+    StrConst.selectCountryTabFamilyCity: "Family City",
+
+    StrConst.selectCountryLabel: "Select Country",
+    StrConst.selectCountryHint: "Select Your Country",
+
+    StrConst.selectStateLabel: "Select State",
+    StrConst.selectStateHint: "Select Your State",
+
+    StrConst.selectCityLabel: "Select City",
+    StrConst.selectCityHint: "Select Your City",
+
+    StrConst.next: "Next",
+    StrConst.back: "Back",
+
+    /* -------------------- SET LOCATION -------------------- */
+    StrConst.setLocationTitle: "Set Location",
+    StrConst.yourLocationLabel: "Your Location",
+    StrConst.edit: "Edit",
+    StrConst.miles5: "5 Miles",
+    StrConst.miles10: "10 Miles",
+    StrConst.miles15: "15 Miles",
+    StrConst.cityWide: "City Wide",
+
+    /* -------------------- SET UP PROFILE -------------------- */
+    StrConst.setUpProfileTitle: "Set Up Your Profile",
+    StrConst.fullNameLabel: "Full Name",
+    StrConst.fullNameHint: "Enter Your Full Name",
+    StrConst.shortIntroLabel: "Short Intro",
+    StrConst.shortIntroHint: "Describe your personality",
+    StrConst.selectYourInterest: "Select Your Interest",
+
+    StrConst.interestArts: "Arts",
+    StrConst.interestMusic: "Music",
+    StrConst.interestFashion: "Fashion",
+    StrConst.interestFitness: "Fitness",
+    StrConst.interestFood: "Food",
+    StrConst.interestTravel: "Travel",
+    StrConst.interestSports: "Sports",
+    StrConst.interestTech: "Tech",
+    StrConst.interestNature: "Nature",
+
+    /* -------------------- LANGUAGE PREFERENCES -------------------- */
+    StrConst.languagePreferencesTitle: "Language Preferences",
+    StrConst.languageHindi: "Hindi",
+    StrConst.languageEnglishUk: "English (UK)",
+    StrConst.languageEnglishUs: "English (US)",
+    StrConst.languageSpanish: "Spanish",
+    StrConst.languageFrench: "French",
+    StrConst.languageGerman: "German",
+    StrConst.languagePortuguese: "Portuguese",
+    StrConst.languageArabic: "Arabic",
+    StrConst.languageRussian: "Russian",
+    StrConst.languageJapanese: "Japanese",
+
+    StrConst.finish: "Finish",
+
+  /* -------------------- Bottom tabs -------------------- */
+    StrConst.tabHome: "Home",
+    StrConst.tabChat: "Chat",
+    StrConst.tabCommunity: "Community",
+    StrConst.tabGroups: "Groups",
+    StrConst.tabProfile: "Profile",
+
+    /* -------------------- PROFILE -------------------- */
+    StrConst.profileTitle: "Profile",
+
+    /* -------------------- PROFILE ORIGIN DETAILS -------------------- */
+    StrConst.profileOriginTitle: "Origin",
+    StrConst.profileBornIn: "Born in",
+    StrConst.profileGrewUpIn: "Grew up in",
+    StrConst.profileMovedTo: "Moved to",
+
+    StrConst.profileMutualConnectionsTitle: "Mutual Connections",
+    StrConst.profileMutualConnectionsMore:
+    " more mutual connections share your origin",
+
+    /* -------------------- PROFILE LOCATIONS -------------------- */
+    StrConst.profileLocationLagos: "Lagos",
+    StrConst.profileLocationTampa: "Tampa",
+    StrConst.profileLocationSaoPaulo: "São Paulo",
+
+    /* -------------------- PROFILE ACTIONS -------------------- */
+    StrConst.profileEditProfile: "Edit Profile",
+    StrConst.profileSafetyMode: "Safety Mode",
+    StrConst.profileChangePassword: "Change Password",
+    StrConst.profileNotificationSettings: "Notifications Settings",
+    StrConst.profileDarkMode: "Dark Mode",
+    StrConst.profilePrivacyPolicy: "Privacy Policy",
+    StrConst.profileTermsConditions: "Terms & Conditions",
+    StrConst.profileLogout: "Log Out",
+    StrConst.profileLogoutTitle: "Do you want to Log Out?",
+    StrConst.profileLogoutSubtitle: "Are you sure you want to log out",
+
+    StrConst.cancel: "Cancel",
+
+  };
+}
