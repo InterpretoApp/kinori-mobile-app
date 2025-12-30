@@ -10,7 +10,7 @@ import '../../core/utils/logger.dart';
 
 class UserImpl extends UserRepo{
   @override
-  Future<ApiResponse<dynamic>> getUserById({required int userId}) async {
+  Future<ApiResponse> getUserById({required int userId}) async {
     try {
       final res = await apiService.get(
         url: UrlConst.getUser,
@@ -28,7 +28,7 @@ class UserImpl extends UserRepo{
   }
 
   @override
-  Future<ApiResponse<dynamic>> updateUser({required int userId, Map<String, dynamic>? data}) async {
+  Future<ApiResponse> updateUser({required int userId, Map<String, dynamic>? data}) async {
     try {
       final res = await apiService.post(
         url: UrlConst.updateUser,

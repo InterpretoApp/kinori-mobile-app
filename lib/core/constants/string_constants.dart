@@ -141,7 +141,10 @@ class StrConst {
   static const String profileLogoutTitle = "profile_logout_title";
   static const String profileLogoutSubtitle = "profile_logout_subtitle";
 
+
+  /* -------------------- COMMON STRINGS -------------------- */
   static const String cancel = "cancel";
+  static const String noDataFound = "no_data_found";
 
 
 

@@ -3,7 +3,129 @@ import 'package:flutter_kinori/core/utils/logger.dart';
 import 'package:get/get.dart';
 import '../../../data/models/location_model.dart';
 
+import '../../../core/services/init_service.dart';
+import '../../../data/models/country_model.dart';
+import '../../../data/models/state_model.dart';
+import '../../../data/models/city_model.dart';
+
 class SelectCountryCtrl extends GetxController {
+  final chips = [
+    'Hometown',
+    'Birthplace',
+    'Current City',
+    'Family origin country',
+  ];
+
+  RxString activeChip = ''.obs;
+
+  /// Store location per chip
+  final RxMap<String, LocationModel> chipLocations =
+      <String, LocationModel>{}.obs;
+
+  /// Selected models (GLOBAL per active tab)
+  Rx<CountryModel?> selectedCountry = Rx(null);
+  Rx<StateModel?> selectedState = Rx(null);
+  Rx<CityModel?> selectedCity = Rx(null);
+
+  @override
+  void onInit() {
+    super.onInit();
+    for (final chip in chips) {
+      chipLocations[chip] = LocationModel();
+    }
+    activeChip.value = chips.first;
+  }
+
+  void switchChip(String chip) {
+    activeChip.value = chip;
+
+    /// restore previously selected values
+    final model = chipLocations[chip]!;
+    selectedCountry.value = model.countryModel;
+    selectedState.value = model.stateModel;
+    selectedCity.value = model.cityModel;
+  }
+
+  /// ---------------- COUNTRY ----------------
+  Future<void> selectCountry(CountryModel country) async {
+    selectedCountry.value = country;
+    selectedState.value = null;
+    selectedCity.value = null;
+
+    final model = chipLocations[activeChip.value]!;
+    model.countryModel = country;
+    model.stateModel = null;
+    model.cityModel = null;
+
+    await app.loadStates(country.id);
+    chipLocations.refresh();
+  }
+
+  /// ---------------- STATE ----------------
+  Future<void> selectState(StateModel state) async {
+    selectedState.value = state;
+    selectedCity.value = null;
+
+    final model = chipLocations[activeChip.value]!;
+    model.stateModel = state;
+    model.cityModel = null;
+
+    await app.loadCities(state.id);
+    chipLocations.refresh();
+  }
+
+  /// ---------------- CITY ----------------
+  void selectCity(CityModel city) {
+    selectedCity.value = city;
+    chipLocations[activeChip.value]!.cityModel = city;
+    chipLocations.refresh();
+  }
+
+  void clearCurrentTab() {
+    final chip = activeChip.value;
+    final model = chipLocations[chip];
+
+    if (model == null) return;
+
+    // Clear stored model
+    model.clear();
+
+    // Clear selected references
+    selectedCountry.value = null;
+    selectedState.value = null;
+    selectedCity.value = null;
+
+    // Clear dependent API lists
+    app.stateList.clear();
+    app.cityList.clear();
+
+    // Refresh UI
+    chipLocations.refresh();
+  }
+
+
+  bool get isNextEnabled {
+    final model = chipLocations[activeChip.value];
+    if (model == null) return false;
+
+    // Country & State are always required
+    if (model.countryModel == null || model.stateModel == null) {
+      return false;
+    }
+
+    // If city list is empty → city is NOT required
+    if (app.cityList.isEmpty) {
+      return true;
+    }
+
+    // If cities exist → city must be selected
+    return model.cityModel != null;
+  }
+
+}
+
+
+/*class SelectCountryCtrl extends GetxController {
   final chips = [
     'Hometown',
     'Birthplace',
@@ -77,5 +199,5 @@ class SelectCountryCtrl extends GetxController {
       }
     }
   }
-}
+}*/
 

@@ -141,7 +141,9 @@ class English {
     StrConst.profileLogoutTitle: "Do you want to Log Out?",
     StrConst.profileLogoutSubtitle: "Are you sure you want to log out",
 
+    /* -------------------- COMMON STRINGS -------------------- */
     StrConst.cancel: "Cancel",
+    StrConst.noDataFound: "No Data Found",
 
   };
 }

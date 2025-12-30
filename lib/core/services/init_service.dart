@@ -12,7 +12,12 @@ import 'package:flutter_kinori/core/utils/logger.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 
+import '../../data/irepository/country_state_city_impl.dart';
+import '../../data/models/city_model.dart';
+import '../../data/models/country_model.dart';
+import '../../data/models/state_model.dart';
 import '../../data/models/user_model.dart';
+import '../../domain/repositories/country_state_city_repo.dart';
 import '../../domain/repositories/user_repo.dart';
 
 final app = _InitService();
@@ -44,6 +49,16 @@ class _InitService {
   RxString currentSelectedLanguage = ''.obs;
 
   UserRepo userRepo = UserImpl();
+  CountryStateCityRepo countryStateCityRepo = CountryStateCityImpl();
+
+  RxBool isStateLoading = false.obs;
+  RxBool isCityLoading = false.obs;
+
+  /// Country / State / City Data
+  RxList<CountryModel> countryList = <CountryModel>[].obs;
+  RxList<StateModel> stateList = <StateModel>[].obs;
+  RxList<CityModel> cityList = <CityModel>[].obs;
+
 
 
   /// Initializes the service and required dependencies
@@ -60,7 +75,8 @@ class _InitService {
         // Uncomment if Bluetooth initialization is needed
         // bluetoothService.initialize(),
       ]);
-      await dotenv.load(fileName: ".env");
+     // await dotenv.load(fileName: ".env");
+      await loadCountries();
       logger.i('InitService initialized successfully');
     } catch (e, stackTrace) {
       logger.e('Initialization failed: $e',stackTrace);
@@ -134,4 +150,75 @@ class _InitService {
       _deviceId = 'Unknown';
     }
   }
+
+  Future<void> loadCountries() async {
+    try {
+      final res = await countryStateCityRepo.getCountryList();
+
+      if (res.isSuccess) {
+
+        final List<CountryModel> countries = List.from(
+          res.data.map((e) => CountryModel.fromJson(e)),
+        );
+
+        countryList.value = countries;
+        // loadStates(countries.first.id);
+
+        logger.i('Country list loaded: ${countryList.length}');
+      }
+    } catch (e, stackTrace) {
+      logger.e('Error loading country list: $e', stackTrace);
+    }
+  }
+
+  Future<void> loadStates(int countryId) async {
+    try {
+      isStateLoading.value = true;
+      stateList.clear();
+
+      final res = await countryStateCityRepo.getStateList(
+        countryId: countryId,
+      );
+
+      if (res.isSuccess) {
+        final List<StateModel> states = List.from(
+          res.data.map((e) => StateModel.fromJson(e)),
+        );
+
+        stateList.value = states;
+      }
+    } catch (e, stackTrace) {
+      logger.e('Error loading state list: $e', stackTrace);
+    } finally {
+      isStateLoading.value = false;
+    }
+  }
+
+
+  Future<void> loadCities(int stateId) async {
+    try {
+      isCityLoading.value = true;
+      cityList.clear();
+
+      final res = await countryStateCityRepo.getCityList(
+        stateId: stateId,
+      );
+
+      if (res.isSuccess) {
+        final List<CityModel> cities = List.from(
+          res.data.map((e) => CityModel.fromJson(e)),
+        );
+
+        cityList.value = cities;
+      }
+    } catch (e, stackTrace) {
+      logger.e('Error loading city list: $e', stackTrace);
+    } finally {
+      isCityLoading.value = false;
+    }
+  }
+
+
+
+
 }

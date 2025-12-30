@@ -3,8 +3,13 @@ import '../app_config/app_flavors.dart';
 class UrlConst {
 
   static String baseUrl = flavors.isDev
-      ? 'https://api.kinoriapp.com/'
-      : 'https://api.kinoriapp.com/';
+      ? 'https://api.kinoriapp.com/api/'
+      : 'https://api.kinoriapp.com/api/';
+
+  //country,state,city
+  static String getCountries = '${baseUrl}common-lists/get-all-countries';
+  static String getStates = '${baseUrl}common-lists/get-all-states';
+  static String getCities = '${baseUrl}common-lists/get-all-cities';
 
   //Auth
   static String login = '${baseUrl}auth/login';

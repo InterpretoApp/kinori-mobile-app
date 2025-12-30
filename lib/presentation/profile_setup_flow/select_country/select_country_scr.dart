@@ -1,9 +1,14 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/presentation/utils/main_scaffold.dart';
+import 'package:flutter_kinori/presentation/utils/text_field_component.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/services/init_service.dart';
 import '../../../core/utils/csc_picker/csc_picker.dart';
+import '../../../data/models/city_model.dart';
+import '../../../data/models/country_model.dart';
+import '../../../data/models/state_model.dart';
 import '../../utils/svg_icon_component.dart';
 import '../profile_setup_flow_ctrl.dart';
 import '../profile_setup_flow_scr.dart';
@@ -44,10 +49,7 @@ class SelectCountryScr extends StatelessWidget {
               25.h.verticalSpace,
 
               /// Earth Image
-              Image.asset(
-                AppAssets.earthImg,
-                height: 175.h,
-              ),
+              Image.asset(AppAssets.earthImg, height: 175.h),
 
               20.h.verticalSpace,
 
@@ -72,11 +74,10 @@ class SelectCountryScr extends StatelessWidget {
                 ),
               ),
 
-
               15.h.verticalSpace,
 
               /// CSC Picker with Custom Styling
-              Obx(() {
+              /*Obx(() {
                 final currentModel = c.chipLocations[c.activeChip.value]!;
                 return CSCPickerPlus(
                   key: c.pickerKey.value,
@@ -158,6 +159,85 @@ class SelectCountryScr extends StatelessWidget {
                     c.chipLocations.refresh();
                   },
                 );
+              }),*/
+              Obx(() {
+                final currentModel = c.chipLocations[c.activeChip.value]!;
+                return Column(
+                  children: [
+                    /// Country Dropdown
+                    DropdownFieldComponent(
+                      label: StrConst.selectCountryLabel.tr,
+                      hint: StrConst.selectCountryHint.tr,
+                      value: c.selectedCountry.value?.name,
+                      onTap: () {
+                        Get.dialog(
+                          LocationSearchDialog<CountryModel>(
+                            title: StrConst.selectCountryLabel.tr,
+                            hint: StrConst.selectCountryHint.tr,
+                            items: app.countryList,
+                            displayText: (e) => e.name,
+                          ),
+                        ).then((value) {
+                          if (value != null) {
+                            c.selectCountry(value);
+                          }
+                        });
+                      },
+                    ),
+
+                    15.h.verticalSpace,
+
+                    /// State Dropdown
+                    DropdownFieldComponent(
+                      label: StrConst.selectStateLabel.tr,
+                      hint: StrConst.selectStateHint.tr,
+                      value: c.selectedState.value?.name,
+                      onTap: c.selectedCountry.value == null
+                          ? null
+                          : () {
+                              Get.dialog(
+                                LocationSearchDialog<StateModel>(
+                                  title: StrConst.selectStateLabel.tr,
+                                  hint: StrConst.selectStateHint.tr,
+                                  items: app.stateList,
+                                  displayText: (e) => e.name,
+                                  isLoading: app.isStateLoading,
+                                ),
+                              ).then((value) {
+                                if (value != null) {
+                                  c.selectState(value);
+                                }
+                              });
+                            },
+                    ),
+
+                    15.h.verticalSpace,
+
+                    /// City Dropdown
+                    DropdownFieldComponent(
+                      label: StrConst.selectCityLabel.tr,
+                      hint: StrConst.selectCityHint.tr,
+                      value: c.selectedCity.value?.name,
+                      onTap: c.selectedState.value == null
+                          ? null
+                          : () {
+                              Get.dialog(
+                                LocationSearchDialog<CityModel>(
+                                  title: StrConst.selectCityLabel.tr,
+                                  hint: StrConst.selectCityHint.tr,
+                                  items: app.cityList,
+                                  displayText: (e) => e.name,
+                                  isLoading: app.isCityLoading,
+                                ),
+                              ).then((value) {
+                                if (value != null) {
+                                  c.selectCity(value);
+                                }
+                              });
+                            },
+                    ),
+                  ],
+                );
               }),
               15.h.verticalSpace,
 
@@ -167,9 +247,9 @@ class SelectCountryScr extends StatelessWidget {
                   StrConst.next.tr,
                   onBtnPressed: c.isNextEnabled
                       ? () {
-                    c.printAllSelectedLocations();  // Add this
-                    setupCtrl.next();               // Then proceed
-                  }
+                          // c.printAllSelectedLocations();  // Add this
+                          setupCtrl.next(); // Then proceed
+                        }
                       : null,
                 );
               }),
@@ -179,13 +259,9 @@ class SelectCountryScr extends StatelessWidget {
               Obx(() {
                 return TextButton(
                   onPressed: c.isNextEnabled ? c.clearCurrentTab : null,
-                  child: Text(
-                    'Clear',
-                    style: context.textTheme.titleMedium
-                  ),
+                  child: Text('Clear', style: context.textTheme.titleMedium),
                 );
               }),
-
 
               20.h.verticalSpace,
             ],
@@ -220,11 +296,17 @@ class OriginChip extends StatelessWidget {
               : Colors.transparent,
           borderRadius: BorderRadius.circular(30),
           border: isSelected
-              ? Border.all(color: app.isDarkMode()? AppColors.primaryColor:Colors.transparent)
+              ? Border.all(
+                  color: app.isDarkMode()
+                      ? AppColors.primaryColor
+                      : Colors.transparent,
+                )
               : Border.all(
-            color: app.isDarkMode()? AppColors.warmColor:AppColors.secondaryColor.withValues(alpha: 0.5),
-            width: 0.5,
-          ),
+                  color: app.isDarkMode()
+                      ? AppColors.warmColor
+                      : AppColors.secondaryColor.withValues(alpha: 0.5),
+                  width: 0.5,
+                ),
         ),
         child: Text(
           title,
@@ -232,8 +314,12 @@ class OriginChip extends StatelessWidget {
             fontSize: 12.sp,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             color: isSelected
-                ? app.isDarkMode()? AppColors.warmColor:AppColors.secondaryColor
-                :app.isDarkMode()? AppColors.warmColor: AppColors.secondaryColor.withValues(alpha: 0.7),
+                ? app.isDarkMode()
+                      ? AppColors.warmColor
+                      : AppColors.secondaryColor
+                : app.isDarkMode()
+                ? AppColors.warmColor
+                : AppColors.secondaryColor.withValues(alpha: 0.7),
           ),
         ),
       ),
@@ -241,12 +327,10 @@ class OriginChip extends StatelessWidget {
   }
 }
 
-
 class DropdownFieldComponent extends StatelessWidget {
   final String label;
   final String hint;
-  final VoidCallback onTap;
-  final String? prefixIcon;
+  final VoidCallback? onTap;
   final String? value;
 
   const DropdownFieldComponent({
@@ -254,71 +338,50 @@ class DropdownFieldComponent extends StatelessWidget {
     required this.label,
     required this.hint,
     required this.onTap,
-    this.prefixIcon,
     this.value,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDisabled = onTap == null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-        /// Label
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w500,
-            color: AppColors.secondaryColor,
-          ),
-        ),
-
-        6.h.verticalSpace,
-
-        /// Field container
+        Text(label, style: context.textTheme.labelLarge),
+        const SizedBox(height: 6),
         GestureDetector(
           onTap: onTap,
+          behavior: HitTestBehavior.opaque,
           child: Container(
-            height: 52.h,
-            padding: EdgeInsets.symmetric(horizontal: 14.w),
+            height: 48.h,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.secondaryColor.withOpacity(0.4),
-              ),
+              color: isDisabled
+                  ? app.isDarkMode()
+                        ? AppColors.whiteColor.withValues(alpha: 0.1)
+                        : AppColors.secondaryColor.withValues(alpha: 0.05)
+                  : null,
+              border: Border.all(color: AppColors.borderColor, width: 0.5),
             ),
             child: Row(
               children: [
-
-                /// Prefix icon
-                if (prefixIcon != null) ...[
-                  SvgIconComponent(
-                    icon: prefixIcon!,
-                    height: 18,
-                    width: 18,
-                    color: AppColors.secondaryColor,
-                  ),
-                  10.w.horizontalSpace,
-                ],
-
-                /// Value / Hint
+                SvgIconComponent(
+                  icon: AppAssets.earthLocationIcon,
+                  color: AppColors.svgIconColor,
+                  height: 20.h,
+                ),
+                10.w.horizontalSpace,
                 Expanded(
                   child: Text(
                     value?.isNotEmpty == true ? value! : hint,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: value?.isNotEmpty == true
-                          ? AppColors.secondaryColor
-                          : AppColors.secondaryColor.withOpacity(0.6),
-                    ),
+                    style: context.textTheme.bodySmall,
                   ),
                 ),
-
-                /// Arrow
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: 22,
+                  color: AppColors.svgIconColor,
                 ),
               ],
             ),
@@ -329,3 +392,132 @@ class DropdownFieldComponent extends StatelessWidget {
   }
 }
 
+class LocationSearchDialog<T> extends StatefulWidget {
+  final String title;
+  final String hint;
+  final List<T> items;
+  final String Function(T) displayText;
+  final RxBool? isLoading;
+
+  const LocationSearchDialog({
+    super.key,
+    required this.title,
+    required this.hint,
+    required this.items,
+    required this.displayText,
+    this.isLoading,
+  });
+
+  @override
+  State<LocationSearchDialog<T>> createState() =>
+      _LocationSearchDialogState<T>();
+}
+
+class _LocationSearchDialogState<T> extends State<LocationSearchDialog<T>> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  late List<T> filteredList;
+
+  @override
+  void initState() {
+    super.initState();
+    filteredList = widget.items;
+
+    _searchCtrl.addListener(() {
+      final query = _searchCtrl.text.toLowerCase();
+      setState(() {
+        filteredList = widget.items
+            .where((e) => widget.displayText(e).toLowerCase().contains(query))
+            .toList();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: AppColors.dialogBgColor,
+      insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: SizedBox(
+        height: 420.h,
+        child: Column(
+          children: [
+            /// Title
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(widget.title, style: context.textTheme.titleMedium),
+                InkWell(
+                  onTap: () => Get.back(),
+                  child: Icon(Icons.close, color: AppColors.svgIconColor),
+                ),
+              ],
+            ),
+
+            /// Search
+            TextFieldComponent(
+              _searchCtrl,
+              currentFocus: _searchFocusNode,
+              hintText: widget.hint,
+              hintTextStyle: context.textTheme.bodyMedium,
+              prefixWidget: Icon(
+                CupertinoIcons.search,
+                color: AppColors.svgIconColor,
+              ),
+            ),
+
+            10.h.verticalSpace,
+
+            /// List
+            Expanded(
+              child: Obx(() {
+                if (widget.isLoading?.value == true) {
+                  return const Center(
+                    child: SizedBox(
+                      height: 25,
+                      width: 25,
+                      child: CircularProgressIndicator(
+                        color: AppColors.primaryColor,
+                        strokeWidth: 2,
+                      ),
+                    ),
+                  );
+                }
+
+                if (filteredList.isEmpty) {
+                  return Center(
+                    child: Text(
+                      StrConst.noDataFound.tr,
+                      style: context.textTheme.bodyMedium,
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  itemCount: filteredList.length,
+                  itemBuilder: (_, index) {
+                    final item = filteredList[index];
+                    return InkWell(
+                      onTap: () => Navigator.pop(context, item),
+                      child: Text(
+                        widget.displayText(item),
+                        style: context.textTheme.bodyMedium,
+                      ).paddingSymmetric(vertical: 10.h),
+                    );
+                  },
+                );
+              }),
+            ),
+          ],
+        ).paddingAll(20),
+      ),
+    );
+  }
+}
