@@ -5,6 +5,8 @@ import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/domain/entities/onboarding_entity.dart';
 import 'package:flutter_kinori/core/routes/app_routes.dart';
 
+import '../../core/services/prefs_service.dart';
+
 class OnBoardingCtrl extends GetxController {
   final PageController pageController = PageController();
   RxInt currentIndex = 0.obs;
@@ -60,18 +62,22 @@ class OnBoardingCtrl extends GetxController {
 
   void onPageChanged(int index) => currentIndex.value = index;
 
-  void onNext() {
+  void onNext() async {
     if (currentIndex.value < pages.length - 1) {
       pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
     } else {
+      await prefs.isFirstStart(false);
       Get.offAllNamed(AppRoutes.loginScr);
     }
   }
 
-  void onSkip() => Get.offAllNamed(AppRoutes.loginScr);
+  void onSkip() async{
+    await prefs.isFirstStart(false);
+    Get.offAllNamed(AppRoutes.loginScr);
+  }
 
   @override
   void onClose() {

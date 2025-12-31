@@ -2,6 +2,10 @@ class AppAssets {
 
   static const String baseImgPath = "assets/images";
   static const String baseIcnPath = "assets/icons";
+  static const String styles = 'assets/styles';
+
+  // Map style
+  static const String gMapsDefaultStyle = '$styles/g_maps.txt';
 
   // Images Here
   static const String appNameLogoImg = "$baseImgPath/app_name_logo.png";
@@ -25,6 +29,7 @@ class AppAssets {
   static const String appleLogoIcon = "$baseIcnPath/apple_logo_icon.svg";
   static const String earthLocationIcon = "$baseIcnPath/earth_location_icon.svg";
   static const String locationMarkerIcon = "$baseIcnPath/location_marker_icon.svg";
+  static const String locationMarkerImg = "$baseImgPath/location_marker_icon.png";
   static const String personIcon = "$baseIcnPath/person_icon.svg";
   static const String textDescriptionIcon = "$baseIcnPath/text_description_icon.svg";
 

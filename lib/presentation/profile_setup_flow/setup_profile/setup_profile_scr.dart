@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/app_assets.dart';
+import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/setup_profile/setup_profile_ctrl.dart';
 import 'package:flutter_kinori/presentation/utils/main_scaffold.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
@@ -150,9 +151,9 @@ class SetupProfileScr extends StatelessWidget {
                 return Wrap(
                   spacing: 8.w,
                   runSpacing: 8.h,
-                  children: c.interests.map((interest) {
+                  children: app.userInterestsList.map((interest) {
                     return ProfileChip(
-                      title: interest,
+                      title: interest.interest,
                       isSelected: c.selectedInterests.contains(interest),
                       onTap: () => c.toggleInterest(interest),
                     );

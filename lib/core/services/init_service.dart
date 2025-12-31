@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'package:android_id/android_id.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_kinori/core/services/prefs_service.dart';
 import 'package:flutter_kinori/core/theme/app_themes.dart';
@@ -20,8 +23,12 @@ import '../../data/models/state_model.dart';
 import '../../data/models/user_model.dart';
 import '../../domain/repositories/country_state_city_repo.dart';
 import '../../domain/repositories/user_repo.dart';
+import '../../firebase_options.dart';
 import '../../presentation/utils/custom_toast_and_loader_component.dart';
 import '../../presentation/utils/toast_view.dart';
+import '../constants/api_response_constants.dart';
+import '../constants/app_assets.dart';
+import '../network/api_client.dart';
 
 final app = _InitService();
 
@@ -49,6 +56,8 @@ class _InitService {
     prefs.saveUser(user);
   }
 
+  bool isIosNtfVrnCnt = false;
+
   RxString currentSelectedLanguage = ''.obs;
 
   UserRepo userRepo = UserImpl();
@@ -72,14 +81,17 @@ class _InitService {
       await prefs.initialize();
       isDarkMode.value = prefs.getThemeMode();
       initLogger();
-
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
       await Future.wait([
         _getPackageInfo(),
         _getDeviceInfo(),
         // Uncomment if Bluetooth initialization is needed
         // bluetoothService.initialize(),
       ]);
-     // await dotenv.load(fileName: ".env");
+      mapStyle = await rootBundle.loadString(AppAssets.gMapsDefaultStyle);
+     await dotenv.load(fileName: ".env");
       await loadUserInterests();
       await loadCountries();
       logger.i('InitService initialized successfully');
@@ -119,23 +131,37 @@ class _InitService {
 
   Future<void> redirect() async {
     try {
+      final isFirstStart = await prefs.isFirstStart();
       userModel.value = await prefs.fetchUser();
-      if (userModel().id > 0) {
-        final isFirstStart = await prefs.isFirstStart();
-       // initNotification();
-        if (isFirstStart) {
-          await Get.offAllNamed(AppRoutes.onBoardingScr);
-        }else if(!(userModel().isOnboardingComplete==0)) {
-          await Get.offAllNamed(AppRoutes.profileSetupFlowScr);
-        }else {
-            await Get.offAllNamed(AppRoutes.bottomNavigationScr);
-        }
+
+      if (isFirstStart) {
+        // 🔥 First install → Onboarding
+        Get.offAllNamed(AppRoutes.onBoardingScr);
+
+      } else if (userModel().id == 0) {
+        // ❌ Not logged in
+        Get.offAllNamed(AppRoutes.loginScr);
+
+      } else if (userModel().isOnboardingComplete == 0) {
+        // 🟡 Logged in but profile setup incomplete
+        Get.offAllNamed(AppRoutes.profileSetupFlowScr);
+
       } else {
-        await Get.offAllNamed(AppRoutes.loginScr);
+        // ✅ Logged in & completed everything
+        Get.offAllNamed(AppRoutes.bottomNavigationScr);
       }
-    } on Exception catch (e) {
-      logger.e("", e, StackTrace.current);
+    } catch (e, s) {
+      logger.e("Redirect error", e, s);
     }
+  }
+
+
+
+  Future<void> logout() async {
+    prefs.removeUser();
+    addFcmTokenApi(isLogout: true);
+    prefs.fetchUser();
+    logger.i('logout user: ${userModel.toJson()}');
   }
 
   Future<void> getUserDetails() async {
@@ -187,6 +213,9 @@ class _InitService {
       } else if (Platform.isIOS) {
         final iosInfo = await deviceInfoPlugin.iosInfo;
         _deviceId = iosInfo.identifierForVendor ?? 'Unknown';
+        isIosNtfVrnCnt = getDifference(
+          versionValue: iosInfo.systemVersion.toString(),
+        );
         logger.i('iOS Device - ID: $_deviceId');
       } else {
         _deviceId = 'Unsupported Platform';
@@ -195,6 +224,55 @@ class _InitService {
     } catch (e, stackTrace) {
       logger.e('Failed to get device info: $e', stackTrace);
       _deviceId = 'Unknown';
+    }
+  }
+
+  bool getDifference({required String versionValue}) {
+    String v1 = versionValue;
+    String v2 = '15.0.0';
+    int version1Number = getExtendedVersionNumber(v1);
+    int version2Number = getExtendedVersionNumber(v2);
+    return version1Number < version2Number;
+  }
+
+  static int getExtendedVersionNumber(String version) {
+    List versionCells = version.split('.');
+    versionCells = versionCells.map((i) => int.parse(i)).toList();
+    return versionCells[0] * 10000 + versionCells[1] * 100 + versionCells[2];
+  }
+
+  Future<void> addFcmTokenApi({bool isLogout = false}) async {
+    try {
+      String fcmToken = '0';
+      if (!isLogout) {
+        fcmToken = await FirebaseMessaging.instance.getToken() ?? '0';
+      }
+      String id = '';
+      logger.w('FCM TOKEN ====> $fcmToken');
+      if (Platform.isAndroid) {
+        final androidInfo = await DeviceInfoPlugin().androidInfo;
+        id = androidInfo.id;
+      } else {
+        final iosDeviceInfo = await DeviceInfoPlugin().iosInfo;
+        id = iosDeviceInfo.identifierForVendor ?? '';
+        isIosNtfVrnCnt = getDifference(
+          versionValue: iosDeviceInfo.systemVersion.toString(),
+        );
+        logger.d('ios version: ${iosDeviceInfo.systemVersion.toString()}');
+        logger.d('isIosNtfVrnCnt: $isIosNtfVrnCnt');
+      }
+      Map<String, dynamic> body = {
+        'user_id':  userModel().id,
+        'fcm_token': fcmToken,
+        'device_id': id,
+      };
+      var response = await apiService.post(url: 'addFcmTokenApiEndPoint', body: body);
+      ApiResponse res = ApiResponse.fromJson(response.data);
+      if (!res.isSuccess) {
+        throw res.message;
+      }
+    } catch (e) {
+      logger.e(e);
     }
   }
 

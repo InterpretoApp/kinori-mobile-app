@@ -27,6 +27,14 @@ class SelectCountryCtrl extends GetxController {
   Rx<StateModel?> selectedState = Rx(null);
   Rx<CityModel?> selectedCity = Rx(null);
 
+  Map<String, int> addressTypeMap = {
+    'Hometown': 1,
+    'Birthplace': 2,
+    'Current City': 3,
+    'Family origin country': 4,
+  };
+
+
   @override
   void onInit() {
     super.onInit();
@@ -102,6 +110,27 @@ class SelectCountryCtrl extends GetxController {
     // Refresh UI
     chipLocations.refresh();
   }
+
+  List<Map<String, dynamic>> buildAddressPayload() {
+    final List<Map<String, dynamic>> payload = [];
+
+    chipLocations.forEach((chip, location) {
+      if (location.countryModel == null ||
+          location.stateModel == null) {
+        return; // skip incomplete tabs
+      }
+
+      payload.add({
+        'address_type': addressTypeMap[chip],
+        'country_id': location.countryModel!.id,
+        'state_id': location.stateModel!.id,
+        'city_id': location.cityModel?.id, // nullable (important)
+      });
+    });
+
+    return payload;
+  }
+
 
 
   bool get isNextEnabled {

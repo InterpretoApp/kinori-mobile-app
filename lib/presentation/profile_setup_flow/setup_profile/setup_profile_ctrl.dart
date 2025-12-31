@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/data/models/user_interests_model.dart';
 import 'package:get/get.dart';
 import 'package:image_cropper/image_cropper.dart';
 
@@ -28,9 +29,9 @@ class SetupProfileCtrl extends GetxController {
     'Nature',
   ];
 
-  RxList<String> selectedInterests = <String>[].obs;
+  RxList<UserInterestsModel> selectedInterests = <UserInterestsModel>[].obs;
 
-  void toggleInterest(String value) {
+  void toggleInterest(UserInterestsModel value) {
     selectedInterests.contains(value)
         ? selectedInterests.remove(value)
         : selectedInterests.add(value);

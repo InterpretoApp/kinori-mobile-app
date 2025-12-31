@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,8 +8,16 @@ plugins {
 //    id("com.google.gms.google-services")
 }
 
+val envProperties = Properties()
+val envFile = rootProject.file(".env")
+
+if (envFile.exists()) {
+    envProperties.load(FileInputStream(envFile))
+}
+
+
 android {
-    namespace = "com.example.flutter_kinori"
+    namespace = "com.kinori.app"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -22,7 +33,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.flutter_kinori"
+        applicationId = "com.kinori.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 25
@@ -30,6 +41,9 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
+
+        manifestPlaceholders["GOOGLE_MAPS_API_KEY_ANDROID"] =
+            envProperties.getProperty("GOOGLE_MAPS_API_KEY_ANDROID") ?: ""
     }
 
     buildTypes {
@@ -55,6 +69,8 @@ android {
         create("prod") {
             dimension = "environment"
             resValue("string", "app_name", "Kinori")
+            manifestPlaceholders["GOOGLE_MAPS_API_KEY_ANDROID"] =
+                envProperties.getProperty("GOOGLE_MAPS_API_KEY_ANDROID") ?: ""
         }
     }
 }

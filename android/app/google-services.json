@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "643891502538",
+    "project_id": "kinori-30122025",
+    "storage_bucket": "kinori-30122025.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:643891502538:android:b4106e15eea123639ec333",
+        "android_client_info": {
+          "package_name": "com.kinori.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "643891502538-c7shauvluttgtmdc0up7jhrppp5r8vcv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kinori.app",
+            "certificate_hash": "4726de7ef727112a3633968232fbb0cae24c7c56"
+          }
+        },
+        {
+          "client_id": "643891502538-sbp5qkq4jv31eabdcvooqla04nq8aslj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkge22Da3yjx9OUFXdjxYxUo8n8tebRBU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "643891502538-sbp5qkq4jv31eabdcvooqla04nq8aslj.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "643891502538-iihksa7pm5r58s7ue1ubkradhf60pdqm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.kinori.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

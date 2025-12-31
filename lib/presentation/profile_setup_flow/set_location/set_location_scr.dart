@@ -6,6 +6,7 @@ import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_kinori/presentation/utils/text_field_component.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/string_constants.dart';
 import '../../../core/services/init_service.dart';
@@ -54,16 +55,40 @@ class SetLocationScr extends StatelessWidget {
                 children: [
                   /// Map View
                   Container(
-                    height: context.height*0.6,
+                    height: context.height * 0.6,
                     margin: EdgeInsetsGeometry.symmetric(horizontal: 10.w),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      color: app.isDarkMode()? Colors.black: Colors.grey.shade200,
+                      color: app.isDarkMode()
+                          ? Colors.black
+                          : Colors.grey.shade200,
                     ),
-                    child: const Center(
-                      child: Text(
-                        'Map View',
-                      ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Obx(() {
+                        return GoogleMap(
+                          style: app.mapStyle,
+                          initialCameraPosition: CameraPosition(
+                            target: c.currentLatLng.value,
+                            zoom: 14,
+                          ),
+                          myLocationEnabled: true,
+                          myLocationButtonEnabled: false,
+                          zoomControlsEnabled: false,
+                          mapToolbarEnabled: false,
+                          markers: c.markers,
+                          onMapCreated: (controller) {
+                            c.mapController = controller;
+                          },
+                          onCameraIdle: () {
+                            c.getAddressFromLatLng();
+                          },
+                          onCameraMove: (position) {
+                            c.currentLatLng.value = position.target;
+                            c.updateMarker();
+                          },
+                        );
+                      }),
                     ),
                   ),
 
@@ -73,13 +98,18 @@ class SetLocationScr extends StatelessWidget {
                     right: 0,
                     bottom: 0,
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 15.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 20.w,
+                        vertical: 15.h,
+                      ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.only(
                           topLeft: Radius.circular(15),
                           topRight: Radius.circular(15),
                         ),
-                        color: AppColors.whiteColor.withValues(alpha: app.isDarkMode()? 0.1: 0.9),
+                        color: AppColors.whiteColor.withValues(
+                          alpha: app.isDarkMode() ? 0.1 : 0.9,
+                        ),
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -110,7 +140,7 @@ class SetLocationScr extends StatelessWidget {
                               ],
                               selectedIndex: c.selectedRadius.value,
                               onChanged: (index) =>
-                              c.selectedRadius.value = index,
+                                  c.selectedRadius.value = index,
                             );
                           }),
 
@@ -151,7 +181,7 @@ class SetLocationScr extends StatelessWidget {
 class LocationInfoCard extends StatelessWidget {
   final VoidCallback? onEdit;
 
-  LocationInfoCard({super.key,this.onEdit});
+  LocationInfoCard({super.key, this.onEdit});
 
   final SetLocationCtrl c = Get.find<SetLocationCtrl>();
 
@@ -170,12 +200,14 @@ class LocationInfoCard extends StatelessWidget {
               ),
             ),
             InkWell(
-              onTap: (){
-                  c.addressFocusNode.requestFocus();
+              onTap: () {
+                c.addressFocusNode.requestFocus();
               },
               child: Text(
                 StrConst.edit.tr,
-                style: context.textTheme.headlineSmall?.copyWith(fontSize: 10.sp),
+                style: context.textTheme.headlineSmall?.copyWith(
+                  fontSize: 10.sp,
+                ),
               ),
             ),
           ],
@@ -199,7 +231,9 @@ class LocationInfoCard extends StatelessWidget {
             ),
             5.w.horizontalSpace,
             Expanded(
-              child: TextFieldComponent(c.addressController, currentFocus: c.addressFocusNode,
+              child: TextFieldComponent(
+                c.addressController,
+                currentFocus: c.addressFocusNode,
                 hintText: StrConst.yourLocationLabel.tr,
               ),
             ),
@@ -228,7 +262,7 @@ class RadiusSelector extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: List.generate(
         options.length,
-            (index) => GestureDetector(
+        (index) => GestureDetector(
           onTap: () => onChanged(index),
           child: Stack(
             children: [
@@ -240,7 +274,9 @@ class RadiusSelector extends StatelessWidget {
                   border: Border.all(
                     color: selectedIndex == index
                         ? AppColors.primaryColor
-                        : app.isDarkMode()? AppColors.warmColor: AppColors.secondaryColor.withValues(alpha: 0.5),
+                        : app.isDarkMode()
+                        ? AppColors.warmColor
+                        : AppColors.secondaryColor.withValues(alpha: 0.5),
                   ),
                   color: selectedIndex == index
                       ? AppColors.primaryColor.withValues(alpha: 0.15)
@@ -252,8 +288,12 @@ class RadiusSelector extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: selectedIndex == index
-                        ? app.isDarkMode()? AppColors.warmColor: AppColors.secondaryColor
-                        :app.isDarkMode()? AppColors.warmColor: AppColors.secondaryColor.withValues(alpha: 0.7),
+                        ? app.isDarkMode()
+                              ? AppColors.warmColor
+                              : AppColors.secondaryColor
+                        : app.isDarkMode()
+                        ? AppColors.warmColor
+                        : AppColors.secondaryColor.withValues(alpha: 0.7),
                   ),
                 ),
               ),

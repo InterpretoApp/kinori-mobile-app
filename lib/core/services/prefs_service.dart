@@ -114,6 +114,11 @@ class _PrefService {
     }
   }
 
+  /// Removes user data
+  Future<void> removeUser() async {
+    await removeValue(PrefKeys.user);
+  }
+
   /// Saves user data
   Future<void> saveUser(UserModel user) async {
     await setValue(key: PrefKeys.user, value: jsonEncode(user.toJson()));

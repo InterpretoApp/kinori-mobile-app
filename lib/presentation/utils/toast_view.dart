@@ -106,7 +106,7 @@ class _SlideToastState extends State<SlideToast> with TickerProviderStateMixin {
           child: Container(
             width: 0.8.sw, // Responsive width (80% of screen width)
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-            margin: EdgeInsets.symmetric(horizontal: 0.1.sw), // Center horizontally
+            // margin: EdgeInsets.symmetric(horizontal: 0.1.sw), // Center horizontally
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12.r),
               color: backgroundColor,

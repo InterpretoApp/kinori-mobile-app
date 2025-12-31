@@ -19,6 +19,8 @@ class SignUpCtrl extends GetxController {
 
   SignUpCtrl(this.authRepo);
 
+  final formKey = GlobalKey<FormState>();
+
   final emailCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
   final confirmPasswordCtrl = TextEditingController();
@@ -35,7 +37,9 @@ class SignUpCtrl extends GetxController {
   /// Initialize Google Sign-In (required in v7+)
   Future<void> _initializeGoogleSignIn() async {
     try {
-      await _googleSignIn.initialize();
+      await _googleSignIn.initialize(
+        serverClientId: "643891502538-h0mqhpvfk4ifnlac9ihoh0u0segkqu6b.apps.googleusercontent.com"
+      );
       isGoogleSignInInitialized(true);
     } catch (e) {
       logger.e('Failed to initialize Google Sign-In: $e');
@@ -58,6 +62,7 @@ class SignUpCtrl extends GetxController {
           StrConst.errorAcceptTermsAndConditions.tr,
           ToastType.error,
         );
+        CustomLoaderMessage.hideLoader();
         return;
       }
 
@@ -74,7 +79,7 @@ class SignUpCtrl extends GetxController {
         app.setUser = UserModel.fromJson(response.data ?? {});
 
         CustomLoaderMessage.hideLoader();
-        Get.offNamed(AppRoutes.profileSetupFlowScr);
+        app.redirect();
       } else {
         CustomLoaderMessage.hideLoader();
         CustomToastMessage.showToast(response.message, ToastType.error);
@@ -110,6 +115,7 @@ class SignUpCtrl extends GetxController {
 
       // Use authenticate() instead of signIn() in v7+
       final GoogleSignInAccount googleUser = await _googleSignIn.authenticate(
+
         scopeHint: ['email', 'profile'],
       );
 
@@ -141,6 +147,7 @@ class SignUpCtrl extends GetxController {
         UserModel user = UserModel.fromJson(response.data);
         app.setUser = user;
         app.redirect();
+        CustomLoaderMessage.hideLoader();
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
         CustomLoaderMessage.hideLoader();
@@ -160,6 +167,7 @@ class SignUpCtrl extends GetxController {
     CustomLoaderMessage.showLoader(false);
     try {
       final credential = await SignInWithApple.getAppleIDCredential(
+
         scopes: [
           AppleIDAuthorizationScopes.email,
           AppleIDAuthorizationScopes.fullName,
@@ -193,6 +201,7 @@ class SignUpCtrl extends GetxController {
         UserModel user = UserModel.fromJson(response.data);
         app.setUser = user;
         app.redirect();
+        CustomLoaderMessage.hideLoader();
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
         CustomLoaderMessage.hideLoader();

@@ -17,6 +17,8 @@ class LoginCtrl extends GetxController {
   final AuthRepo authRepo;
   LoginCtrl(this.authRepo);
 
+  final formKey = GlobalKey<FormState>();
+
   final emailCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
 
@@ -48,7 +50,9 @@ class LoginCtrl extends GetxController {
   /// Initialize Google Sign-In (required in v7+)
   Future<void> _initializeGoogleSignIn() async {
     try {
-      await _googleSignIn.initialize();
+      await _googleSignIn.initialize(
+          serverClientId: "643891502538-h0mqhpvfk4ifnlac9ihoh0u0segkqu6b.apps.googleusercontent.com"
+      );
       isGoogleSignInInitialized(true);
     } catch (e) {
       logger.e('Failed to initialize Google Sign-In: $e');
@@ -149,6 +153,7 @@ class LoginCtrl extends GetxController {
         UserModel user = UserModel.fromJson(response.data);
         app.setUser = user;
         app.redirect();
+        CustomLoaderMessage.hideLoader();
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
         CustomLoaderMessage.hideLoader();
@@ -198,6 +203,7 @@ class LoginCtrl extends GetxController {
         UserModel user = UserModel.fromJson(response.data);
         app.setUser = user;
         app.redirect();
+        CustomLoaderMessage.hideLoader();
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
         CustomLoaderMessage.hideLoader();

@@ -86,6 +86,8 @@ dependencies:
 
   # google map
   google_maps_flutter: ^2.14.0
+  geolocator: ^14.0.2
+  geocoding: ^4.0.0
 
   # image picker and cropper
   image_picker: ^1.2.1
@@ -102,6 +104,20 @@ dependencies:
 
   # shimmer loading
   skeletonizer: ^2.1.2
+
+  # permissions
+  permission_handler: ^12.0.1
+
+  #firebase
+  firebase_core: ^4.3.0
+  firebase_messaging: ^16.1.0
+
+  #notificatio
+  flutter_local_notifications: ^19.5.0
+
+  core_validation: any
+  core_datetime: any
+
 
 #  app_boilerplate:
 #    git:
@@ -134,6 +150,8 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/styles/
+    - .env
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -10,6 +10,9 @@ import '../../utils/toast_view.dart';
 class ForgotPasswordCtrl extends GetxController {
   final AuthRepo authRepo;
   ForgotPasswordCtrl(this.authRepo);
+
+  final formKey = GlobalKey<FormState>();
+
   final emailCtrl = TextEditingController();
 
   final emailFocus = FocusNode();
