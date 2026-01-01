@@ -1,0 +1,12 @@
+dependency_overrides:
+  core_validation:
+    git:
+      url: https://github.com/Equitysoft/flutter-boilerplate-package.git
+      path: packages/core_validation
+      ref: initial_setup
+
+  core_datetime:
+    git:
+      url: https://github.com/Equitysoft/flutter-boilerplate-package.git
+      path: packages/core_datetime
+      ref: initial_setup
