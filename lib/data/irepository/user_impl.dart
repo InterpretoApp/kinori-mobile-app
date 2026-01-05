@@ -30,17 +30,22 @@ class UserImpl extends UserRepo{
   @override
   Future<ApiResponse> updateUser({required int userId, Map<String, dynamic>? data}) async {
     try {
-      final res = await apiService.post(
+      final res = await apiService.put(
         url: UrlConst.updateUser,
         body: {'user_id': userId, if (data != null) ...data},
+        options: Options(
+          contentType: 'multipart/form-data',
+        ),
       );
       ApiResponse response = ApiResponse.fromJson(res.data);
       if (response.isSuccess) {
         return response;
       }
+
       return ApiResponse(message: response.message);
     } catch (e) {
-      logger.e('Error get user by id: ${e.toString()}');
+
+      logger.e('Error get update user: ${e.toString()}');
       rethrow;
     }
   }

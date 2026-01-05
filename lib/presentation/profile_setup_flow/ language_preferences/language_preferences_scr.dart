@@ -117,9 +117,12 @@ class LanguagePreferencesScr extends StatelessWidget {
                   Expanded(
                     child: ButtonComponent(
                       StrConst.finish.tr,
-                      onBtnPressed: () {
-                        // complete setup
-                        setupCtrl.completeSetup();
+                      onBtnPressed: () async {
+                        await c.submitLanguagePreference();
+
+                        if(app.userModel().langPreference.isNotEmpty){
+                          setupCtrl.completeSetup();
+                        }
                       },
                     ),
                   ),

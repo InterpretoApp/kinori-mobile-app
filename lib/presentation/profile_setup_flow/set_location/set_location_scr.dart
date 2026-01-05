@@ -159,7 +159,13 @@ class SetLocationScr extends StatelessWidget {
                               Expanded(
                                 child: ButtonComponent(
                                   StrConst.next.tr,
-                                  onBtnPressed: setupCtrl.next,
+                                  onBtnPressed: () async {
+                                    await c.submitLocation();
+
+                                    if(app.userModel().address.isNotEmpty){
+                                      setupCtrl.next();
+                                    }
+                                  },
                                 ),
                               ),
                             ],

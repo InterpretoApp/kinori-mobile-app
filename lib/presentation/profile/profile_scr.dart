@@ -1,4 +1,6 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/setup_profile/setup_profile_scr.dart';
 import 'package:flutter_kinori/presentation/utils/app_switch.dart';
 import 'package:flutter_kinori/presentation/utils/button_component.dart';
@@ -43,7 +45,7 @@ class ProfileScr extends StatelessWidget {
               /// Name
               Center(
                 child: Text(
-                  "John Mathew",
+                  app.userModel().fName,
                   style: context.textTheme.headlineLarge?.copyWith(
                     fontSize: 20,
                   ),
@@ -191,7 +193,11 @@ class ProfileAvatar extends StatelessWidget {
             child: CircleAvatar(
               radius: 60,
               backgroundColor: AppColors.subtitleColor,
-              backgroundImage: const AssetImage(AppAssets.tempProfileImg),
+              backgroundImage: app.userModel().profileImg.isNotEmpty
+                  ? CachedNetworkImageProvider(
+                      app.userModel().profileImageUrl,
+                    )
+                  : null,
             ),
           ),
           Positioned(

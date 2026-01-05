@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_kinori/core/constants/api_error_constants.dart';
+import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/core/utils/logger.dart';
 
 // Global Api Service instance
@@ -49,6 +50,28 @@ class _ApiService {
       return response;
     } catch (e) {
       logger.e('POST Error: $e');
+      rethrow;
+    }
+  }
+
+  /// PUT request with enhanced error handling
+  Future<Response> put({
+    required String url,
+    required Map<String, dynamic> body,
+    Options? options,
+    CancelToken? cancelToken,
+  }) async {
+    logger.i('PUT Request - URL: $url, Body: $body');
+    try {
+      final response = await _dio.put(
+        url,
+        data: FormData.fromMap(body),
+        options: options,
+        cancelToken: cancelToken,
+      );
+      return response;
+    } catch (e) {
+      logger.e('PUT Error: $e');
       rethrow;
     }
   }
@@ -114,14 +137,14 @@ class ApiInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     try {
-      // final userModel = initService.userModel.value;
-      // if (userModel != null) {
-      //   logger.i('Adding auth headers: apikey=${userModel.apikey}');
-      //   options.headers.addAll({
-      //     'apikey': userModel.apikey,
-      //     'token': userModel.token,
-      //   });
-      // }
+      final userModel = app.userModel.value;
+      if (userModel != null) {
+        logger.i('Adding auth headers: apikey=${userModel.userAuth?.apikey} token=${userModel.userAuth?.token}');
+        options.headers.addAll({
+          'apikey': userModel.userAuth?.apikey,
+          'token': userModel.userAuth?.token,
+        });
+      }
       return handler.next(options);
     } catch (e) {
       logger.e('Request Interceptor Error: $e');

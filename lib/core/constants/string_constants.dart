@@ -68,6 +68,8 @@ class StrConst {
   static const String setUpProfileTitle = "set_up_profile_title";
   static const String fullNameLabel = "full_name_label";
   static const String fullNameHint = "full_name_hint";
+  static const String dobLabel = "dob_label";
+  static const String dobHint = "dob_hint";
   static const String shortIntroLabel = "short_intro_label";
   static const String shortIntroHint = "short_intro_hint";
   static const String selectYourInterest = "select_your_interest";

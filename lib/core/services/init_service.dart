@@ -90,6 +90,10 @@ class _InitService {
         // Uncomment if Bluetooth initialization is needed
         // bluetoothService.initialize(),
       ]);
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
       mapStyle = await rootBundle.loadString(AppAssets.gMapsDefaultStyle);
      await dotenv.load(fileName: ".env");
       await loadUserInterests();
@@ -101,53 +105,25 @@ class _InitService {
     }
   }
 
-
-  // void redirect(){
-  //   // final isSetupCompleted = prefs.getValue<bool>(
-  //   //   key: PrefKeys.profileSetupCompleted,
-  //   //   defaultValue: false,
-  //   // );
-  //   //
-  //   // if (isSetupCompleted == true) {
-  //   //   Get.offAllNamed(AppRoutes.navigationScr);
-  //   // } else {
-  //   //   Get.offAllNamed(AppRoutes.onBoardingScr);
-  //   //   // OR directly:
-  //   //   // Get.offAllNamed(AppRoutes.profileSetupScr);
-  //   // }
-  //   Get.offNamed(AppRoutes.onBoardingScr);
-  //   // final isCompleted = prefs.getValue<bool>(
-  //   //   key: PrefKeys.profileSetupCompleted,
-  //   //   defaultValue: false,
-  //   // );
-  //   //
-  //   // if (isCompleted == true) {
-  //   //   Get.offAllNamed(AppRoutes.navigationScr);
-  //   // } else {
-  //   //   Get.offAllNamed(AppRoutes.profileSetupFlowScr);
-  //   // }
-  //
-  // }
-
   Future<void> redirect() async {
     try {
       final isFirstStart = await prefs.isFirstStart();
       userModel.value = await prefs.fetchUser();
 
       if (isFirstStart) {
-        // 🔥 First install → Onboarding
+        // First install → Onboarding
         Get.offAllNamed(AppRoutes.onBoardingScr);
 
       } else if (userModel().id == 0) {
-        // ❌ Not logged in
+        // Not logged in
         Get.offAllNamed(AppRoutes.loginScr);
 
       } else if (userModel().isOnboardingComplete == 0) {
-        // 🟡 Logged in but profile setup incomplete
+        // Logged in but profile setup incomplete
         Get.offAllNamed(AppRoutes.profileSetupFlowScr);
 
       } else {
-        // ✅ Logged in & completed everything
+        // Logged in & completed everything
         Get.offAllNamed(AppRoutes.bottomNavigationScr);
       }
     } catch (e, s) {
@@ -178,9 +154,9 @@ class _InitService {
       } else {
         throw response.message;
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
       CustomToastMessage.showToast('Failed to load user data', ToastType.error);
-      logger.e('Failed to load user data---${e.toString()}');
+      logger.e('Failed to load user data---${e.toString()}', stackTrace);
     }
   }
 

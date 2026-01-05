@@ -100,7 +100,7 @@ class LoginScr extends StatelessWidget {
                         isPassword: true,
                         currentFocus: c.passwordFocus,
                         validator: (value) {
-                          // return Validator.password(value);
+                          return Validator.password(value);
                         },
                         prefixWidget: SvgIconComponent(
                           icon: AppAssets.lockIcon,

@@ -246,9 +246,13 @@ class SelectCountryScr extends StatelessWidget {
                 return ButtonComponent(
                   StrConst.next.tr,
                   onBtnPressed: c.isNextEnabled
-                      ? () {
-                          // c.printAllSelectedLocations();  // Add this
-                          setupCtrl.next(); // Then proceed
+                      ? () async {
+                          await c.submitAddresses();
+
+                          if(app.userModel().addresses.isNotEmpty){
+                            setupCtrl.next();
+                          }
+
                         }
                       : null,
                 );

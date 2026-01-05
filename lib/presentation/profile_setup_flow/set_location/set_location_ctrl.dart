@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_kinori/core/utils/app_env.dart';
+import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -8,6 +9,8 @@ import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../../core/services/init_service.dart';
+import '../../../core/utils/logger.dart';
 
 class SetLocationCtrl extends GetxController {
   final selectedRadius = 0.obs;
@@ -214,6 +217,65 @@ class SetLocationCtrl extends GetxController {
       print('Error getting address: $e');
     }
   }
+
+  int get preferredRadius {
+    switch (selectedRadius.value) {
+      case 0:
+        return 1; // 5 mile
+      case 1:
+        return 2; // 10 mile
+      case 2:
+        return 3; // 15 mile
+      case 3:
+        return 4; // city wide
+      default:
+        return 1;
+    }
+  }
+
+  Future<void> submitLocation() async {
+    CustomLoaderMessage.showLoader(false);
+    try {
+      // Basic validation
+      if (addressController.text.trim().isEmpty) {
+        throw 'Please select address';
+      }
+
+      final lat = currentLatLng.value.latitude;
+      final lng = currentLatLng.value.longitude;
+
+      final payload = {
+        'address': addressController.text.trim(),
+        'lat': lat,
+        'long': lng,
+        'preferred_radius': preferredRadius,
+      };
+
+      logger.i('Update user payload: $payload');
+
+      final res = await app.userRepo.updateUser(
+        userId: app.userModel.value.id,
+        data: payload,
+      );
+
+      if (!res.isSuccess) {
+        CustomLoaderMessage.hideLoader();
+        throw res.message;
+      }
+
+      // Refresh user data
+      await app.getUserDetails();
+      CustomLoaderMessage.hideLoader();
+
+      logger.i('User location updated successfully');
+    } catch (e, stackTrace) {
+      CustomLoaderMessage.hideLoader();
+      logger.e('Submit location error: $e', stackTrace);
+      rethrow;
+    }
+  }
+
+
 
   @override
   void onClose() {

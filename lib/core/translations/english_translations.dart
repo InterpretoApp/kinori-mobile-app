@@ -75,6 +75,8 @@ class English {
     StrConst.setUpProfileTitle: "Set Up Your Profile",
     StrConst.fullNameLabel: "Full Name",
     StrConst.fullNameHint: "Enter Your Full Name",
+    StrConst.dobLabel: "Date of Birth",
+    StrConst.dobHint: "DD/MM/YYYY",
     StrConst.shortIntroLabel: "Short Intro",
     StrConst.shortIntroHint: "Describe your personality",
     StrConst.selectYourInterest: "Select Your Interest",

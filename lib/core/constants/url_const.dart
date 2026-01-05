@@ -3,22 +3,26 @@ import '../app_config/app_flavors.dart';
 class UrlConst {
 
   static String baseUrl = flavors.isDev
-      ? 'https://api.kinoriapp.com/api/'
-      : 'https://api.kinoriapp.com/api/';
+      ? 'https://api.kinoriapp.com/api'
+      : 'https://api.kinoriapp.com/api';
+
+  static String imageBaseUrl = flavors.isDev
+      ? 'https://api.kinoriapp.com'
+      : 'https://api.kinoriapp.com';
 
   //country,state,city
-  static String getCountries = '${baseUrl}common-lists/get-all-countries';
-  static String getStates = '${baseUrl}common-lists/get-all-states';
-  static String getCities = '${baseUrl}common-lists/get-all-cities';
+  static String getCountries = '$baseUrl/common-lists/get-all-countries';
+  static String getStates = '$baseUrl/common-lists/get-all-states';
+  static String getCities = '$baseUrl/common-lists/get-all-cities';
 
   //Auth
-  static String login = '${baseUrl}auth/login';
-  static String signUp = '${baseUrl}auth/signup';
-  static String forgotPassword = '${baseUrl}auth/forgot-password';
+  static String login = '$baseUrl/auth/login';
+  static String signUp = '$baseUrl/auth/signup';
+  static String forgotPassword = '$baseUrl/auth/forgot-password';
 
   //user
-  static String getUser = '${baseUrl}user/get-user';
-  static String updateUser = '${baseUrl}user/update-user';
-  static String getUserInterests = '${baseUrl}interests/get-all-interests';
+  static String getUser = '$baseUrl/user/get-user';
+  static String updateUser = '$baseUrl/user/update-user';
+  static String getUserInterests = '$baseUrl/interests/get-all-interests';
 
 }

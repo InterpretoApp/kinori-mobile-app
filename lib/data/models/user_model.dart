@@ -3,6 +3,10 @@
 //     final userModel = userModelFromJson(jsonString);
 
 import 'dart:convert';
+import 'dart:ffi';
+
+import 'package:flutter_kinori/core/constants/url_const.dart';
+import 'package:flutter_kinori/core/utils/logger.dart';
 
 UserModel userModelFromJson(String str) => UserModel.fromJson(json.decode(str));
 
@@ -13,9 +17,22 @@ class UserModel {
   String email;
   String fName;
   String lName;
+  String address;
+  double lat;
+  double long;
   int loginType;
+  String shortIntro;
+  String interestsId;
+  int currentAddressId;
+  String langPreference;
   int role;
+  String profileImg;
   int isOnboardingComplete;
+  int status;
+  String dob;
+  int age;
+  int preferredRadius;
+  List<Addresses> addresses;
   UserAuth? userAuth;
 
   UserModel({
@@ -23,20 +40,57 @@ class UserModel {
      this.email='',
      this.fName='',
      this.lName='',
+     this.address='',
+     this.lat=0.0,
+     this.long=0.0,
      this.loginType=0,
+     this.shortIntro='',
+     this.interestsId='',
+     this.currentAddressId=0,
+     this.langPreference='',
      this.role=0,
+     this.profileImg='',
      this.isOnboardingComplete=0,
+     this.status=0,
+     this.dob='',
+     this.age=0,
+     this.preferredRadius=0,
+     this.addresses=const [],
      this.userAuth,
   });
+
+  String get profileImageUrl {
+    if (profileImg.isNotEmpty) {
+      logger.w('Profile Image URL: ${UrlConst.imageBaseUrl}$profileImg');
+      return '${UrlConst.imageBaseUrl}$profileImg';
+    } else {
+      return '';
+    }
+  }
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
     id: json["id"]??0,
     email: json["email"]??'',
     fName: json["f_name"]??'',
     lName: json["l_name"]??'',
+    address: json["address"]??'',
+    lat: (json["lat"] ?? 0)?.toDouble(),
+    long: (json["long"]??0).toDouble(),
     loginType: json["login_type"]??0,
+    shortIntro: json["short_intro"]??'',
+    interestsId: json["interests_id"]??'',
+    currentAddressId: json["current_address_id"]??0,
+    langPreference: json["lang_preference"]??'',
     role: json["role"]??0,
+    profileImg: json["profile_img"]??'',
     isOnboardingComplete: json["is_onboarding_complete"]??0,
+    status: json["status"]??0,
+    dob: json["dob"]??'',
+    age: json["age"]??0,
+    preferredRadius: json["preferred_radius"]??0,
+    addresses: List<Addresses>.from(
+      (json["addresses"] ?? []).map((x) => Addresses.fromJson(x)),
+    ),
     userAuth: UserAuth.fromJson(json["user_auth"]??{}),
   );
 
@@ -45,10 +99,71 @@ class UserModel {
     "email": email,
     "f_name": fName,
     "l_name": lName,
+    "address": address,
+    "lat": lat,
+    "long": long,
     "login_type": loginType,
+    "short_intro": shortIntro,
+    "interests_id": interestsId,
+    "current_address_id": currentAddressId,
+    "lang_preference": langPreference,
     "role": role,
+    "profile_img": profileImg,
     "is_onboarding_complete": isOnboardingComplete,
+    "status": status,
+    "dob": dob,
+    "age": age,
+    "preferred_radius": preferredRadius,
+    "addresses": List<dynamic>.from(addresses.map((x) => x)),
     "user_auth": userAuth?.toJson(),
+  };
+}
+
+class Addresses {
+  int id;
+  int addressType;
+  String address;
+  int countryId;
+  int cityId;
+  int stateId;
+  String countryName;
+  String stateName;
+  String cityName;
+
+  Addresses({
+     this.id=0,
+     this.addressType=0,
+     this.address='',
+     this.countryId=0,
+     this.cityId=0,
+     this.stateId=0,
+     this.countryName='',
+     this.stateName='',
+     this.cityName='',
+  });
+
+  factory Addresses.fromJson(Map<String, dynamic> json) => Addresses(
+    id: json["id"]??0,
+    addressType: json["address_type"]??0,
+    address: json["address"]??'',
+    countryId: json["country_id"]??0,
+    cityId: json["city_id"]??0,
+    stateId: json["state_id"]??0,
+    countryName: json["country_name"]??'',
+    stateName: json["state_name"]??'',
+    cityName: json["city_name"]??'',
+  );
+
+  Map<String, dynamic> toJson() => {
+    "id": id,
+    "address_type": addressType,
+    "address": address,
+    "country_id": countryId,
+    "city_id": cityId,
+    "state_id": stateId,
+    "country_name": countryName,
+    "state_name": stateName,
+    "city_name": cityName,
   };
 }
 
