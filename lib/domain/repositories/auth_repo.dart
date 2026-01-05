@@ -11,4 +11,6 @@ abstract class AuthRepo {
   Future<ApiResponse> appleLoginApi({required Map<String, dynamic> data});
 
   Future<ApiResponse> forgotPasswordApi({required String email});
+
+  Future<ApiResponse> mergeAccountApi({required Map<String, dynamic> data});
 }

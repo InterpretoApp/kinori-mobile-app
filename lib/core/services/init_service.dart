@@ -135,8 +135,9 @@ class _InitService {
 
   Future<void> logout() async {
     prefs.removeUser();
-    addFcmTokenApi(isLogout: true);
+   // addFcmTokenApi(isLogout: true);
     prefs.fetchUser();
+    Get.offAllNamed(AppRoutes.loginScr);
     logger.i('logout user: ${userModel.toJson()}');
   }
 

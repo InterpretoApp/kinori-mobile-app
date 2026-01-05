@@ -19,6 +19,7 @@ class UrlConst {
   static String login = '$baseUrl/auth/login';
   static String signUp = '$baseUrl/auth/signup';
   static String forgotPassword = '$baseUrl/auth/forgot-password';
+  static String mergeAccount = '$baseUrl/auth/merge-account';
 
   //user
   static String getUser = '$baseUrl/user/get-user';

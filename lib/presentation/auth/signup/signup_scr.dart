@@ -39,7 +39,7 @@ class SignUpScr extends StatelessWidget {
                     60.h.verticalSpace,
 
                     /// App Logo
-                    Image.asset(app.isDarkMode()?AppAssets.appNameLogoDarkImg:AppAssets.appNameLogoImg, height: 60.h),
+                    Image.asset(Get.isDarkMode?AppAssets.appNameLogoDarkImg:AppAssets.appNameLogoImg, height: 60.h),
 
                     20.h.verticalSpace,
 

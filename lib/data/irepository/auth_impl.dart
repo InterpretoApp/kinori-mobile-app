@@ -24,7 +24,7 @@ class AuthImpl extends AuthRepo {
         }
         return response;
       }
-      return ApiResponse(message: response.message);
+      return response;
     } catch (e) {
       logger.e("Signup Error: $e");
       rethrow;
@@ -32,22 +32,20 @@ class AuthImpl extends AuthRepo {
   }
 
   @override
-  Future<ApiResponse> loginApi({required Map<String, dynamic> data}) {
+  Future<ApiResponse> loginApi({required Map<String, dynamic> data}) async {
     try {
-      final res = apiService.post(url: UrlConst.login, body: data);
+      final res = await apiService.post(url: UrlConst.login, body: data);
 
-      return res.then((response) {
-        final ApiResponse apiResponse = ApiResponse.fromJson(response.data);
-        if (apiResponse.isSuccess) {
-          logger.i("login success: ${apiResponse.data}");
-          if (apiResponse.data['role'] == 2) {
-            CustomToastMessage.showToast(apiResponse.message, ToastType.error);
-            return ApiResponse(message: apiResponse.message);
-          }
-          return apiResponse;
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("login success: ${apiResponse.data}");
+        if (apiResponse.data['role'] == 2) {
+          CustomToastMessage.showToast(apiResponse.message, ToastType.error);
+          return ApiResponse(message: apiResponse.message);
         }
-        return ApiResponse(message: apiResponse.message);
-      });
+        return apiResponse;
+      }
+      return apiResponse;
     } catch (e) {
       logger.e("Login Error: $e");
       rethrow;
@@ -57,18 +55,18 @@ class AuthImpl extends AuthRepo {
   @override
   Future<ApiResponse<dynamic>> googleLoginApi({
     required Map<String, dynamic> data,
-  }) {
+  }) async {
     try {
-      final res = apiService.post(url: UrlConst.login, body: data);
+      final res = await apiService.post(url: UrlConst.login, body: data);
 
-      return res.then((response) {
-        final ApiResponse apiResponse = ApiResponse.fromJson(response.data);
+
+        final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
         if (apiResponse.isSuccess) {
           logger.i("Google login success: ${apiResponse.data}");
           return apiResponse;
         }
-        return ApiResponse(message: apiResponse.message);
-      });
+        return apiResponse;
+
     } catch (e) {
       logger.e("Google login Error: $e");
       rethrow;
@@ -76,18 +74,19 @@ class AuthImpl extends AuthRepo {
   }
 
   @override
-  Future<ApiResponse<dynamic>> appleLoginApi({required Map<String, dynamic> data}) {
+  Future<ApiResponse<dynamic>> appleLoginApi({
+    required Map<String, dynamic> data,
+  }) async {
     try {
-      final res = apiService.post(url: UrlConst.login, body: data);
+      final res = await apiService.post(url: UrlConst.login, body: data);
 
-      return res.then((response) {
-        final ApiResponse apiResponse = ApiResponse.fromJson(response.data);
+        final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
         if (apiResponse.isSuccess) {
           logger.i("Apple login success: ${apiResponse.data}");
           return apiResponse;
         }
-        return ApiResponse(message: apiResponse.message);
-      });
+        return apiResponse;
+
     } catch (e) {
       logger.e("Apple login Error: $e");
       rethrow;
@@ -95,26 +94,44 @@ class AuthImpl extends AuthRepo {
   }
 
   @override
-  Future<ApiResponse> forgotPasswordApi({required String email}) {
+  Future<ApiResponse> forgotPasswordApi({required String email}) async {
     try {
-      final res = apiService.post(
+      final res =  await apiService.post(
         url: UrlConst.forgotPassword,
         body: {'email': email},
       );
 
-      return res.then((response) {
-        final ApiResponse apiResponse = ApiResponse.fromJson(response.data);
+        final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
         if (apiResponse.isSuccess) {
           logger.i("Forgot password success: ${apiResponse.message}");
           return apiResponse;
         }
-        return ApiResponse(message: apiResponse.message);
-      });
+        return apiResponse;
+
     } catch (e) {
       logger.e("Forgot password Error: $e");
       rethrow;
     }
   }
 
+  @override
+  Future<ApiResponse> mergeAccountApi({
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      final res = await apiService.post(url: UrlConst.mergeAccount, body: data);
 
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+
+      if (apiResponse.isSuccess) {
+        logger.i("Account merge success: ${apiResponse.data}");
+        return apiResponse;
+      }
+
+      return apiResponse;
+    } catch (e) {
+      logger.e("Merge account error: $e");
+      rethrow;
+    }
+  }
 }

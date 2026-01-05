@@ -38,7 +38,7 @@ class LoginScr extends StatelessWidget {
 
                     /// App Logo
                     Image.asset(
-                      app.isDarkMode()
+                      Get.isDarkMode
                           ? AppAssets.appNameLogoDarkImg
                           : AppAssets.appNameLogoImg,
                       height: 60.h,

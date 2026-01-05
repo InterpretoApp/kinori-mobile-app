@@ -84,15 +84,21 @@ class SetupProfileCtrl extends GetxController {
   }
 
   Future<void> submitProfile() async {
-    CustomLoaderMessage.showLoader(false);
+
     try {
       if(profileImagePath.value.isEmpty){
+        CustomLoaderMessage.hideLoader();
         CustomToastMessage.showToast('Please select profile image', ToastType.error);
+        return;
       }
 
       if (selectedInterests.isEmpty) {
+        CustomLoaderMessage.hideLoader();
         CustomToastMessage.showToast('Please select interests', ToastType.error);
+        return;
       }
+
+      CustomLoaderMessage.showLoader(false);
 
       final Map<String, dynamic> payload = {
         'f_name': fullNameCtrl.text.trim(),

@@ -9,13 +9,18 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../core/constants/api_response_constants.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/utils/merge_account_handler.dart';
+import '../../../data/models/merge_account_model.dart';
 import '../../../data/models/user_model.dart';
 import '../../utils/custom_toast_and_loader_component.dart';
 import '../../utils/toast_view.dart';
 
 class LoginCtrl extends GetxController {
   final AuthRepo authRepo;
+
   LoginCtrl(this.authRepo);
+
+  late final MergeAccountHandler mergeHandler;
 
   final formKey = GlobalKey<FormState>();
 
@@ -34,9 +39,9 @@ class LoginCtrl extends GetxController {
       emailCtrl.text = 'namrata.kacha@equitysoft.in';
       passwordCtrl.text = 'Qwerty@123';
     }
+    mergeHandler = MergeAccountHandler(authRepo);
     super.onInit();
   }
-
 
   @override
   void onClose() {
@@ -51,7 +56,8 @@ class LoginCtrl extends GetxController {
   Future<void> _initializeGoogleSignIn() async {
     try {
       await _googleSignIn.initialize(
-          serverClientId: "643891502538-h0mqhpvfk4ifnlac9ihoh0u0segkqu6b.apps.googleusercontent.com"
+        serverClientId:
+            "643891502538-h0mqhpvfk4ifnlac9ihoh0u0segkqu6b.apps.googleusercontent.com",
       );
       isGoogleSignInInitialized(true);
     } catch (e) {
@@ -77,18 +83,32 @@ class LoginCtrl extends GetxController {
         "role": 1,
       };
       ApiResponse response = await authRepo.loginApi(data: data);
+
       if (response.isSuccess) {
         UserModel user = UserModel.fromJson(response.data);
         app.setUser = user;
 
-        if(user.role == 2) {
+        if (user.role == 2) {
           logger.i('This is admin login');
           CustomLoaderMessage.hideLoader();
           CustomToastMessage.showToast('Unauthorized access', ToastType.error);
-        }else{
+        } else {
           CustomLoaderMessage.hideLoader();
           app.redirect();
         }
+        return;
+      } else if (response.data != null && response.data['canMerge'] == true) {
+        final mergeInfo = MergeAccountInfo.fromJson(response.data);
+
+        mergeHandler.handle(
+          message: response.message,
+          mergeInfo: mergeInfo,
+          email: emailCtrl.text.trim(),
+          currentLoginType: 1,
+          onSuccess: loginWithEmailPassword,
+        );
+        CustomLoaderMessage.hideLoader();
+        return;
       } else {
         CustomLoaderMessage.hideLoader();
         CustomToastMessage.showToast(response.message, ToastType.error);
@@ -107,14 +127,20 @@ class LoginCtrl extends GetxController {
       await _ensureGoogleSignInInitialized();
 
       if (!isGoogleSignInInitialized.value) {
-        CustomToastMessage.showToast("Google Sign-In is not available. Please try again.", ToastType.error);
+        CustomToastMessage.showToast(
+          "Google Sign-In is not available. Please try again.",
+          ToastType.error,
+        );
         CustomLoaderMessage.hideLoader();
         return;
       }
 
       // Check if authenticate is supported on this platform
       if (!_googleSignIn.supportsAuthenticate()) {
-        CustomToastMessage.showToast("Google Sign-In is not supported on this platform.", ToastType.error);
+        CustomToastMessage.showToast(
+          "Google Sign-In is not supported on this platform.",
+          ToastType.error,
+        );
         CustomLoaderMessage.hideLoader();
         return;
       }
@@ -132,7 +158,10 @@ class LoginCtrl extends GetxController {
 
       // Check if we have the required tokens
       if (googleAuth.idToken == null) {
-        CustomToastMessage.showToast("Google sign-in failed. Please try again.", ToastType.error);
+        CustomToastMessage.showToast(
+          "Google sign-in failed. Please try again.",
+          ToastType.error,
+        );
         CustomLoaderMessage.hideLoader();
         return;
       }
@@ -154,9 +183,22 @@ class LoginCtrl extends GetxController {
         app.setUser = user;
         app.redirect();
         CustomLoaderMessage.hideLoader();
-      } else {
-        CustomToastMessage.showToast(response.message, ToastType.error);
+      } else if (response.data != null && response.data['canMerge'] == true) {
+        final mergeInfo = MergeAccountInfo.fromJson(response.data);
+
+        mergeHandler.handle(
+          message: response.message,
+          mergeInfo: mergeInfo,
+          email: googleUser.email,
+          token: googleAuth.idToken,
+          currentLoginType: 2,
+          onSuccess: loginWithGoogle,
+        );
         CustomLoaderMessage.hideLoader();
+        return;
+      } else {
+        CustomLoaderMessage.hideLoader();
+        CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } on GoogleSignInException catch (e) {
       logger.e("Google Sign-In error: ${e.code.name} - ${e.description}");
@@ -164,12 +206,15 @@ class LoginCtrl extends GetxController {
       CustomLoaderMessage.hideLoader();
     } catch (e) {
       logger.e("Google sign-in error: $e");
-      CustomToastMessage.showToast("Google sign-in failed. Please try again.", ToastType.error);
+      CustomToastMessage.showToast(
+        "Google sign-in failed. Please try again.",
+        ToastType.error,
+      );
       CustomLoaderMessage.hideLoader();
     }
   }
 
-  void loginWithApple() async{
+  void loginWithApple() async {
     CustomLoaderMessage.showLoader(false);
     try {
       final credential = await SignInWithApple.getAppleIDCredential(
@@ -182,7 +227,10 @@ class LoginCtrl extends GetxController {
       logger.d('apple credential: $credential');
 
       if (credential.identityToken == null) {
-        CustomToastMessage.showToast("Apple sign-in failed. Please try again.", ToastType.error);
+        CustomToastMessage.showToast(
+          "Apple sign-in failed. Please try again.",
+          ToastType.error,
+        );
         CustomLoaderMessage.hideLoader();
         return;
       }
@@ -204,9 +252,22 @@ class LoginCtrl extends GetxController {
         app.setUser = user;
         app.redirect();
         CustomLoaderMessage.hideLoader();
-      } else {
-        CustomToastMessage.showToast(response.message, ToastType.error);
+      } else if (response.data != null && response.data['canMerge'] == true) {
+        final mergeInfo = MergeAccountInfo.fromJson(response.data);
+
+        mergeHandler.handle(
+          message: response.message,
+          mergeInfo: mergeInfo,
+          email: credential.email ?? "",
+          token: credential.userIdentifier,
+          currentLoginType: 3,
+          onSuccess: loginWithApple,
+        );
         CustomLoaderMessage.hideLoader();
+        return;
+      } else {
+        CustomLoaderMessage.hideLoader();
+        CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
       logger.e(e.toString());

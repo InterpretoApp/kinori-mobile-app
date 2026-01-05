@@ -33,7 +33,7 @@ class ProfileChip extends StatelessWidget {
               bottom: 5.h,
             ),
             decoration: BoxDecoration(
-              gradient: app.isDarkMode()
+              gradient: Get.isDarkMode
                   ? LinearGradient(
                 colors: [AppColors.primary2, AppColors.primary3],
                 begin: Alignment.centerLeft,

@@ -472,7 +472,8 @@ class LogoutDialog extends StatelessWidget {
                 child: ButtonComponent(
                   StrConst.profileLogout.tr,
                   onBtnPressed: () {
-                    Get.offAllNamed(AppRoutes.loginScr);
+                    app.logout();
+                   // Get.offAllNamed(AppRoutes.loginScr);
                   },
                 ),
               ),
