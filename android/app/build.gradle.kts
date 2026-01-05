@@ -9,7 +9,7 @@ plugins {
 }
 
 val envProperties = Properties()
-val envFile = rootProject.file(".env")
+val envFile = file("../../.env")
 
 if (envFile.exists()) {
     envProperties.load(FileInputStream(envFile))

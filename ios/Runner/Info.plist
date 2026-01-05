@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>flutter_kinori</string>
+	<string>Kinori</string>
 	<key>GOOGLE_MAPS_API_KEY</key>
     <string>${GOOGLE_MAPS_API_KEY_IOS}</string>
 	<key>CFBundlePackageType</key>

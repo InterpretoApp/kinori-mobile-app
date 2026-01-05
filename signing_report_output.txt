@@ -1,0 +1,83 @@
+﻿> Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :gradle:pluginDescriptors
+> Task :gradle:processResources
+
+> Task :gradle:compileKotlin
+w: file:///C:/src/flutter/packages/flutter_tools/gradle/src/main/kotlin/FlutterPlugin.kt:11:37 'ApkVariant' is deprecated. Deprecated in Java
+w: file:///C:/src/flutter/packages/flutter_tools/gradle/src/main/kotlin/FlutterPlugin.kt:609:69 'ApkVariant' is deprecated. Deprecated in Java
+w: file:///C:/src/flutter/packages/flutter_tools/gradle/src/main/kotlin/plugins/PluginHandler.kt:186:64 Unchecked cast: NamedDomainObjectContainer<out BuildType> to NamedDomainObjectContainer<BuildType>
+w: file:///C:/src/flutter/packages/flutter_tools/gradle/src/main/kotlin/plugins/PluginHandler.kt:187:69 Unchecked cast: NamedDomainObjectContainer<out BuildType> to NamedDomainObjectContainer<BuildType>
+
+> Task :gradle:compileJava NO-SOURCE
+> Task :gradle:compileGroovy NO-SOURCE
+> Task :gradle:classes
+> Task :gradle:jar
+
+> Task :app:signingReport
+Variant: devDebug
+Config: debug
+Store: C:\Users\Delll\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: A7:2E:26:7F:0C:03:84:0E:F1:BB:7E:8A:AA:A6:7A:B2
+SHA1: 12:1B:46:5E:C9:E8:A4:4C:99:E3:DF:AE:F2:26:B0:7A:E6:BA:0B:24
+SHA-256: B6:AF:A0:0E:A3:CB:FB:78:45:1C:43:E1:D6:8A:DC:09:53:71:F7:FE:54:16:A4:F7:D7:B3:B3:9A:09:5B:46:9E
+Valid until: Friday, 31 October, 2053
+----------
+Variant: prodDebug
+Config: debug
+Store: C:\Users\Delll\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: A7:2E:26:7F:0C:03:84:0E:F1:BB:7E:8A:AA:A6:7A:B2
+SHA1: 12:1B:46:5E:C9:E8:A4:4C:99:E3:DF:AE:F2:26:B0:7A:E6:BA:0B:24
+SHA-256: B6:AF:A0:0E:A3:CB:FB:78:45:1C:43:E1:D6:8A:DC:09:53:71:F7:FE:54:16:A4:F7:D7:B3:B3:9A:09:5B:46:9E
+Valid until: Friday, 31 October, 2053
+----------
+Variant: devRelease
+Config: null
+Store: null
+Alias: null
+----------
+Variant: prodRelease
+Config: null
+Store: null
+Alias: null
+----------
+Variant: devProfile
+Config: debug
+Store: C:\Users\Delll\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: A7:2E:26:7F:0C:03:84:0E:F1:BB:7E:8A:AA:A6:7A:B2
+SHA1: 12:1B:46:5E:C9:E8:A4:4C:99:E3:DF:AE:F2:26:B0:7A:E6:BA:0B:24
+SHA-256: B6:AF:A0:0E:A3:CB:FB:78:45:1C:43:E1:D6:8A:DC:09:53:71:F7:FE:54:16:A4:F7:D7:B3:B3:9A:09:5B:46:9E
+Valid until: Friday, 31 October, 2053
+----------
+Variant: prodProfile
+Config: debug
+Store: C:\Users\Delll\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: A7:2E:26:7F:0C:03:84:0E:F1:BB:7E:8A:AA:A6:7A:B2
+SHA1: 12:1B:46:5E:C9:E8:A4:4C:99:E3:DF:AE:F2:26:B0:7A:E6:BA:0B:24
+SHA-256: B6:AF:A0:0E:A3:CB:FB:78:45:1C:43:E1:D6:8A:DC:09:53:71:F7:FE:54:16:A4:F7:D7:B3:B3:9A:09:5B:46:9E
+Valid until: Friday, 31 October, 2053
+----------
+Variant: devDebugAndroidTest
+Config: debug
+Store: C:\Users\Delll\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: A7:2E:26:7F:0C:03:84:0E:F1:BB:7E:8A:AA:A6:7A:B2
+SHA1: 12:1B:46:5E:C9:E8:A4:4C:99:E3:DF:AE:F2:26:B0:7A:E6:BA:0B:24
+SHA-256: B6:AF:A0:0E:A3:CB:FB:78:45:1C:43:E1:D6:8A:DC:09:53:71:F7:FE:54:16:A4:F7:D7:B3:B3:9A:09:5B:46:9E
+Valid until: Friday, 31 October, 2053
+----------
+Variant: prodDebugAndroidTest
+Config: debug
+Store: C:\Users\Delll\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: A7:2E:26:7F:0C:03:84:0E:F1:BB:7E:8A:AA:A6:7A:B2
+SHA1: 12:1B:46:5E:C9:E8:A4:4C:99:E3:DF:AE:F2:26:B0:7A:E6:BA:0B:24
+SHA-256: B6:AF:A0:0E:A3:CB:FB:78:45:1C:43:E1:D6:8A:DC:09:53:71:F7:FE:54:16:A4:F7:D7:B3:B3:9A:09:5B:46:9E
+Valid until: Friday, 31 October, 2053
+----------
+
+BUILD SUCCESSFUL in 9s
+5 actionable tasks: 5 executed

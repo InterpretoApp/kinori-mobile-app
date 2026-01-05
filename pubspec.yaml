@@ -88,6 +88,7 @@ dependencies:
   google_maps_flutter: ^2.14.0
   geolocator: ^14.0.2
   geocoding: ^4.0.0
+  google_places_flutter: ^2.0.8
 
   # image picker and cropper
   image_picker: ^1.2.1
