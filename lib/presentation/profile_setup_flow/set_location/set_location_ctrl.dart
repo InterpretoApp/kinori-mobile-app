@@ -1,12 +1,11 @@
-import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/utils/app_env.dart';
 import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:get/get.dart';
-import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/services/init_service.dart';
@@ -16,22 +15,22 @@ class SetLocationCtrl extends GetxController {
   final selectedRadius = 0.obs;
 
   final addressController = TextEditingController();
+  final addressText = ''.obs;
   final addressFocusNode = FocusNode();
 
   GoogleMapController? mapController;
 
-  final Rx<LatLng> currentLatLng =
-      const LatLng(28.4595, 77.0266).obs;
+  final Rx<LatLng> currentLatLng = const LatLng(28.4595, 77.0266).obs;
 
   final RxSet<Marker> markers = <Marker>{}.obs;
   BitmapDescriptor? _markerIcon;
 
-  // 👇 Autocomplete variables
+  // 👇 Autocomplete variables for custom implementation
   final RxList<Map<String, dynamic>> placePredictions = <Map<String, dynamic>>[].obs;
-  final RxBool showPredictions = false.obs;
   final RxBool isLoadingPredictions = false.obs;
+  final RxBool isMapLoading = true.obs;
 
-  final String _placesApiKey = AppEnv.googleMapsKeyAndroid;
+  final String _placesApiKey = AppEnv.googlePlaceApiKey;
   final Dio _dio = Dio();
 
   @override
@@ -39,92 +38,25 @@ class SetLocationCtrl extends GetxController {
     super.onInit();
     _loadMarkerIcon();
     _initLocation();
-    _setupAddressListener();
   }
 
   void selectRadius(int index) {
     selectedRadius.value = index;
   }
 
-  // 👇 Setup listener for address text field
-  void _setupAddressListener() {
-    addressController.addListener(() {
-      final query = addressController.text.trim();
-      if (query.isNotEmpty && query.length > 2) {
-        showPredictions.value = true;
-        _fetchPlacePredictions(query);
-      } else {
-        showPredictions.value = false;
-        placePredictions.clear();
-      }
-    });
-
-    // Listen to focus changes
-    addressFocusNode.addListener(() {
-      if (!addressFocusNode.hasFocus) {
-        // Delay hiding to allow tap on predictions
-        Future.delayed(const Duration(milliseconds: 200), () {
-          showPredictions.value = false;
-        });
-      }
-    });
-  }
-
-  // 👇 Fetch place predictions from Google Places API
-  Future<void> _fetchPlacePredictions(String input) async {
-    if (input.isEmpty) return;
-
-    isLoadingPredictions.value = true;
-
-    try {
-      final url = 'https://maps.googleapis.com/maps/api/place/autocomplete/json';
-      final response = await _dio.get(
-        url,
-        queryParameters: {
-          'input': input,
-          'key': _placesApiKey,
-          'components': 'country:in', // Restrict to India, change as needed
-          'types': 'geocode', // Only addresses
-        },
-      );
-
-      if (response.statusCode == 200) {
-        final data = response.data;
-        if (data['status'] == 'OK') {
-          placePredictions.value = List<Map<String, dynamic>>.from(
-            data['predictions'].map((prediction) => {
-              'description': prediction['description'],
-              'place_id': prediction['place_id'],
-            }),
-          );
-        } else {
-          placePredictions.clear();
-        }
-      }
-    } catch (e) {
-      print('Error fetching predictions: $e');
-      placePredictions.clear();
-    } finally {
-      isLoadingPredictions.value = false;
-    }
-  }
-
   // 👇 Get place details and update location
   Future<void> selectPlace(String placeId, String description) async {
     try {
-      showPredictions.value = false;
       addressController.text = description;
+      addressText.value = description;
       addressFocusNode.unfocus();
 
       // Get place details to get coordinates
       final url = 'https://maps.googleapis.com/maps/api/place/details/json';
       final response = await _dio.get(
         url,
-        queryParameters: {
-          'place_id': placeId,
-          'key': _placesApiKey,
-          'fields': 'geometry',
-        },
+        queryParameters: {'place_id': placeId, 'key': _placesApiKey, 'fields': 'geometry'},
+        options: Options(headers: {'X-Android-Package': 'com.kinori.app', 'X-Ios-Bundle-Id': 'com.kinori.app'}),
       );
 
       if (response.statusCode == 200) {
@@ -139,14 +71,81 @@ class SetLocationCtrl extends GetxController {
 
           // Move camera to selected location
           if (mapController != null) {
-            mapController!.animateCamera(
-              CameraUpdate.newLatLngZoom(currentLatLng.value, 15),
-            );
+            mapController!.animateCamera(CameraUpdate.newLatLngZoom(currentLatLng.value, 15));
           }
         }
       }
     } catch (e) {
       print('Error selecting place: $e');
+    }
+  }
+
+  // 👇 Update location directly from search result with coordinates
+  void updateLocationFromSearch(double lat, double lng, String description) {
+    addressController.text = description;
+    addressText.value = description;
+    addressFocusNode.unfocus();
+
+    currentLatLng.value = LatLng(lat, lng);
+    updateMarker();
+
+    // Move camera to selected location
+    if (mapController != null) {
+      mapController!.animateCamera(CameraUpdate.newLatLngZoom(currentLatLng.value, 15));
+    }
+  }
+
+  // 👇 Search places using Google Places Autocomplete API
+  Future<void> searchPlaces(String query) async {
+    if (query.isEmpty || query.length < 3) {
+      placePredictions.clear();
+      return;
+    }
+
+    isLoadingPredictions.value = true;
+
+    try {
+      logger.d('Searching places for: $query');
+      logger.d('Using API key: ${_placesApiKey.substring(0, 10)}...');
+
+      final response = await _dio.get(
+        'https://maps.googleapis.com/maps/api/place/autocomplete/json',
+        queryParameters: {
+          'input': query,
+          'key': _placesApiKey,
+          'components': 'country:in',
+          'types': 'geocode|establishment',
+        },
+      );
+
+      logger.d('API Response status: ${response.statusCode}');
+      logger.d('API Response data: ${response.data}');
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        final status = data['status'];
+
+        if (status == 'OK') {
+          final predictions = data['predictions'] as List;
+          placePredictions.value = predictions
+              .map<Map<String, dynamic>>(
+                (p) => {'description': p['description'] ?? '', 'place_id': p['place_id'] ?? ''},
+              )
+              .toList();
+          logger.d('Found ${placePredictions.length} predictions');
+        } else if (status == 'ZERO_RESULTS') {
+          placePredictions.clear();
+          logger.d('No results found');
+        } else {
+          logger.e('API Error: $status - ${data['error_message'] ?? 'Unknown'}');
+          placePredictions.clear();
+        }
+      }
+    } catch (e) {
+      logger.e('Error searching places: $e');
+      placePredictions.clear();
+    } finally {
+      isLoadingPredictions.value = false;
     }
   }
 
@@ -159,31 +158,24 @@ class SetLocationCtrl extends GetxController {
 
   Future<void> _initLocation() async {
     final permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
+    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
       await Geolocator.requestPermission();
     }
 
-    final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
+    final position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
 
     currentLatLng.value = LatLng(position.latitude, position.longitude);
     updateMarker();
     getAddressFromLatLng();
 
     if (mapController != null) {
-      mapController!.animateCamera(
-        CameraUpdate.newLatLngZoom(currentLatLng.value, 14),
-      );
+      mapController!.animateCamera(CameraUpdate.newLatLngZoom(currentLatLng.value, 14));
     }
   }
 
   void recenterMap() {
     if (mapController != null) {
-      mapController!.animateCamera(
-        CameraUpdate.newLatLngZoom(currentLatLng.value, 14),
-      );
+      mapController!.animateCamera(CameraUpdate.newLatLngZoom(currentLatLng.value, 14));
     }
   }
 
@@ -203,15 +195,13 @@ class SetLocationCtrl extends GetxController {
 
   Future<void> getAddressFromLatLng() async {
     try {
-      final placemarks = await placemarkFromCoordinates(
-        currentLatLng.value.latitude,
-        currentLatLng.value.longitude,
-      );
+      final placemarks = await placemarkFromCoordinates(currentLatLng.value.latitude, currentLatLng.value.longitude);
 
       if (placemarks.isNotEmpty) {
         final place = placemarks.first;
-        addressController.text =
-        '${place.street}, ${place.locality}, ${place.administrativeArea}, ${place.country}';
+        final address = '${place.street}, ${place.locality}, ${place.administrativeArea}, ${place.country}';
+        addressController.text = address;
+        addressText.value = address;
       }
     } catch (e) {
       print('Error getting address: $e');
@@ -253,10 +243,7 @@ class SetLocationCtrl extends GetxController {
 
       logger.i('Update user payload: $payload');
 
-      final res = await app.userRepo.updateUser(
-        userId: app.userModel.value.id,
-        data: payload,
-      );
+      final res = await app.userRepo.updateUser(userId: app.userModel.value.id, data: payload);
 
       if (!res.isSuccess) {
         CustomLoaderMessage.hideLoader();
@@ -274,8 +261,6 @@ class SetLocationCtrl extends GetxController {
       rethrow;
     }
   }
-
-
 
   @override
   void onClose() {
