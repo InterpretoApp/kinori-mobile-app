@@ -301,12 +301,12 @@ class OriginChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           border: isSelected
               ? Border.all(
-                  color: app.isDarkMode()
+                  color: Get.isDarkMode
                       ? AppColors.primaryColor
                       : Colors.transparent,
                 )
               : Border.all(
-                  color: app.isDarkMode()
+                  color: Get.isDarkMode
                       ? AppColors.warmColor
                       : AppColors.secondaryColor.withValues(alpha: 0.5),
                   width: 0.5,
@@ -318,10 +318,10 @@ class OriginChip extends StatelessWidget {
             fontSize: 12.sp,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             color: isSelected
-                ? app.isDarkMode()
+                ? Get.isDarkMode
                       ? AppColors.warmColor
                       : AppColors.secondaryColor
-                : app.isDarkMode()
+                : Get.isDarkMode
                 ? AppColors.warmColor
                 : AppColors.secondaryColor.withValues(alpha: 0.7),
           ),

@@ -127,30 +127,26 @@ class SetupProfileScr extends StatelessWidget {
 
                 15.h.verticalSpace,
 
-                /// Date of Birth
-                GestureDetector(
+                TextFieldComponent(
+                  c.dobCtrl,
+                  labelText: StrConst.dobLabel.tr,
+                  hintText: StrConst.dobHint.tr,
+                  readOnly: true,
+                  currentFocus: c.dobFocusNode,
                   onTap: c.selectDob,
-                  child: AbsorbPointer(
-                    child: TextFieldComponent(
-                      c.dobCtrl,
-                      labelText: StrConst.dobLabel.tr,
-                      hintText: StrConst.dobHint.tr,
-                      readOnly: true,
-                      currentFocus: c.dobFocusNode,
-                      validator: (value) {
-                        return Validator.required(
-                          value,
-                          fieldName: 'Date of birth',
-                        );
-                      },
-                      prefixWidget: Icon(
-                        Icons.calendar_today,
-                        size: 18,
-                        color: AppColors.svgIconColor,
-                      ).paddingOnly(left: 18.w, right: 10.w),
-                    ),
-                  ),
+                  validator: (value) {
+                    return Validator.required(
+                      value,
+                      fieldName: 'Date of birth',
+                    );
+                  },
+                  prefixWidget: Icon(
+                    Icons.calendar_today,
+                    size: 18,
+                    color: AppColors.svgIconColor,
+                  ).paddingOnly(left: 18.w, right: 10.w),
                 ),
+
                 15.h.verticalSpace,
 
                 /// Short Intro

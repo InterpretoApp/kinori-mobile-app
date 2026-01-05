@@ -63,6 +63,8 @@ class StrConst {
   static const String miles10 = "miles_10";
   static const String miles15 = "miles_15";
   static const String cityWide = "city_wide";
+  static const String selectLocation = "select_location";
+  static const String searchLocation = "search_location";
 
   /* -------------------- SET UP PROFILE -------------------- */
   static const String setUpProfileTitle = "set_up_profile_title";
@@ -73,6 +75,7 @@ class StrConst {
   static const String shortIntroLabel = "short_intro_label";
   static const String shortIntroHint = "short_intro_hint";
   static const String selectYourInterest = "select_your_interest";
+  static const String saveChanges = "save_changes";
 
   static const String interestArts = "interest_arts";
   static const String interestMusic = "interest_music";

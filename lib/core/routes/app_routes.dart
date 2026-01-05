@@ -25,4 +25,5 @@ class AppRoutes {
 
   //profile
   static const String profileScr = '/profileScr';
+  static const String editProfileScr = '/editProfileScr';
 }

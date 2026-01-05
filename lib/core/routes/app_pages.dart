@@ -8,6 +8,8 @@ import 'package:flutter_kinori/presentation/community/community_binding.dart';
 import 'package:flutter_kinori/presentation/groups/groups_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_scr.dart';
+import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_profile_binding.dart';
+import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_profile_scr.dart';
 import 'package:flutter_kinori/presentation/profile/profile_binding.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_binding.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_scr.dart';
@@ -76,6 +78,12 @@ class AppPages {
         GroupsBinding(),
         ProfileBinding(),
       ],
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.editProfileScr,
+      page: () => EditProfileScr(),
+      binding: EditProfileBinding(),
       transition: rightLeft,
     ),
   ];

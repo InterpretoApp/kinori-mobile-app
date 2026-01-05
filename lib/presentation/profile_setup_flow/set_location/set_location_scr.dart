@@ -60,7 +60,7 @@ class SetLocationScr extends StatelessWidget {
                     margin: EdgeInsetsGeometry.symmetric(horizontal: 10.w),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      color: app.isDarkMode() ? Colors.black : Colors.grey.shade200,
+                      color: Get.isDarkMode ? Colors.black : Colors.grey.shade200,
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(16),
@@ -92,7 +92,7 @@ class SetLocationScr extends StatelessWidget {
                           Obx(() {
                             if (!c.isMapLoading.value) return const SizedBox.shrink();
                             return Container(
-                              color: app.isDarkMode() ? Colors.black.withOpacity(0.7) : Colors.grey.shade200,
+                              color: Get.isDarkMode? Colors.black.withOpacity(0.7) : Colors.grey.shade200,
                               child: const Center(child: CircularProgressIndicator()),
                             );
                           }),
@@ -110,7 +110,7 @@ class SetLocationScr extends StatelessWidget {
                       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 15.h),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.only(topLeft: Radius.circular(15), topRight: Radius.circular(15)),
-                        color: AppColors.whiteColor.withValues(alpha: app.isDarkMode() ? 0.1 : 0.9),
+                        color: AppColors.whiteColor.withValues(alpha: Get.isDarkMode ? 0.1 : 0.9),
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -291,7 +291,7 @@ class _LocationSearchSheetState extends State<LocationSearchSheet> {
     return Container(
       height: context.height * 0.9,
       decoration: BoxDecoration(
-        color: context.theme.dialogBackgroundColor,
+        color: AppColors.dialogBgColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
@@ -312,7 +312,7 @@ class _LocationSearchSheetState extends State<LocationSearchSheet> {
                   onPressed: () => Navigator.pop(context),
                   icon: Icon(Icons.arrow_back, color: context.theme.iconTheme.color),
                 ),
-                Text("Select Location", style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                Text(StrConst.selectLocation.tr, style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -325,13 +325,12 @@ class _LocationSearchSheetState extends State<LocationSearchSheet> {
               googleAPIKey: AppEnv.googlePlaceApiKey,
               focusNode: searchFocusNode,
               inputDecoration: InputDecoration(
-                hintText: 'Search location...',
+                hintText: StrConst.searchLocation.tr,
                 hintStyle: context.textTheme.labelMedium?.copyWith(
-                  color: AppColors.hintColor,
                   fontWeight: FontWeight.w400,
                 ),
                 filled: true,
-                fillColor: app.isDarkMode()
+                fillColor: Get.isDarkMode
                     ? AppColors.secondaryColor.withValues(alpha: 0.1)
                     : AppColors.warmColor.withValues(alpha: 0.1),
                 enabledBorder: OutlineInputBorder(
@@ -380,7 +379,7 @@ class _LocationSearchSheetState extends State<LocationSearchSheet> {
               },
               isCrossBtnShown: false,
               boxDecoration: BoxDecoration(
-                color: context.theme.dialogBackgroundColor,
+                color: AppColors.dialogBgColor,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 10, offset: const Offset(0, 5)),
@@ -390,6 +389,9 @@ class _LocationSearchSheetState extends State<LocationSearchSheet> {
                 debugPrint("Suggestion $index: ${prediction.description}");
                 return Container(
                   padding: EdgeInsets.symmetric(vertical: 14.h),
+                  decoration: BoxDecoration(
+                    color: AppColors.dialogBgColor,
+                  ),
                   child: Row(
                     children: [
                       Container(
@@ -456,7 +458,7 @@ class RadiusSelector extends StatelessWidget {
                   border: Border.all(
                     color: selectedIndex == index
                         ? AppColors.primaryColor
-                        : app.isDarkMode()
+                        : Get.isDarkMode
                         ? AppColors.warmColor
                         : AppColors.secondaryColor.withValues(alpha: 0.5),
                   ),
@@ -468,10 +470,10 @@ class RadiusSelector extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: selectedIndex == index
-                        ? app.isDarkMode()
+                        ? Get.isDarkMode
                               ? AppColors.warmColor
                               : AppColors.secondaryColor
-                        : app.isDarkMode()
+                        : Get.isDarkMode
                         ? AppColors.warmColor
                         : AppColors.secondaryColor.withValues(alpha: 0.7),
                   ),

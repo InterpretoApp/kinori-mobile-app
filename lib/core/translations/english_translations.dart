@@ -70,6 +70,8 @@ class English {
     StrConst.miles10: "10 Miles",
     StrConst.miles15: "15 Miles",
     StrConst.cityWide: "City Wide",
+    StrConst.selectLocation: "Select Location",
+    StrConst.searchLocation: "Search Location...",
 
     /* -------------------- SET UP PROFILE -------------------- */
     StrConst.setUpProfileTitle: "Set Up Your Profile",
@@ -80,6 +82,7 @@ class English {
     StrConst.shortIntroLabel: "Short Intro",
     StrConst.shortIntroHint: "Describe your personality",
     StrConst.selectYourInterest: "Select Your Interest",
+    StrConst.saveChanges: "Save Changes",
 
     StrConst.interestArts: "Arts",
     StrConst.interestMusic: "Music",

@@ -44,7 +44,7 @@ class ProfileChip extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
-              color: !app.isDarkMode()
+              color: !Get.isDarkMode
                   ? AppColors.primaryColor.withValues(alpha: 0.2)
                   : null,
               borderRadius: BorderRadius.circular(30),

@@ -37,6 +37,7 @@ class ProfileScr extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+
               /// Profile Image
               ProfileAvatar(),
 
@@ -44,12 +45,16 @@ class ProfileScr extends StatelessWidget {
 
               /// Name
               Center(
-                child: Text(
-                  app.userModel().fName,
-                  style: context.textTheme.headlineLarge?.copyWith(
-                    fontSize: 20,
-                  ),
-                ),
+                child: Obx(() {
+                  return Text(
+                    app
+                        .userModel()
+                        .fName,
+                    style: context.textTheme.headlineLarge?.copyWith(
+                      fontSize: 20,
+                    ),
+                  );
+                }),
               ),
 
               15.h.verticalSpace,
@@ -87,7 +92,9 @@ class ProfileScr extends StatelessWidget {
                     ProfileMenuItem(
                       icon: AppAssets.editProfileIcon,
                       title: StrConst.profileEditProfile.tr,
-                      onTap: () {},
+                      onTap: () {
+                        Get.toNamed(AppRoutes.editProfileScr);
+                      },
                     ),
                     ProfileDivider(),
                     ProfileMenuItem(
@@ -190,15 +197,20 @@ class ProfileAvatar extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.infoColor, width: 2.5),
             ),
-            child: CircleAvatar(
-              radius: 60,
-              backgroundColor: AppColors.subtitleColor,
-              backgroundImage: app.userModel().profileImg.isNotEmpty
-                  ? CachedNetworkImageProvider(
-                      app.userModel().profileImageUrl,
-                    )
-                  : null,
-            ),
+            child: Obx(() {
+              return CircleAvatar(
+                radius: 60,
+                backgroundColor: AppColors.subtitleColor,
+                backgroundImage: app
+                    .userModel()
+                    .profileImg
+                    .isNotEmpty
+                    ? CachedNetworkImageProvider(app
+                    .userModel()
+                    .profileImageUrl)
+                    : null,
+              );
+            }),
           ),
           Positioned(
             bottom: 6,
@@ -270,6 +282,7 @@ class OriginInfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+
           /// Origin Title
           Text(
             StrConst.profileOriginTitle.tr,
@@ -376,10 +389,10 @@ class ProfileMenuItem extends StatelessWidget {
       trailing: isLogout
           ? SizedBox()
           : Icon(
-              Icons.arrow_forward_ios,
-              color: AppColors.svgIconColor,
-              size: 18,
-            ),
+        Icons.arrow_forward_ios,
+        color: AppColors.svgIconColor,
+        size: 18,
+      ),
       onTap: onTap,
     );
   }
@@ -473,7 +486,7 @@ class LogoutDialog extends StatelessWidget {
                   StrConst.profileLogout.tr,
                   onBtnPressed: () {
                     app.logout();
-                   // Get.offAllNamed(AppRoutes.loginScr);
+                    // Get.offAllNamed(AppRoutes.loginScr);
                   },
                 ),
               ),
