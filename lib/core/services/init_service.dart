@@ -34,6 +34,7 @@ final app = _InitService();
 
 class _InitService {
   static final _InitService _instance = _InitService._internal();
+
   factory _InitService() => _instance;
 
   _InitService._internal();
@@ -43,12 +44,15 @@ class _InitService {
   int _androidVersion = 0;
 
   String? get versionName => _versionName;
+
   String? get deviceId => _deviceId;
+
   int get androidVersion => _androidVersion;
 
   RxBool isDarkMode = false.obs;
 
   String? mapStyle;
+  String? mapStyleDark;
   Rx<UserModel> userModel = Rx<UserModel>(UserModel());
 
   set setUser(UserModel user) {
@@ -72,8 +76,6 @@ class _InitService {
   RxList<CityModel> cityList = <CityModel>[].obs;
   RxList<UserInterestsModel> userInterestsList = <UserInterestsModel>[].obs;
 
-
-
   /// Initializes the service and required dependencies
   Future<void> initialize() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -95,12 +97,13 @@ class _InitService {
         DeviceOrientation.portraitDown,
       ]);
       mapStyle = await rootBundle.loadString(AppAssets.gMapsDefaultStyle);
-     await dotenv.load(fileName: ".env");
+      mapStyleDark = await rootBundle.loadString(AppAssets.gMapsDefaultStyleDark);
+      await dotenv.load(fileName: ".env");
       await loadUserInterests();
       await loadCountries();
       logger.i('InitService initialized successfully');
     } catch (e, stackTrace) {
-      logger.e('Initialization failed: $e',stackTrace);
+      logger.e('Initialization failed: $e', stackTrace);
       rethrow;
     }
   }
@@ -113,15 +116,12 @@ class _InitService {
       if (isFirstStart) {
         // First install → Onboarding
         Get.offAllNamed(AppRoutes.onBoardingScr);
-
       } else if (userModel().id == 0) {
         // Not logged in
         Get.offAllNamed(AppRoutes.loginScr);
-
       } else if (userModel().isOnboardingComplete == 0) {
         // Logged in but profile setup incomplete
         Get.offAllNamed(AppRoutes.profileSetupFlowScr);
-
       } else {
         // Logged in & completed everything
         Get.offAllNamed(AppRoutes.bottomNavigationScr);
@@ -131,11 +131,9 @@ class _InitService {
     }
   }
 
-
-
   Future<void> logout() async {
     prefs.removeUser();
-   // addFcmTokenApi(isLogout: true);
+    // addFcmTokenApi(isLogout: true);
     prefs.fetchUser();
     Get.offAllNamed(AppRoutes.loginScr);
     logger.i('logout user: ${userModel.toJson()}');
@@ -168,8 +166,8 @@ class _InitService {
       _versionName = '${packageInfo.version}+${packageInfo.buildNumber}';
       logger.i(
         'Package Info - App: ${packageInfo.appName}, '
-            'Package: ${packageInfo.packageName}, '
-            'Version: $_versionName',
+        'Package: ${packageInfo.packageName}, '
+        'Version: $_versionName',
       );
     } catch (e, stackTrace) {
       logger.e('Failed to get package info: $e', stackTrace);
@@ -239,11 +237,14 @@ class _InitService {
         logger.d('isIosNtfVrnCnt: $isIosNtfVrnCnt');
       }
       Map<String, dynamic> body = {
-        'user_id':  userModel().id,
+        'user_id': userModel().id,
         'fcm_token': fcmToken,
         'device_id': id,
       };
-      var response = await apiService.post(url: 'addFcmTokenApiEndPoint', body: body);
+      var response = await apiService.post(
+        url: 'addFcmTokenApiEndPoint',
+        body: body,
+      );
       ApiResponse res = ApiResponse.fromJson(response.data);
       if (!res.isSuccess) {
         throw res.message;
@@ -258,7 +259,6 @@ class _InitService {
       final res = await userRepo.getUserInterests();
 
       if (res.isSuccess) {
-
         final List<UserInterestsModel> interests = List.from(
           res.data.map((e) => UserInterestsModel.fromJson(e)),
         );
@@ -278,7 +278,6 @@ class _InitService {
       final res = await countryStateCityRepo.getCountryList();
 
       if (res.isSuccess) {
-
         final List<CountryModel> countries = List.from(
           res.data.map((e) => CountryModel.fromJson(e)),
         );
@@ -298,9 +297,7 @@ class _InitService {
       isStateLoading.value = true;
       stateList.clear();
 
-      final res = await countryStateCityRepo.getStateList(
-        countryId: countryId,
-      );
+      final res = await countryStateCityRepo.getStateList(countryId: countryId);
 
       if (res.isSuccess) {
         final List<StateModel> states = List.from(
@@ -316,15 +313,12 @@ class _InitService {
     }
   }
 
-
   Future<void> loadCities(int stateId) async {
     try {
       isCityLoading.value = true;
       cityList.clear();
 
-      final res = await countryStateCityRepo.getCityList(
-        stateId: stateId,
-      );
+      final res = await countryStateCityRepo.getCityList(stateId: stateId);
 
       if (res.isSuccess) {
         final List<CityModel> cities = List.from(
@@ -339,8 +333,4 @@ class _InitService {
       isCityLoading.value = false;
     }
   }
-
-
-
-
 }

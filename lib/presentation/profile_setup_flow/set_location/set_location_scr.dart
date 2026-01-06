@@ -68,7 +68,7 @@ class SetLocationScr extends StatelessWidget {
                         children: [
                           Obx(() {
                             return GoogleMap(
-                              style: app.mapStyle,
+                              style: Get.isDarkMode? app.mapStyleDark:app.mapStyle,
                               initialCameraPosition: CameraPosition(target: c.currentLatLng.value, zoom: 14),
                               myLocationEnabled: false,
                               myLocationButtonEnabled: false,

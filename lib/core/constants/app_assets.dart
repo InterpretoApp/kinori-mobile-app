@@ -6,6 +6,7 @@ class AppAssets {
 
   // Map style
   static const String gMapsDefaultStyle = '$styles/g_maps.txt';
+  static const String gMapsDefaultStyleDark = '$styles/g_maps_dark';
 
   // Images Here
   static const String appNameLogoImg = "$baseImgPath/app_name_logo.png";

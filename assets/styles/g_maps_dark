@@ -1,0 +1,90 @@
+[
+  {
+    "elementType": "geometry",
+    "stylers": [
+      { "color": "#2b2b2b" }
+    ]
+  },
+
+  /* City & place names */
+  {
+    "elementType": "labels.text.fill",
+    "stylers": [
+      { "color": "#E07A5F" }
+    ]
+  },
+  {
+    "elementType": "labels.text.stroke",
+    "stylers": [
+      { "color": "#2b2b2b" }
+    ]
+  },
+
+  /* Hide admin boundaries */
+  {
+    "featureType": "administrative",
+    "elementType": "geometry",
+    "stylers": [
+      { "visibility": "off" }
+    ]
+  },
+
+  /* Hide POIs */
+  {
+    "featureType": "poi",
+    "stylers": [
+      { "visibility": "off" }
+    ]
+  },
+
+  /* Local roads (brown) */
+  {
+    "featureType": "road",
+    "elementType": "geometry",
+    "stylers": [
+      { "color": "#4a3b35" }
+    ]
+  },
+
+  /* Road labels (muted brown) */
+  {
+    "featureType": "road",
+    "elementType": "labels.text.fill",
+    "stylers": [
+      { "color": "#b9a29a" }
+    ]
+  },
+
+  /* Highways (slightly lighter brown) */
+  {
+    "featureType": "road.highway",
+    "elementType": "geometry",
+    "stylers": [
+      { "color": "#6b4f45" }
+    ]
+  },
+
+  /* Hide transit */
+  {
+    "featureType": "transit",
+    "stylers": [
+      { "visibility": "off" }
+    ]
+  },
+
+  /* Water (very dark blue/black) */
+  {
+    "featureType": "water",
+    "elementType": "geometry",
+    "stylers": [
+      { "color": "#141a1f" }
+    ]
+  },
+  {
+    "featureType": "water",
+    "elementType": "labels.text.fill",
+    "stylers": [
+      { "color": "#E07A5F" }
+    ]
+  }
+]
