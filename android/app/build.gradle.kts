@@ -47,11 +47,11 @@ android {
     }
 
     buildTypes {
-//        getByName("release") {
-//            signingConfig = signingConfigs.getByName("prod")
-//            isMinifyEnabled = false
-//            isShrinkResources = false
-//        }
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
         getByName("debug") {
             signingConfig = signingConfigs.getByName("debug")
         }
