@@ -14,6 +14,7 @@ import '../../../data/models/merge_account_model.dart';
 import '../../../data/models/user_model.dart';
 import '../../utils/custom_toast_and_loader_component.dart';
 import '../../utils/toast_view.dart';
+import '../social_auth.dart';
 
 class LoginCtrl extends GetxController {
   final AuthRepo authRepo;
@@ -21,6 +22,7 @@ class LoginCtrl extends GetxController {
   LoginCtrl(this.authRepo);
 
   late final MergeAccountHandler mergeHandler;
+  final SocialAuthService socialAuth = SocialAuthService();
 
   final formKey = GlobalKey<FormState>();
 
@@ -30,8 +32,8 @@ class LoginCtrl extends GetxController {
   final emailFocus = FocusNode();
   final passwordFocus = FocusNode();
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
-  RxBool isGoogleSignInInitialized = false.obs;
+  // final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  // RxBool isGoogleSignInInitialized = false.obs;
 
   @override
   void onInit() {
@@ -52,7 +54,7 @@ class LoginCtrl extends GetxController {
     super.onClose();
   }
 
-  /// Initialize Google Sign-In (required in v7+)
+  /*  /// Initialize Google Sign-In (required in v7+)
   Future<void> _initializeGoogleSignIn() async {
     try {
       await _googleSignIn.initialize(
@@ -71,8 +73,9 @@ class LoginCtrl extends GetxController {
     if (!isGoogleSignInInitialized.value) {
       await _initializeGoogleSignIn();
     }
-  }
+  }*/
 
+  /// Email login
   Future<void> loginWithEmailPassword() async {
     CustomLoaderMessage.showLoader(false);
     try {
@@ -121,7 +124,103 @@ class LoginCtrl extends GetxController {
     }
   }
 
-  void loginWithGoogle() async {
+  /// Google login
+  Future<void> loginWithGoogle() async {
+    CustomLoaderMessage.showLoader(false);
+    try {
+      final result = await socialAuth.googleSignIn();
+
+      final data = {
+        'email': result.email,
+        'login_type': 2,
+        'role': 1,
+        'token': result.token,
+      };
+
+      final response = await authRepo.googleLoginApi(data: data);
+
+      if (response.isSuccess) {
+        app.setUser = UserModel.fromJson(response.data);
+        CustomToastMessage.showToast(
+          'Google sign in successfully',
+          ToastType.success,
+        );
+        app.redirect();
+        return;
+      } else if (response.data['canMerge'] == true) {
+        mergeHandler.handle(
+          message: response.message,
+          mergeInfo: MergeAccountInfo.fromJson(response.data),
+          email: result.email,
+          token: result.token,
+          currentLoginType: 2,
+          onSuccess: loginWithGoogle,
+        );
+        return;
+      } else {
+        CustomToastMessage.showToast(response.message, ToastType.error);
+      }
+    } on SocialAuthException catch (e) {
+      CustomToastMessage.showToast(e.message, ToastType.error);
+    } catch (e) {
+      CustomToastMessage.showToast(
+        "Google sign-in failed. Please try again.",
+        ToastType.error,
+      );
+    } finally {
+      CustomLoaderMessage.hideLoader();
+    }
+  }
+
+  /// Apple login
+  Future<void> loginWithApple() async {
+    CustomLoaderMessage.showLoader(false);
+    try {
+      final result = await socialAuth.appleSignIn();
+
+      final data = {
+        'email': result.email,
+        'login_type': 3,
+        'role': 1,
+        'token': result.token,
+      };
+
+      final response = await authRepo.appleLoginApi(data: data);
+
+      if (response.isSuccess) {
+        app.setUser = UserModel.fromJson(response.data);
+        CustomToastMessage.showToast(
+          'Apple sign in successfully',
+          ToastType.success,
+        );
+        app.redirect();
+        return;
+      } else if (response.data?['canMerge'] == true) {
+        mergeHandler.handle(
+          message: response.message,
+          mergeInfo: MergeAccountInfo.fromJson(response.data),
+          email: result.email,
+          token: result.token,
+          currentLoginType: 3,
+          onSuccess: loginWithApple,
+        );
+        return;
+      } else {
+        CustomToastMessage.showToast(response.message, ToastType.error);
+      }
+    } on SocialAuthException catch (e) {
+      CustomToastMessage.showToast(e.message, ToastType.error);
+    } catch (e) {
+      CustomToastMessage.showToast(
+        "Apple sign-in failed. Please try again.",
+        ToastType.error,
+      );
+    } finally {
+      CustomLoaderMessage.hideLoader();
+    }
+  }
+
+  /*  void loginWithGoogle() async {
     CustomLoaderMessage.showLoader(false);
     try {
       // Ensure Google Sign-In is initialized
@@ -236,9 +335,9 @@ class LoginCtrl extends GetxController {
       default:
         return 'An unexpected error occurred during Google Sign-In. Please try again.';
     }
-  }
+  }*/
 
-  void loginWithApple() async {
+  /* void loginWithApple() async {
     CustomLoaderMessage.showLoader(false);
     try {
       final credential = await SignInWithApple.getAppleIDCredential(
@@ -298,5 +397,5 @@ class LoginCtrl extends GetxController {
       logger.e(e.toString());
       CustomLoaderMessage.hideLoader();
     }
-  }
+  }*/
 }

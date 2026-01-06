@@ -13,6 +13,7 @@ import '../../../core/services/prefs_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../data/models/user_model.dart';
 import '../../../domain/repositories/auth_repo.dart';
+import '../social_auth.dart';
 
 class SignUpCtrl extends GetxController {
   final AuthRepo authRepo;
@@ -20,6 +21,7 @@ class SignUpCtrl extends GetxController {
   SignUpCtrl(this.authRepo);
 
   final formKey = GlobalKey<FormState>();
+  final SocialAuthService socialAuth = SocialAuthService();
 
   final emailCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
@@ -31,10 +33,10 @@ class SignUpCtrl extends GetxController {
 
   RxBool isTermsAccepted = false.obs;
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
-  RxBool isGoogleSignInInitialized = false.obs;
+  // final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  // RxBool isGoogleSignInInitialized = false.obs;
 
-  /// Initialize Google Sign-In (required in v7+)
+/*  /// Initialize Google Sign-In (required in v7+)
   Future<void> _initializeGoogleSignIn() async {
     try {
       await _googleSignIn.initialize(
@@ -52,8 +54,9 @@ class SignUpCtrl extends GetxController {
     if (!isGoogleSignInInitialized.value) {
       await _initializeGoogleSignIn();
     }
-  }
+  }*/
 
+  /// Email signup
   void signupApiCall() async {
     CustomLoaderMessage.showLoader(false);
     try {
@@ -91,7 +94,85 @@ class SignUpCtrl extends GetxController {
     }
   }
 
-  void googleSignUp() async {
+  /// Google signup
+  Future<void> googleSignUp() async {
+    CustomLoaderMessage.showLoader(false);
+    try {
+      final result = await socialAuth.googleSignIn();
+
+      final data = {
+        'f_name': result.fullName ?? '',
+        'email': result.email,
+        'login_type': 2,
+        'role': 1,
+        'token': result.token,
+      };
+
+      final response = await authRepo.signupApi(data: data);
+
+      if (response.isSuccess) {
+        app.setUser = UserModel.fromJson(response.data);
+        CustomToastMessage.showToast(
+          'Google sign in successfully',
+          ToastType.success,
+        );
+        app.redirect();
+        return;
+      }
+
+      CustomToastMessage.showToast(response.message, ToastType.error);
+    } on SocialAuthException catch (e) {
+      CustomToastMessage.showToast(e.message, ToastType.error);
+    } catch (e) {
+      CustomToastMessage.showToast(
+        "Google sign-in failed. Please try again.",
+        ToastType.error,
+      );
+    } finally {
+      CustomLoaderMessage.hideLoader();
+    }
+  }
+
+  Future<void> appleSignUp() async {
+    CustomLoaderMessage.showLoader(false);
+    try {
+      final result = await socialAuth.appleSignIn();
+
+      final data = {
+        'f_name': result.fullName ?? '',
+        'email': result.email,
+        'login_type': 3,
+        'role': 1,
+        'token': result.token,
+      };
+
+      final response = await authRepo.signupApi(data: data);
+
+      if (response.isSuccess) {
+        app.setUser = UserModel.fromJson(response.data);
+        CustomToastMessage.showToast(
+          'Apple sign in successfully',
+          ToastType.success,
+        );
+        app.redirect();
+        return;
+      }
+
+      CustomToastMessage.showToast(response.message, ToastType.error);
+    } on SocialAuthException catch (e) {
+      CustomToastMessage.showToast(e.message, ToastType.error);
+    } catch (e) {
+      CustomToastMessage.showToast(
+        "Apple sign-in failed. Please try again.",
+        ToastType.error,
+      );
+    } finally {
+      CustomLoaderMessage.hideLoader();
+    }
+  }
+
+
+  /*void googleSignUp() async {
   CustomLoaderMessage.showLoader(false);
     try {
       // Ensure Google Sign-In is initialized
@@ -184,9 +265,9 @@ class SignUpCtrl extends GetxController {
       default:
         return 'An unexpected error occurred during Google Sign-In. Please try again.';
     }
-  }
+  }*/
 
-  void appleSignUp() async{
+  /*void appleSignUp() async{
     CustomLoaderMessage.showLoader(false);
     try {
       final credential = await SignInWithApple.getAppleIDCredential(
@@ -234,7 +315,7 @@ class SignUpCtrl extends GetxController {
       logger.e(e.toString());
       CustomLoaderMessage.hideLoader();
     }
-  }
+  }*/
 
   @override
   void onClose() {

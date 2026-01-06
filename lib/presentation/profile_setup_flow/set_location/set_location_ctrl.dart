@@ -151,7 +151,7 @@ class SetLocationCtrl extends GetxController {
 
   Future<void> _loadMarkerIcon() async {
     _markerIcon = await BitmapDescriptor.asset(
-      const ImageConfiguration(size: Size(48, 48)),
+      const ImageConfiguration(size: Size(30, 30)),
       AppAssets.locationMarkerImg,
     );
   }

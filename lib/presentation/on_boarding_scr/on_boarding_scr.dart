@@ -42,7 +42,6 @@ class OnBoardingScr extends StatelessWidget {
                         Colors.black,
                         Colors.black.withValues(alpha: 0.2),
                         Colors.transparent,
-                        Colors.transparent,
                       ],
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
