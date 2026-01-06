@@ -13,7 +13,7 @@ import '../../../../core/constants/string_constants.dart';
 import '../../../../core/services/init_service.dart';
 import '../../../utils/button_component.dart';
 import '../../../utils/main_scaffold.dart';
-import '../../../utils/profile_chip.dart';
+import '../../../utils/common_chip.dart';
 import '../../../utils/svg_icon_component.dart';
 import '../../../utils/text_field_component.dart';
 

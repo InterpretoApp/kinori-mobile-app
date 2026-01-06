@@ -13,7 +13,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/string_constants.dart';
 import '../../../presentation/utils/button_component.dart';
 import '../../../presentation/utils/text_field_component.dart';
-import '../../utils/profile_chip.dart';
+import '../../utils/common_chip.dart';
 import '../profile_setup_flow_ctrl.dart';
 import '../profile_setup_flow_scr.dart';
 import '../select_country/select_country_scr.dart';

@@ -12,7 +12,7 @@ import '../../core/constants/string_constants.dart';
 import '../../core/routes/app_routes.dart';
 import '../utils/common_appbar.dart';
 import '../utils/main_scaffold.dart';
-import '../utils/profile_chip.dart';
+import '../utils/common_chip.dart';
 import '../utils/svg_icon_component.dart';
 import 'profile_ctrl.dart';
 

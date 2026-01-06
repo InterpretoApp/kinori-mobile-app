@@ -14,6 +14,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/string_constants.dart';
 import '../../../core/services/init_service.dart';
 import '../../../presentation/utils/button_component.dart';
+import '../../utils/common_chip.dart';
 import '../profile_setup_flow_ctrl.dart';
 import '../profile_setup_flow_scr.dart';
 
@@ -438,6 +439,37 @@ class RadiusSelector extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onChanged;
 
+  const RadiusSelector({
+    super.key,
+    required this.options,
+    required this.selectedIndex,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: List.generate(
+        options.length,
+            (index) {
+          return MapChip(
+            label: options[index],
+            isSelected: selectedIndex == index,
+            onTap: () => onChanged(index),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+/*class RadiusSelector extends StatelessWidget {
+  final List<String> options;
+  final int selectedIndex;
+  final ValueChanged<int> onChanged;
+
   const RadiusSelector({super.key, required this.options, required this.selectedIndex, required this.onChanged});
 
   @override
@@ -446,7 +478,8 @@ class RadiusSelector extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: List.generate(
         options.length,
-        (index) => GestureDetector(
+        (index) {
+          return GestureDetector(
           onTap: () => onChanged(index),
           child: Stack(
             children: [
@@ -494,8 +527,9 @@ class RadiusSelector extends StatelessWidget {
               ),
             ],
           ),
-        ),
+        );
+        },
       ),
     );
   }
-}
+}*/

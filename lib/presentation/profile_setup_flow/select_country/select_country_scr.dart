@@ -9,6 +9,7 @@ import '../../../core/utils/csc_picker/csc_picker.dart';
 import '../../../data/models/city_model.dart';
 import '../../../data/models/country_model.dart';
 import '../../../data/models/state_model.dart';
+import '../../utils/common_chip.dart';
 import '../../utils/svg_icon_component.dart';
 import '../profile_setup_flow_ctrl.dart';
 import '../profile_setup_flow_scr.dart';
@@ -270,61 +271,6 @@ class SelectCountryScr extends StatelessWidget {
               20.h.verticalSpace,
             ],
           ).paddingSymmetric(horizontal: 20.h),
-        ),
-      ),
-    );
-  }
-}
-
-class OriginChip extends StatelessWidget {
-  final String title;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const OriginChip({
-    super.key,
-    required this.title,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.only(top: 4.h, left: 12.w, right: 12.w),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primaryColor.withValues(alpha: 0.2)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(30),
-          border: isSelected
-              ? Border.all(
-                  color: Get.isDarkMode
-                      ? AppColors.primaryColor
-                      : Colors.transparent,
-                )
-              : Border.all(
-                  color: Get.isDarkMode
-                      ? AppColors.warmColor
-                      : AppColors.secondaryColor.withValues(alpha: 0.5),
-                  width: 0.5,
-                ),
-        ),
-        child: Text(
-          title,
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected
-                ? Get.isDarkMode
-                      ? AppColors.warmColor
-                      : AppColors.secondaryColor
-                : Get.isDarkMode
-                ? AppColors.warmColor
-                : AppColors.secondaryColor.withValues(alpha: 0.7),
-          ),
         ),
       ),
     );
