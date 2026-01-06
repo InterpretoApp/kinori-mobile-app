@@ -249,7 +249,7 @@ class SignUpScr extends StatelessWidget {
                 style: context.textTheme.bodySmall,
               ),
               GestureDetector(
-                onTap: () => Get.offNamed(AppRoutes.loginScr),
+                onTap: () => Get.back(),
                 child: Text(
                   StrConst.signIn.tr,
                   style: context.textTheme.bodySmall?.copyWith(
