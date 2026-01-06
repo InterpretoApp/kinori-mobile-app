@@ -141,6 +141,7 @@ class EditProfileCtrl extends GetxController {
 
       /// Refresh user data
       await app.getUserDetails();
+      CustomToastMessage.showToast('Profile updated', ToastType.success);
       Get.back();
 
       CustomLoaderMessage.hideLoader();

@@ -111,7 +111,7 @@ packages:
     description:
       path: "packages/core_validation"
       ref: initial_setup
-      resolved-ref: dcd857f0d0e415d2d1de8629204b2370dd31f9d1
+      resolved-ref: "56f37c3b005a2d3def15c2fc68dd414e37e82b51"
       url: "https://github.com/Equitysoft/flutter-boilerplate-package.git"
     source: git
     version: "1.0.0"

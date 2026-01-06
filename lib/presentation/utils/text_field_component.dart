@@ -130,7 +130,7 @@ class _TextFieldComponentState extends State<TextFieldComponent> {
         ),
         counterText: '',
         filled: true,
-        errorMaxLines: 2,
+        errorMaxLines: 3,
         fillColor: widget.fillColor,
         enabledBorder: OutlineInputBorder(
           borderSide: BorderSide(color: AppColors.borderColor, width: 0.5),

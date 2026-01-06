@@ -77,7 +77,7 @@ class SignUpCtrl extends GetxController {
 
       if (response.isSuccess) {
         app.setUser = UserModel.fromJson(response.data ?? {});
-
+        CustomToastMessage.showToast('Signup successfully', ToastType.success);
         CustomLoaderMessage.hideLoader();
         app.redirect();
       } else {
@@ -147,6 +147,7 @@ class SignUpCtrl extends GetxController {
         UserModel user = UserModel.fromJson(response.data);
         app.setUser = user;
         app.redirect();
+        CustomToastMessage.showToast('Google sign in successfully', ToastType.success);
         CustomLoaderMessage.hideLoader();
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
@@ -154,12 +155,34 @@ class SignUpCtrl extends GetxController {
       }
     } on GoogleSignInException catch (e) {
       logger.e("Google Sign-In error: ${e.code.name} - ${e.description}");
-      CustomToastMessage.showToast(e.toString(), ToastType.error);
+      String errorMessage = _getGoogleSignInErrorMessage(e);
+      CustomToastMessage.showToast(errorMessage, ToastType.error);
       CustomLoaderMessage.hideLoader();
     } catch (e) {
       logger.e("Google sign-in error: $e");
       CustomToastMessage.showToast("Google sign-in failed. Please try again.", ToastType.error);
       CustomLoaderMessage.hideLoader();
+    }
+  }
+
+  /// Convert GoogleSignInException to user-friendly message
+  String _getGoogleSignInErrorMessage(GoogleSignInException exception) {
+    switch (exception.code.name) {
+      case 'canceled':
+        return 'Sign-in was cancelled. Please try again if you want to continue.';
+      case 'interrupted':
+        return 'Sign-in was interrupted. Please try again.';
+      case 'clientConfigurationError':
+        return 'There is a configuration issue with Google Sign-In. Please contact support.';
+      case 'providerConfigurationError':
+        return 'Google Sign-In is currently unavailable. Please try again later.';
+      case 'uiUnavailable':
+        return 'Google Sign-In is currently unavailable. Please try again later.';
+      case 'userMismatch':
+        return 'There was an issue with your account. Please sign out and try again.';
+      case 'unknownError':
+      default:
+        return 'An unexpected error occurred during Google Sign-In. Please try again.';
     }
   }
 
@@ -200,6 +223,7 @@ class SignUpCtrl extends GetxController {
       if (response.isSuccess) {
         UserModel user = UserModel.fromJson(response.data);
         app.setUser = user;
+        CustomToastMessage.showToast('Apple sign in successfully', ToastType.success);
         app.redirect();
         CustomLoaderMessage.hideLoader();
       } else {

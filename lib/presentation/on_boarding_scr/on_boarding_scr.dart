@@ -82,7 +82,7 @@ class OnBoardingScr extends StatelessWidget {
 
           /// Skip Button
           Positioned(
-            bottom: 15.h,
+            bottom: 20.h,
             left: 3.w,
             child: Obx(() {
               if (c.currentIndex.value == c.pages.length - 1) {
@@ -103,7 +103,7 @@ class OnBoardingScr extends StatelessWidget {
 
           /// Forward Arrow Button
           Positioned(
-            bottom: 15.h,
+            bottom: 20.h,
             right: 20.w,
             child: GestureDetector(
               onTap: c.onNext,
