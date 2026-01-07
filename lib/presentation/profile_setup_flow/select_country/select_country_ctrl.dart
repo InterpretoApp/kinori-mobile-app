@@ -39,12 +39,13 @@ class SelectCountryCtrl extends GetxController {
 
 
   @override
-  void onInit() {
+  Future<void> onInit() async {
     super.onInit();
     for (final chip in chips) {
       chipLocations[chip] = LocationModel();
     }
     activeChip.value = chips.first;
+    await app.loadCountries();
   }
 
   void switchChip(String chip) {

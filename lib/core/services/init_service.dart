@@ -99,8 +99,8 @@ class _InitService {
       mapStyle = await rootBundle.loadString(AppAssets.gMapsDefaultStyle);
       mapStyleDark = await rootBundle.loadString(AppAssets.gMapsDefaultStyleDark);
       await dotenv.load(fileName: ".env");
-      await loadUserInterests();
-      await loadCountries();
+      //await loadUserInterests();
+      //await loadCountries();
       logger.i('InitService initialized successfully');
     } catch (e, stackTrace) {
       logger.e('Initialization failed: $e', stackTrace);
