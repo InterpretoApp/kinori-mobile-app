@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/routes/app_routes.dart';
+import 'package:flutter_kinori/data/models/user_model.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
@@ -30,11 +32,23 @@ class EditProfileCtrl extends GetxController {
   Rx<String> profileImagePath = ''.obs;
   Rx<DateTime?> selectedDob = Rx<DateTime?>(null);
   RxList<UserInterestsModel> selectedInterests = <UserInterestsModel>[].obs;
+  UserModel userModel = UserModel();
 
   @override
   void onInit() {
     super.onInit();
+    init();
+  }
+
+  Future<void> init() async {
+    if(app.userModel().status ==2){
+      CustomToastMessage.showToast('Your account is deactivated. You cannot edit profile.', ToastType.error);
+      app.logout();
+      return;
+    }
+    await app.loadUserInterests();
     _prefillUserData();
+
   }
 
   void _prefillUserData() {
