@@ -40,6 +40,12 @@ class SetupProfileCtrl extends GetxController {
   }
 
   @override
+  Future<void> onInit() async {
+    await app.loadUserInterests();
+    super.onInit();
+  }
+
+  @override
   void onClose() {
     fullNameCtrl.dispose();
     introCtrl.dispose();
