@@ -164,12 +164,21 @@ class SetupProfileScr extends StatelessWidget {
                       fieldName: 'Short introduction',
                     );
                   },
-                  prefixWidget: SvgIconComponent(
-                    icon: AppAssets.textDescriptionIcon,
-                    height: 18,
-                    width: 18,
-                    color: AppColors.svgIconColor,
-                  ).paddingOnly(left: 18.w, right: 10.w, bottom: 90.h),
+                  prefixWidget:
+                      SvgIconComponent(
+                        icon: AppAssets.textDescriptionIcon,
+                        height: 18,
+                        width: 18,
+                        color: AppColors.svgIconColor,
+                      ).paddingOnly(
+                        left: 18.w,
+                        right: 10.w,
+                        bottom:
+                            ScreenUtil().deviceType(context) ==
+                                DeviceType.tablet
+                            ? 140.h
+                            : 90.h,
+                      ),
                 ),
 
                 20.h.verticalSpace,
@@ -213,7 +222,7 @@ class SetupProfileScr extends StatelessWidget {
                       child: ButtonComponent(
                         StrConst.next.tr,
                         onBtnPressed: () async {
-                          if(c.formKey.currentState!.validate()){
+                          if (c.formKey.currentState!.validate()) {
                             await c.submitProfile();
 
                             if (app.userModel().profileImg.isNotEmpty &&

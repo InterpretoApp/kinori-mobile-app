@@ -202,10 +202,10 @@ class LocationInfoCard extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 32.w,
-                height: 32.h,
-                padding: EdgeInsets.all(7),
-                margin: EdgeInsets.only(right: 8.w, top: 4.h),
+                // width: 32.w,
+                // height: 32.h,
+                padding: EdgeInsets.all(10),
+                margin: EdgeInsets.only(right: 8.w),
                 decoration: BoxDecoration(
                   color: AppColors.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),

@@ -123,7 +123,7 @@ class LoginScr extends StatelessWidget {
                         child: Text(
                           StrConst.forgotPassword.tr,
                           style: context.textTheme.bodySmall?.copyWith(
-                            color: app.isDarkMode()
+                            color: Get.isDarkMode
                                 ? AppColors.whiteColor.withValues(alpha: 0.7)
                                 : AppColors.secondaryColor.withValues(
                                     alpha: 0.8,

@@ -168,7 +168,7 @@ class OriginChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.only(top: 4.h, left: 12.w, right: 12.w),
+       padding: EdgeInsets.only( left: 12.w, right: 12.w),
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primaryColor.withValues(alpha: 0.2)
@@ -187,18 +187,20 @@ class OriginChip extends StatelessWidget {
             width: 0.5,
           ),
         ),
-        child: Text(
-          title,
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected
-                ? Get.isDarkMode
-                ? AppColors.warmColor
-                : AppColors.secondaryColor
-                : Get.isDarkMode
-                ? AppColors.warmColor
-                : AppColors.secondaryColor.withValues(alpha: 0.7),
+        child: Center(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              color: isSelected
+                  ? Get.isDarkMode
+                  ? AppColors.warmColor
+                  : AppColors.secondaryColor
+                  : Get.isDarkMode
+                  ? AppColors.warmColor
+                  : AppColors.secondaryColor.withValues(alpha: 0.7),
+            ),
           ),
         ),
       ),

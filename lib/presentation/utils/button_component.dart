@@ -35,7 +35,7 @@ class ButtonComponent extends StatelessWidget {
     this.iconClr = AppColors.whiteColor,
     this.boxShadow,
     this.buttonTextStyle,
-    this.padding = const EdgeInsets.symmetric(vertical: 15, horizontal: 30),
+   this.padding = const EdgeInsets.symmetric(vertical: 0, horizontal: 0),
     this.borderRadius = 12,
   }) : super(key: key);
 
@@ -50,6 +50,7 @@ class ButtonComponent extends StatelessWidget {
       child: Stack(
         children: [
           Container(
+            height: 50.h,
             padding: padding,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(borderRadius),
@@ -83,7 +84,7 @@ class ButtonComponent extends StatelessWidget {
                             : btnTextColor,
                       ) ??
                       TextStyle(
-                        fontSize: 16.sp,
+                        fontSize: 18.sp,
                         fontWeight: FontWeight.w600,
                         color: disabled
                             ? btnTextColor.withValues(alpha: 0.6)
@@ -182,6 +183,49 @@ class OutlineButtonComponent extends StatelessWidget {
     this.borderColor = AppColors.primaryColor,
     this.btnTextColor = AppColors.secondaryColor,
     this.buttonTextStyle,
+    this.padding = const EdgeInsets.symmetric(vertical: 0, horizontal: 0),
+    this.borderRadius = 12,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onBtnPressed,
+      child: Container(
+        height: 50.h,
+        padding: padding,
+        decoration: BoxDecoration(
+          border: Border.all(color: borderColor),
+          borderRadius: BorderRadius.circular(borderRadius),
+        ),
+        child: Center(
+          child: Text(
+            btnText,
+            style: buttonTextStyle ??
+                context.textTheme.displaySmall
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/*class OutlineButtonComponent extends StatelessWidget {
+  final String btnText;
+  final Function()? onBtnPressed;
+  final Color borderColor;
+  final Color btnTextColor;
+  final TextStyle? buttonTextStyle;
+  final EdgeInsets padding;
+  final double borderRadius;
+
+  const OutlineButtonComponent({
+    super.key,
+    required this.btnText,
+    this.onBtnPressed,
+    this.borderColor = AppColors.primaryColor,
+    this.btnTextColor = AppColors.secondaryColor,
+    this.buttonTextStyle,
     this.padding = const EdgeInsets.symmetric(vertical: 15, horizontal: 30),
     this.borderRadius = 12,
   });
@@ -205,7 +249,7 @@ class OutlineButtonComponent extends StatelessWidget {
       ),
     );
   }
-}
+}*/
 
 class CommonBackButton extends StatelessWidget {
   final VoidCallback? onPressed;

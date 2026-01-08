@@ -154,7 +154,9 @@ class EditProfileScr extends StatelessWidget {
                     height: 18,
                     width: 18,
                     color: AppColors.svgIconColor,
-                  ).paddingOnly(left: 18.w, right: 10.w, bottom: 90.h),
+                  ).paddingOnly(left: 18.w, right: 10.w, bottom:ScreenUtil().deviceType(context) ==
+                      DeviceType.tablet
+                      ? 140.h: 90.h),
                 ),
 
 
