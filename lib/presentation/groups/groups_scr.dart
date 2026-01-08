@@ -10,6 +10,6 @@ class GroupsScr extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MainScaffold(body: Center(child: Text('Groups Screen')));
+    return MainScaffold(body: Center(child: Text('Under development')));
   }
 }

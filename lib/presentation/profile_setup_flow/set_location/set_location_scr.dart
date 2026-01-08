@@ -448,6 +448,22 @@ class RadiusSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return SizedBox(
+      height: 26.h,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        separatorBuilder: (context, index) => 8.w.horizontalSpace,
+        itemCount: options.length,
+        itemBuilder: (context, index) {
+          return MapChip(
+            label: options[index],
+            isSelected: selectedIndex == index,
+            onTap: () => onChanged(index),
+            verticalPadding: 4.h,
+          );
+        },
+      ),
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: List.generate(

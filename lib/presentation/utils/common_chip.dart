@@ -83,12 +83,16 @@ class MapChip extends StatelessWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+  final double verticalPadding;
+  final double horizontalPadding;
 
   const MapChip({
     super.key,
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.verticalPadding = 4,
+    this.horizontalPadding = 14,
   });
 
   @override
@@ -99,7 +103,7 @@ class MapChip extends StatelessWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+           padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalPadding),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               border: Border.all(

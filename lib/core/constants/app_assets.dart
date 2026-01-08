@@ -21,6 +21,10 @@ class AppAssets {
   static const String earthImg = "$baseImgPath/earth_img.png";
   static const String profilePlaceholderImg = "$baseImgPath/profile_placeholder.png";
 
+  // home
+  static const String cardShadowLightImg = "$baseImgPath/card_shadow_light_img.png";
+  static const String cardShadowDarkImg = "$baseImgPath/card_shadow_dark_img.png";
+
 
   // Icons Here
   static const String arrowForwardIcon = "$baseIcnPath/arrow_forward_icon.svg";
@@ -52,6 +56,7 @@ class AppAssets {
   static const String privacyPolicyIcon = "$baseIcnPath/privacy_policy_icon.svg";
   static const String termsAndConditionsIcon = "$baseIcnPath/terms_and_conditions_icon.svg";
   static const String logoutIcon = "$baseIcnPath/logout_icon.svg";
+  static const String closeIcon = "$baseIcnPath/close_icon.svg";
 
 
 }
