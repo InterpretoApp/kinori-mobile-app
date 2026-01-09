@@ -156,5 +156,16 @@ class StrConst {
       "error_accept_terms_and_conditions";
 
 
+  /* -------------------- SUCCESS -------------------- */
+  static const String successLogin = "success_login";
+  static const String successSignUp = "success_sign_up";
+  static const String successGoogleSignIn = "success_google_sign_in";
+  static const String successAppleSignIn = "success_apple_sign_in";
+  static const String successLogout = "success_logout";
+  static const String successProfileUpdate = "success_profile_update";
+  static const String successChangePassword = "success_change_password";
+
+
+
 
 }

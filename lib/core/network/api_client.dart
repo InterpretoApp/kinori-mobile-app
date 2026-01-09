@@ -178,6 +178,13 @@ class ApiInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     DioException error = err;
+
+    // First check if this is a network connectivity issue
+    if (err.error is SocketException) {
+      error = NoInternetConnectionException(err.requestOptions);
+      return handler.next(error);
+    }
+
     switch (err.type) {
       case DioExceptionType.connectionTimeout:
         error = ConnectionTimeOutException(err.requestOptions);

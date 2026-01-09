@@ -153,6 +153,17 @@ class English {
     /* -------------------- ERRORS -------------------- */
     StrConst.errorAcceptTermsAndConditions: "Please accept Terms & Conditions",
 
+    /* -------------------- SUCCESS -------------------- */
+    StrConst.successLogin: "Login Successful",
+    StrConst.successSignUp: "Sign Up Successful",
+    StrConst.successGoogleSignIn: "Google Sign In Successful",
+    StrConst.successAppleSignIn: "Apple Sign In Successful",
+    StrConst.successLogout: "Logout Successful",
+    StrConst.successProfileUpdate: "Profile Updated Successfully",
+    StrConst.successChangePassword: "Password Changed Successfully",
+
+
+
 
   };
 }

@@ -263,7 +263,7 @@ class SelectCountryScr extends StatelessWidget {
 
               Obx(() {
                 return TextButton(
-                  onPressed: c.isNextEnabled ? c.clearCurrentTab : null,
+                  onPressed: c.canClear ? c.clearCurrentTab : null,
                   child: Text('Clear', style: context.textTheme.titleMedium),
                 );
               }),

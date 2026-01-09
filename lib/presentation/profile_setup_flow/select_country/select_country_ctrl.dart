@@ -93,6 +93,15 @@ class SelectCountryCtrl extends GetxController {
     chipLocations.refresh();
   }
 
+  bool get canClear {
+    final model = chipLocations[activeChip.value];
+    if (model == null) return false;
+
+    return model.countryModel != null ||
+        model.stateModel != null ||
+        model.cityModel != null;
+  }
+
   void clearCurrentTab() {
     final chip = activeChip.value;
     final model = chipLocations[chip];
@@ -108,8 +117,8 @@ class SelectCountryCtrl extends GetxController {
     selectedCity.value = null;
 
     // Clear dependent API lists
-    app.stateList.clear();
-    app.cityList.clear();
+    // app.stateList.clear();
+    // app.cityList.clear();
 
     // Refresh UI
     chipLocations.refresh();
@@ -186,6 +195,10 @@ class SelectCountryCtrl extends GetxController {
 
     // Country & State are always required
     if (model.countryModel == null || model.stateModel == null) {
+      return false;
+    }
+
+    if (app.isCityLoading.value) {
       return false;
     }
 

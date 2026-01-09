@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/domain/repositories/auth_repo.dart';
@@ -41,7 +42,11 @@ class LoginCtrl extends GetxController {
       emailCtrl.text = 'namrata.kacha@equitysoft.in';
       passwordCtrl.text = 'Qwerty@123';
     }
-    mergeHandler = MergeAccountHandler(authRepo);
+    mergeHandler = MergeAccountHandler(
+      authRepo,
+      passwordCtrl: passwordCtrl,
+      passwordFocus: passwordFocus,
+    );
     super.onInit();
   }
 
@@ -97,7 +102,7 @@ class LoginCtrl extends GetxController {
           CustomToastMessage.showToast('Unauthorized access', ToastType.error);
         } else {
           CustomLoaderMessage.hideLoader();
-          CustomToastMessage.showToast('Login successfully', ToastType.success);
+          CustomToastMessage.showToast(StrConst.successLogin.tr, ToastType.success);
           app.redirect();
         }
         return;
@@ -142,7 +147,7 @@ class LoginCtrl extends GetxController {
       if (response.isSuccess) {
         app.setUser = UserModel.fromJson(response.data);
         CustomToastMessage.showToast(
-          'Google sign in successfully',
+          StrConst.successGoogleSignIn.tr,
           ToastType.success,
         );
         app.redirect();
@@ -190,7 +195,7 @@ class LoginCtrl extends GetxController {
       if (response.isSuccess) {
         app.setUser = UserModel.fromJson(response.data);
         CustomToastMessage.showToast(
-          'Apple sign in successfully',
+          StrConst.successAppleSignIn.tr,
           ToastType.success,
         );
         app.redirect();

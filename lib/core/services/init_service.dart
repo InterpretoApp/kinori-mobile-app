@@ -28,6 +28,7 @@ import '../../presentation/utils/custom_toast_and_loader_component.dart';
 import '../../presentation/utils/toast_view.dart';
 import '../constants/api_response_constants.dart';
 import '../constants/app_assets.dart';
+import '../constants/string_constants.dart';
 import '../network/api_client.dart';
 
 final app = _InitService();
@@ -136,6 +137,7 @@ class _InitService {
     // addFcmTokenApi(isLogout: true);
     prefs.fetchUser();
     Get.offAllNamed(AppRoutes.loginScr);
+    CustomToastMessage.showToast(StrConst.successLogout.tr, ToastType.success);
     logger.i('logout user: ${userModel.toJson()}');
   }
 

@@ -204,6 +204,9 @@ class LoginScr extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () {
+                  // Unfocus all text fields
+                  FocusManager.instance.primaryFocus?.unfocus();
+
                   Get.toNamed(AppRoutes.signUpScr);
                 },
                 child: Text(

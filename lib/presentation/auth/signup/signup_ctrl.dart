@@ -80,7 +80,7 @@ class SignUpCtrl extends GetxController {
 
       if (response.isSuccess) {
         app.setUser = UserModel.fromJson(response.data ?? {});
-        CustomToastMessage.showToast('Signup successfully', ToastType.success);
+        CustomToastMessage.showToast(StrConst.successSignUp.tr, ToastType.success);
         CustomLoaderMessage.hideLoader();
         app.redirect();
       } else {
@@ -113,7 +113,7 @@ class SignUpCtrl extends GetxController {
       if (response.isSuccess) {
         app.setUser = UserModel.fromJson(response.data);
         CustomToastMessage.showToast(
-          'Google sign in successfully',
+          StrConst.successGoogleSignIn.tr,
           ToastType.success,
         );
         app.redirect();
@@ -151,7 +151,7 @@ class SignUpCtrl extends GetxController {
       if (response.isSuccess) {
         app.setUser = UserModel.fromJson(response.data);
         CustomToastMessage.showToast(
-          'Apple sign in successfully',
+          StrConst.successAppleSignIn.tr,
           ToastType.success,
         );
         app.redirect();

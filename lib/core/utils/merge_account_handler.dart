@@ -11,8 +11,10 @@ import '../../presentation/utils/toast_view.dart';
 
 class MergeAccountHandler {
   final AuthRepo authRepo;
+  final TextEditingController passwordCtrl;
+  final FocusNode passwordFocus;
 
-  MergeAccountHandler(this.authRepo);
+  MergeAccountHandler(this.authRepo, {required this.passwordCtrl, required this.passwordFocus});
 
   /// Entry point
   void handle({
@@ -123,8 +125,8 @@ class MergeAccountHandler {
   void _showPasswordDialog({
     required Function(String password) onConfirm,
   }) {
-    final passwordCtrl = TextEditingController();
-    final FocusNode passwordFocus = FocusNode();
+    // final passwordCtrl = TextEditingController();
+    // final FocusNode passwordFocus = FocusNode();
 
     Get.dialog(
       AlertDialog(

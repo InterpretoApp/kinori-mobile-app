@@ -2,12 +2,14 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/data/models/user_model.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
 import 'package:get/get_state_manager/src/simple/get_controllers.dart';
+import 'package:get/get_utils/src/extensions/internacionalization.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:intl/intl.dart';
 
@@ -155,7 +157,7 @@ class EditProfileCtrl extends GetxController {
 
       /// Refresh user data
       await app.getUserDetails();
-      CustomToastMessage.showToast('Profile updated', ToastType.success);
+      CustomToastMessage.showToast(StrConst.successProfileUpdate.tr, ToastType.success);
       Get.back();
 
       CustomLoaderMessage.hideLoader();
