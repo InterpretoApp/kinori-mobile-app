@@ -32,6 +32,12 @@
 	<string>Main</string>
 	<key>NSAllowsArbitraryLoads</key>
     <true/>
+    <key>NSCameraUsageDescription</key>
+    <string>We need access to your camera to take profile pictures</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>We need access to your photo library to select profile pictures</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>We need access to save photos to your library</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
     <string>We use your location to show nearby services and improve your experience.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
@@ -54,18 +60,20 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>CFBundleURLTypes</key>
+    <array>
+      <dict>
+        <key>CFBundleTypeRole</key>
+        <string>Editor</string>
+        <key>CFBundleURLSchemes</key>
         <array>
-          <dict>
-            <key>CFBundleTypeRole</key>
-            <string>Editor</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-              <string>com.googleusercontent.apps.643891502538-iihksa7pm5r58s7ue1ubkradhf60pdqm</string>
-              <string>stayfit</string>
-            </array>
-          </dict>
+          <string>com.googleusercontent.apps.643891502538-iihksa7pm5r58s7ue1ubkradhf60pdqm</string>
+          <string>kinori</string>
         </array>
-        <key>GIDClientID</key>
-        <string>643891502538-iihksa7pm5r58s7ue1ubkradhf60pdqm.apps.googleusercontent.com</string>
+      </dict>
+    </array>
+    <key>GIDClientID</key>
+    <string>643891502538-iihksa7pm5r58s7ue1ubkradhf60pdqm.apps.googleusercontent.com</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
 </dict>
 </plist>
