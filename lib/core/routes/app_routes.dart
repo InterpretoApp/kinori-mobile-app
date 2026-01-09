@@ -6,6 +6,10 @@ class AppRoutes {
   static const String signUpScr = '/signUpScr';
   static const String forgotPasswordScr = '/forgotPasswordScr';
 
+
+  static const String termsOfServiceScr = '/termsOfServiceScr';
+  static const String privacyPolicyScr = '/privacyPolicyScr';
+
   static const String bottomNavigationScr = '/bottomNavigationScr';
 
   // Profile setup flow

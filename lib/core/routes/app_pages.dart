@@ -1,5 +1,7 @@
 import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password_binding.dart';
 import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password_scr.dart';
+import 'package:flutter_kinori/presentation/auth/signup/privacy_policy.dart';
+import 'package:flutter_kinori/presentation/auth/signup/terms_of_service.dart';
 import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_binding.dart';
 import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_scr.dart';
 import 'package:flutter_kinori/presentation/chat/chat_binding.dart';
@@ -52,6 +54,18 @@ class AppPages {
     GetPage(
       name: AppRoutes.signUpScr,
       page: () => SignUpScr(),
+      binding: SignUpBinding(),
+      transition: downUp,
+    ),
+    GetPage(
+      name: AppRoutes.termsOfServiceScr,
+      page: () => TermsOfService(),
+      binding: SignUpBinding(),
+      transition: downUp,
+    ),
+    GetPage(
+      name: AppRoutes.privacyPolicyScr,
+      page: () => PrivacyPolicyScreen(),
       binding: SignUpBinding(),
       transition: downUp,
     ),

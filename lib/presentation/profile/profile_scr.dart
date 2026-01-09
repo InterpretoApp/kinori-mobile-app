@@ -37,7 +37,6 @@ class ProfileScr extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               /// Profile Image
               ProfileAvatar(),
 
@@ -47,9 +46,7 @@ class ProfileScr extends StatelessWidget {
               Center(
                 child: Obx(() {
                   return Text(
-                    app
-                        .userModel()
-                        .fName,
+                    app.userModel().fName,
                     style: context.textTheme.headlineLarge?.copyWith(
                       fontSize: 20,
                     ),
@@ -201,13 +198,10 @@ class ProfileAvatar extends StatelessWidget {
               return CircleAvatar(
                 radius: 60,
                 backgroundColor: AppColors.subtitleColor,
-                backgroundImage: app
-                    .userModel()
-                    .profileImg
-                    .isNotEmpty
-                    ? CachedNetworkImageProvider(app
-                    .userModel()
-                    .profileImageUrl)
+                backgroundImage: app.userModel().profileImg.isNotEmpty
+                    ? CachedNetworkImageProvider(
+                        app.userModel().profileImageUrl,
+                      )
                     : null,
               );
             }),
@@ -282,7 +276,6 @@ class OriginInfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           /// Origin Title
           Text(
             StrConst.profileOriginTitle.tr,
@@ -389,10 +382,10 @@ class ProfileMenuItem extends StatelessWidget {
       trailing: isLogout
           ? SizedBox()
           : Icon(
-        Icons.arrow_forward_ios,
-        color: AppColors.svgIconColor,
-        size: 18,
-      ),
+              Icons.arrow_forward_ios,
+              color: AppColors.svgIconColor,
+              size: 18,
+            ),
       onTap: onTap,
     );
   }
@@ -469,7 +462,7 @@ class LogoutDialog extends StatelessWidget {
             textAlign: TextAlign.center,
             style: context.textTheme.bodyMedium,
           ),
-          5.h.verticalSpace,
+          20.h.verticalSpace,
           Row(
             children: [
               Expanded(

@@ -26,85 +26,96 @@ class ForgotPasswordScr extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MainScaffold(
-      body: Form(
-        key: c.formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              60.h.verticalSpace,
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+        },
+        child: Form(
+          key: c.formKey,
+          child: GestureDetector(
+            onTap: () {
+              FocusScope.of(context).unfocus();
+            },
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  60.h.verticalSpace,
 
-              /// Back Button
-              Align(alignment: Alignment.centerLeft, child: CommonBackButton()),
+                  /// Back Button
+                  Align(alignment: Alignment.centerLeft, child: CommonBackButton()),
 
-              /// App Logo
-              Image.asset(
-                app.isDarkMode()
-                    ? AppAssets.appNameLogoDarkImg
-                    : AppAssets.appNameLogoImg,
-                height: 60.h,
+                  /// App Logo
+                  Image.asset(
+                    app.isDarkMode()
+                        ? AppAssets.appNameLogoDarkImg
+                        : AppAssets.appNameLogoImg,
+                    height: 60.h,
+                  ),
+
+                  20.h.verticalSpace,
+
+                  /// Title
+                  Text(
+                    StrConst.forgotPasswordTitle.tr,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+
+                  5.h.verticalSpace,
+
+                  /// Subtitle
+                  Text(
+                    StrConst.forgotPasswordSubtitle.tr,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.subtitleColor,
+                    ),
+                  ),
+
+                  25.h.verticalSpace,
+
+                  /// Email
+                  FadeIn(
+                    child: TextFieldComponent(
+                      c.emailCtrl,
+                      labelText: StrConst.emailLabel.tr,
+                      hintText: StrConst.emailHint.tr,
+                      keyboardType: TextInputType.emailAddress,
+                      currentFocus: c.emailFocus,
+                      validator: (value) {
+                        return Validator.email(value);
+                      },
+                      prefixWidget: SvgIconComponent(
+                        icon: AppAssets.emailIcon,
+                        height: 18,
+                        width: 18,
+                        color: AppColors.svgIconColor,
+                      ).paddingOnly(left: 17.w, right: 8.w),
+                    ),
+                  ),
+
+                  25.h.verticalSpace,
+
+                  /// Button
+                  ButtonComponent(
+                    StrConst.sendEmail.tr,
+                    onBtnPressed: (){
+                      if (c.formKey.currentState!.validate()) {
+                        c.forgotPasswordSendMail();
+                      }
+                    },
+                  ),
+
+                  25.h.verticalSpace,
+                ],
               ),
-
-              20.h.verticalSpace,
-
-              /// Title
-              Text(
-                StrConst.forgotPasswordTitle.tr,
-                textAlign: TextAlign.center,
-                style: context.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              5.h.verticalSpace,
-
-              /// Subtitle
-              Text(
-                StrConst.forgotPasswordSubtitle.tr,
-                textAlign: TextAlign.center,
-                style: context.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.subtitleColor,
-                ),
-              ),
-
-              25.h.verticalSpace,
-
-              /// Email
-              FadeIn(
-                child: TextFieldComponent(
-                  c.emailCtrl,
-                  labelText: StrConst.emailLabel.tr,
-                  hintText: StrConst.emailHint.tr,
-                  keyboardType: TextInputType.emailAddress,
-                  currentFocus: c.emailFocus,
-                  validator: (value) {
-                    return Validator.email(value);
-                  },
-                  prefixWidget: SvgIconComponent(
-                    icon: AppAssets.emailIcon,
-                    height: 18,
-                    width: 18,
-                    color: AppColors.svgIconColor,
-                  ).paddingOnly(left: 17.w, right: 8.w),
-                ),
-              ),
-
-              25.h.verticalSpace,
-
-              /// Button
-              ButtonComponent(
-                StrConst.sendEmail.tr,
-                onBtnPressed: (){
-                  if (c.formKey.currentState!.validate()) {
-                    c.forgotPasswordSendMail();
-                  }
-                },
-              ),
-
-              25.h.verticalSpace,
-            ],
+            ).paddingSymmetric(horizontal: 20),
           ),
-        ).paddingSymmetric(horizontal: 20),
+        ),
       ),
     );
   }

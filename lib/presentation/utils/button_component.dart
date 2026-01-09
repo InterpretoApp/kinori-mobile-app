@@ -50,7 +50,7 @@ class ButtonComponent extends StatelessWidget {
       child: Stack(
         children: [
           Container(
-            height: 50.h,
+            height: 45.h,
             padding: padding,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(borderRadius),
@@ -192,7 +192,7 @@ class OutlineButtonComponent extends StatelessWidget {
     return GestureDetector(
       onTap: onBtnPressed,
       child: Container(
-        height: 50.h,
+        height: 45.h,
         padding: padding,
         decoration: BoxDecoration(
           border: Border.all(color: borderColor),

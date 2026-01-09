@@ -27,6 +27,7 @@ class SetLocationScr extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MainScaffold(
+      safeAreaPadding: EdgeInsets.only(bottom: 0),
       body: SafeArea(
         child: Column(
           children: [

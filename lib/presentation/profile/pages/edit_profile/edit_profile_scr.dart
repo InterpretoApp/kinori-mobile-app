@@ -26,175 +26,186 @@ class EditProfileScr extends StatelessWidget {
   Widget build(BuildContext context) {
     return MainScaffold(
       appBar: AppBar(title: const Text('Edit Profile')),
-      body: SafeArea(
-        child: Form(
-          key: c.formKey,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                20.h.verticalSpace,
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+        },
+        child: SafeArea(
+          child: Form(
+            key: c.formKey,
+            child: GestureDetector(
+              onTap: () {
+                FocusScope.of(context).unfocus();
+              },
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    20.h.verticalSpace,
 
-                /// Profile Image
-                Center(
-                  child: GestureDetector(
-                    onTap: c.selectProfileImage,
-                    child: Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        Obx(() {
-                          final imagePath = c.profileImagePath.value;
+                    /// Profile Image
+                    Center(
+                      child: GestureDetector(
+                        onTap: c.selectProfileImage,
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            Obx(() {
+                              final imagePath = c.profileImagePath.value;
 
-                          if (imagePath.isNotEmpty) {
-                            return CircleAvatar(
-                              radius: 80.r,
-                              backgroundColor: Colors.transparent,
-                              backgroundImage: imagePath.startsWith('http')
-                                  ? CachedNetworkImageProvider(imagePath)
-                                  : FileImage(File(imagePath)) as ImageProvider,
-                            );
-                          }
+                              if (imagePath.isNotEmpty) {
+                                return CircleAvatar(
+                                  radius: 80.r,
+                                  backgroundColor: Colors.transparent,
+                                  backgroundImage: imagePath.startsWith('http')
+                                      ? CachedNetworkImageProvider(imagePath)
+                                      : FileImage(File(imagePath)) as ImageProvider,
+                                );
+                              }
 
-                          /// Placeholder
-                          return CircleAvatar(
-                            radius: 80.r,
-                            backgroundColor: AppColors.subtitleColor,
-                            child: Image.asset(
-                              AppAssets.profilePlaceholderImg,
+                              /// Placeholder
+                              return CircleAvatar(
+                                radius: 80.r,
+                                backgroundColor: AppColors.subtitleColor,
+                                child: Image.asset(
+                                  AppAssets.profilePlaceholderImg,
+                                ),
+                              );
+                            }),
+
+                            /// Camera Icon
+                            Positioned(
+                              bottom: 10,
+                              right: 15,
+                              child: Container(
+                                padding: const EdgeInsets.all(7),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryColor.withOpacity(0.8),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.camera_alt,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
-                          );
-                        }),
-
-                        /// Camera Icon
-                        Positioned(
-                          bottom: 10,
-                          right: 15,
-                          child: Container(
-                            padding: const EdgeInsets.all(7),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryColor.withOpacity(0.8),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.camera_alt,
-                              size: 14,
-                              color: Colors.white,
-                            ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
 
 
-                24.h.verticalSpace,
+                    24.h.verticalSpace,
 
-                /// Full Name
-                TextFieldComponent(
-                  c.fullNameCtrl,
-                  labelText: StrConst.fullNameLabel.tr,
-                  hintText: StrConst.fullNameHint.tr,
-                  keyboardType: TextInputType.name,
-                  currentFocus: c.fullNameFocusNode,
-                  validator: (value) {
-                    return Validator.name(value);
-                  },
-                  prefixWidget: SvgIconComponent(
-                    icon: AppAssets.personIcon,
-                    height: 18,
-                    width: 18,
-                    color: AppColors.svgIconColor,
-                  ).paddingOnly(left: 18.w, right: 10.w),
-                ),
+                    /// Full Name
+                    TextFieldComponent(
+                      c.fullNameCtrl,
+                      labelText: StrConst.fullNameLabel.tr,
+                      hintText: StrConst.fullNameHint.tr,
+                      keyboardType: TextInputType.name,
+                      currentFocus: c.fullNameFocusNode,
+                      validator: (value) {
+                        return Validator.name(value);
+                      },
+                      prefixWidget: SvgIconComponent(
+                        icon: AppAssets.personIcon,
+                        height: 18,
+                        width: 18,
+                        color: AppColors.svgIconColor,
+                      ).paddingOnly(left: 18.w, right: 10.w),
+                    ),
 
-                15.h.verticalSpace,
+                    15.h.verticalSpace,
 
-                /// Date of Birth
-                TextFieldComponent(
-                  c.dobCtrl,
-                  labelText: StrConst.dobLabel.tr,
-                  hintText: StrConst.dobHint.tr,
-                  readOnly: true,
-                  currentFocus: c.dobFocusNode,
-                  onTap: c.selectDob,
-                  validator: (value) {
-                    return Validator.required(
-                      value,
-                      fieldName: 'Date of birth',
-                    );
-                  },
-                  prefixWidget: Icon(
-                    Icons.calendar_today,
-                    size: 18,
-                    color: AppColors.svgIconColor,
-                  ).paddingOnly(left: 18.w, right: 10.w),
-                ),
+                    /// Date of Birth
+                    TextFieldComponent(
+                      c.dobCtrl,
+                      labelText: StrConst.dobLabel.tr,
+                      hintText: StrConst.dobHint.tr,
+                      readOnly: true,
+                      currentFocus: c.dobFocusNode,
+                      onTap: c.selectDob,
+                      validator: (value) {
+                        return Validator.required(
+                          value,
+                          fieldName: 'Date of birth',
+                        );
+                      },
+                      prefixWidget: Icon(
+                        Icons.calendar_today,
+                        size: 18,
+                        color: AppColors.svgIconColor,
+                      ).paddingOnly(left: 18.w, right: 10.w),
+                    ),
 
-                15.h.verticalSpace,
+                    15.h.verticalSpace,
 
-                /// Short Intro
-                TextFieldComponent(
-                  c.introCtrl,
-                  labelText: StrConst.shortIntroLabel.tr,
-                  hintText: StrConst.shortIntroHint.tr,
-                  maxLines: 7,
-                  maxLength: 300,
-                  currentFocus: c.introFocusNode,
-                  keyboardType: TextInputType.multiline,
-                  validator: (value) {
-                    return Validator.required(
-                      value,
-                      fieldName: 'Short introduction',
-                    );
-                  },
-                  prefixWidget: SvgIconComponent(
-                    icon: AppAssets.textDescriptionIcon,
-                    height: 18,
-                    width: 18,
-                    color: AppColors.svgIconColor,
-                  ).paddingOnly(left: 18.w, right: 10.w, bottom:ScreenUtil().deviceType(context) ==
-                      DeviceType.tablet
-                      ? 140.h: 90.h),
-                ),
+                    /// Short Intro
+                    TextFieldComponent(
+                      c.introCtrl,
+                      labelText: StrConst.shortIntroLabel.tr,
+                      hintText: StrConst.shortIntroHint.tr,
+                      maxLines: 7,
+                      maxLength: 300,
+                      currentFocus: c.introFocusNode,
+                      keyboardType: TextInputType.multiline,
+                      validator: (value) {
+                        return Validator.required(
+                          value,
+                          fieldName: 'Short introduction',
+                        );
+                      },
+                      prefixWidget: SvgIconComponent(
+                        icon: AppAssets.textDescriptionIcon,
+                        height: 18,
+                        width: 18,
+                        color: AppColors.svgIconColor,
+                      ).paddingOnly(left: 18.w, right: 10.w, bottom:ScreenUtil().deviceType(context) ==
+                          DeviceType.tablet
+                          ? 140.h: 90.h),
+                    ),
 
 
-                20.h.verticalSpace,
+                    20.h.verticalSpace,
 
-                /// Interests
-                Text(StrConst.selectYourInterest.tr),
-                10.h.verticalSpace,
+                    /// Interests
+                    Text(StrConst.selectYourInterest.tr),
+                    10.h.verticalSpace,
 
-                /// Interest Chips
-                Obx(() {
-                  return Wrap(
-                    spacing: 8.w,
-                    runSpacing: 8.h,
-                    children: app.userInterestsList.map((interest) {
-                      return ProfileChip(
-                        title: interest.interest,
-                        isSelected: c.selectedInterests.contains(interest),
-                        onTap: () => c.toggleInterest(interest),
+                    /// Interest Chips
+                    Obx(() {
+                      return Wrap(
+                        spacing: 8.w,
+                        runSpacing: 8.h,
+                        children: app.userInterestsList.map((interest) {
+                          return ProfileChip(
+                            title: interest.interest,
+                            isSelected: c.selectedInterests.contains(interest),
+                            onTap: () => c.toggleInterest(interest),
+                          );
+                        }).toList(),
                       );
-                    }).toList(),
-                  );
-                }),
+                    }),
 
-                30.h.verticalSpace,
+                    30.h.verticalSpace,
 
-                /// Save Changes Button
-                ButtonComponent(
-                  StrConst.saveChanges.tr,
-                  onBtnPressed: () {
-                    if (c.formKey.currentState!.validate()) {
-                      c.saveChanges();
-                    }
-                  },
+                    /// Save Changes Button
+                    ButtonComponent(
+                      StrConst.saveChanges.tr,
+                      onBtnPressed: () {
+                        if (c.formKey.currentState!.validate()) {
+                          c.saveChanges();
+                        }
+                      },
+                    ),
+
+                    20.h.verticalSpace,
+                  ],
                 ),
-
-                20.h.verticalSpace,
-              ],
+              ),
             ),
           ),
         ),

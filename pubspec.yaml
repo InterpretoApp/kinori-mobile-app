@@ -116,6 +116,9 @@ dependencies:
   #notificatio
   flutter_local_notifications: ^19.5.0
 
+  #to open web view
+  webview_flutter: ^4.13.0
+
   core_validation: any
   core_datetime: any
 
