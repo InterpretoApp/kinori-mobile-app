@@ -116,6 +116,26 @@ class English {
     StrConst.tabGroups: "Groups",
     StrConst.tabProfile: "Profile",
 
+    /* -------------------- HOME -------------------- */
+    StrConst.homeSameCity: "Same city",
+    StrConst.homeSameState: "Same state",
+    StrConst.homeSameCountry: "Same country",
+    StrConst.homeNew: "New",
+
+    StrConst.homeListView: "List View",
+    StrConst.homeMapView: "Map View",
+
+    StrConst.homeVerifiedOrigin: "Verified Origin",
+
+    StrConst.homeDistanceKmAway: "KM away",
+    StrConst.homeFromLocation: "From",
+    StrConst.homeNowInLocation: "Now in",
+
+    StrConst.homeSayHi: "Say Hi",
+    StrConst.homeAroundMe: "Around Me",
+    StrConst.homeAroundMeDesc: "People with same interest as yours",
+
+
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "Profile",
 

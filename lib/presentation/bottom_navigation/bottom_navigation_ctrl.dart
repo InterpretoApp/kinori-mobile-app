@@ -9,6 +9,7 @@ import 'package:flutter_kinori/presentation/profile/profile_scr.dart';
 import 'package:get/get.dart';
 
 import '../../core/services/init_service.dart';
+import '../home/home_ctrl.dart';
 
 class BottomNavigationCtrl extends GetxController{
   final int index;
@@ -53,5 +54,9 @@ class BottomNavigationCtrl extends GetxController{
 
   void changeBottomIndex(int index) {
     bottomIndex.value = index;
+
+    if(bottomIndex.value==0){
+      Get.find<HomeCtrl>().resetToListView();
+    }
   }
 }

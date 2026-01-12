@@ -109,6 +109,27 @@ class StrConst {
   static const String tabGroups = "tab_groups";
   static const String tabProfile = "tab_profile";
 
+  /* -------------------- HOME -------------------- */
+  static const String homeSameCity = "home_same_city";
+  static const String homeSameState = "home_same_state";
+  static const String homeSameCountry = "home_same_country";
+  static const String homeNew = "home_new";
+
+  static const String homeListView = "home_list_view";
+  static const String homeMapView = "home_map_view";
+
+  static const String homeVerifiedOrigin = "home_verified_origin";
+
+  static const String homeDistanceKmAway = "home_distance_km_away";
+  static const String homeFromLocation = "home_from_location";
+  static const String homeNowInLocation = "home_now_in_location";
+
+  static const String homeSayHi = "home_say_hi";
+
+  static const String homeAroundMe = "home_around_me";
+  static const String homeAroundMeDesc = "home_around_me_desc";
+
+
   /* -------------------- PROFILE -------------------- */
   static const String profileTitle = "profile_title";
 

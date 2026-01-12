@@ -1,9 +1,13 @@
+import 'dart:ui';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/presentation/utils/common_chip.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
@@ -19,43 +23,51 @@ class HomeScr extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MainScaffold(
-      body: Center(child:Text('Under development')),
-      /*body: SafeArea(
-        child: Column(
-          children: [
-            TopBar(),
-            15.h.verticalSpace,
-            Obx(() {
-              return FilterChips(
-                options: const [
-                  'Same city',
-                  'Same state',
-                  'Same country',
-                  'New',
-                ],
-                selectedIndex: c.selectedFilter.value,
-                onChanged: (index) => c.selectedFilter.value = index,
-              );
-            }),
-            15.h.verticalSpace,
-            ViewTabs(),
-            10.h.verticalSpace,
-            Expanded(
-              child: PageView(
-                controller: c.pageController,
-                onPageChanged: c.onPageChanged,
-                physics: NeverScrollableScrollPhysics(),
-                children: const [ListViewContent(), MapViewContent()],
+      body: SafeArea(
+        child: Obx(() {
+          final isMapView = c.viewType.value == 1;
+          return Column(
+            children: [
+              // TOP BAR (hide in map view)
+              if (!isMapView) ...[TopBar().paddingSymmetric(horizontal: 20), 15.h.verticalSpace],
+
+              // FILTER CHIPS (hide in map view)
+              if (!isMapView) ...[
+                FilterChips(
+                  options: [
+                    StrConst.homeSameCity.tr,
+                    StrConst.homeSameState.tr,
+                    StrConst.homeSameCountry.tr,
+                    StrConst.homeNew.tr,
+                  ],
+                  selectedIndex: c.selectedFilter.value,
+                  onChanged: (index) => c.selectedFilter.value = index,
+                ).paddingSymmetric(horizontal: 20),
+                15.h.verticalSpace,
+              ],
+
+              // TABS (ALWAYS visible)
+              ViewTabs().paddingSymmetric(horizontal: 20),
+              10.h.verticalSpace,
+
+              // CONTENT
+              Expanded(
+                child: PageView(
+                  controller: c.pageController,
+                  onPageChanged: c.onPageChanged,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children:  [ListViewContent().paddingSymmetric(horizontal: 20), MapViewContent().paddingSymmetric(horizontal: 10)],
+                ),
               ),
-            ),
-          ],
-        ).paddingSymmetric(horizontal: 20, vertical: 20),
-      ),*/
+            ],
+          ).paddingSymmetric(vertical: 10);
+        }),
+      ),
     );
   }
 }
 
-/*class TopBar extends StatelessWidget {
+class TopBar extends StatelessWidget {
   const TopBar({super.key});
 
   @override
@@ -168,7 +180,7 @@ class ViewTabs extends StatelessWidget {
                     onTap: () => c.changeView(0),
                     child: Center(
                       child: Text(
-                        'List View',
+                        StrConst.homeListView.tr,
                         style: context.textTheme.headlineMedium?.copyWith(
                           fontSize: 16,
                           fontWeight: c.viewType.value == 0
@@ -189,7 +201,7 @@ class ViewTabs extends StatelessWidget {
                     onTap: () => c.changeView(1),
                     child: Center(
                       child: Text(
-                        'Map View',
+                        StrConst.homeMapView.tr,
                         style: context.textTheme.headlineMedium?.copyWith(
                           fontSize: 16,
                           fontWeight: c.viewType.value == 1
@@ -219,175 +231,214 @@ class ListViewContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          Image.asset(
+            Get.isDarkMode
+                ? AppAssets.cardShadowDarkImg
+                : AppAssets.cardShadowLightImg,
+            fit: BoxFit.cover,
+          ),
+          Container(
+            margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w),
+            padding: EdgeInsets.all(15.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              color: Get.isDarkMode
+                  ? AppColors.warmColor
+                  : Colors.white.withValues(alpha: 0.95),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _UserImageSection(),
+                15.h.verticalSpace,
+                _ActionButtons(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UserImageSection extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
     return Stack(
-      alignment: Alignment.topCenter,
       children: [
-        Image.asset(
-          Get.isDarkMode
-              ? AppAssets.cardShadowDarkImg
-              : AppAssets.cardShadowLightImg,
-          // width: 300.w,
-          fit: BoxFit.cover,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: CachedNetworkImage(
+            imageUrl:
+                "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e",
+            width: double.infinity,
+            fit: BoxFit.cover,
+          ),
         ),
-        Container(
-          margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w),
-          padding: EdgeInsets.only(
-            top: 15.h,
-            left: 15.w,
-            right: 15.w,
-            bottom: 15.h,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Get.isDarkMode
-                ? AppColors.warmColor
-                : Colors.white.withValues(alpha: 0.95),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(10),
-                    ),
-                    child: CachedNetworkImage(
-                      imageUrl:
-                          "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e",
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(20),
-                        ),
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black,
-                            Colors.black.withValues(alpha: 0.2),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 10,
-                    bottom: 10,
-                    right: 10,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              '${app.userModel().fName}, ',
-                              style: context.textTheme.headlineLarge?.copyWith(
-                                color: AppColors.primaryColor,
-                                fontSize: 24.sp,
-                              ),
-                            ),
-                            Text(
-                              app.userModel().age.toString(),
-                              style: context.textTheme.headlineLarge?.copyWith(
-                                color: AppColors.whiteColor,
-                                fontSize: 24.sp,
-                              ),
-                            ),
-                          ],
-                        ),
-                        4.h.verticalSpace,
-                        Text(
-                          "3 KM away",
-                          style: context.textTheme.titleSmall?.copyWith(
-                            color: AppColors.whiteColor,
-                            fontSize: 12.sp,
-                          ),
-                        ),
-                        4.h.verticalSpace,
-                        RichText(
-                          text: TextSpan(
-                            text: 'From ',
-                            style: context.textTheme.titleSmall?.copyWith(
-                              color: AppColors.whiteColor,
-                              fontSize: 12.sp,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: 'Lagos ',
-                                style: context.textTheme.titleSmall?.copyWith(
-                                  color: AppColors.primaryColor,
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: ', Now in ',
-                                    style: context.textTheme.titleSmall
-                                        ?.copyWith(
-                                      color: AppColors.whiteColor,
-                                      fontSize: 12.sp,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: 'Toronto',
-                                    style: context.textTheme.titleSmall
-                                        ?.copyWith(
-                                      color: AppColors.primaryColor,
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+        Positioned.fill(
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [
+                  Colors.black,
+                  Colors.black.withValues(alpha: 0.2),
+                  Colors.transparent,
                 ],
               ),
-              15.h.verticalSpace,
-              Row(
-                children: [
-                  Container(
-                    height: 50,
-                    width: 55,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.primaryColor),
-                    ),
-                    child: SvgIconComponent(icon: AppAssets.closeIcon, color: AppColors.primaryColor),
-                  ),
-                  15.w.horizontalSpace,
-                  Expanded(
-                    child: Container(
-                      height: 48,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: AppColors.primaryColor,
-                      ),
-                      child: Center(
-                        child: Text(
-                          "Say Hi",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+            ),
+          ),
+        ),
+        Positioned(top: 10, right: 10, child: _VerifiedBadge()),
+        Positioned(left: 10, bottom: 10, right: 10, child: _UserInfo()),
+      ],
+    );
+  }
+}
+
+class _VerifiedBadge extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+      decoration: BoxDecoration(
+        color: AppColors.primaryColor,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Text(
+        StrConst.homeVerifiedOrigin.tr,
+        style: context.textTheme.titleSmall?.copyWith(
+          color: AppColors.whiteColor,
+          fontSize: 12.sp,
+        ),
+      ),
+    );
+  }
+}
+
+class _UserInfo extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Name + Age
+        Row(
+          children: [
+            Text(
+              '${app.userModel().fName}, ',
+              style: context.textTheme.headlineLarge?.copyWith(
+                color: AppColors.primaryColor,
+                fontSize: 24.sp,
+              ),
+            ),
+            Text(
+              app.userModel().age.toString(),
+              style: context.textTheme.headlineLarge?.copyWith(
+                color: AppColors.whiteColor,
+                fontSize: 24.sp,
+              ),
+            ),
+          ],
+        ),
+
+        4.h.verticalSpace,
+
+        // Distance
+        Text(
+          '3 ${StrConst.homeDistanceKmAway.tr}',
+          style: context.textTheme.titleSmall?.copyWith(
+            color: AppColors.whiteColor,
+            fontSize: 12.sp,
+          ),
+        ),
+
+        4.h.verticalSpace,
+
+        // Location (Rich text)
+        RichText(
+          text: TextSpan(
+            text: '${StrConst.homeFromLocation.tr} ',
+            style: context.textTheme.titleSmall?.copyWith(
+              color: AppColors.whiteColor,
+              fontSize: 12.sp,
+            ),
+            children: [
+              TextSpan(
+                text: 'Lagos',
+                style: context.textTheme.titleSmall?.copyWith(
+                  color: AppColors.primaryColor,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              TextSpan(
+                text: ', ${StrConst.homeNowInLocation.tr} ',
+                style: context.textTheme.titleSmall?.copyWith(
+                  color: AppColors.whiteColor,
+                  fontSize: 12.sp,
+                ),
+              ),
+              TextSpan(
+                text: 'Toronto',
+                style: context.textTheme.titleSmall?.copyWith(
+                  color: AppColors.primaryColor,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ActionButtons extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          height: 45,
+          width: 45,
+          padding: EdgeInsets.all(15.w),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.primaryColor),
+          ),
+          child: SvgIconComponent(
+            icon: AppAssets.closeIcon,
+            color: AppColors.primaryColor,
+            height: 15.h,
+            width: 15.w,
+          ),
+        ),
+        15.w.horizontalSpace,
+        Expanded(
+          child: Container(
+            height: 48,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: AppColors.primaryColor,
+            ),
+            child: Center(
+              child: Text(
+                StrConst.homeSayHi.tr,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -400,8 +451,187 @@ class MapViewContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Text('Map View Content', style: context.textTheme.headlineMedium),
+    final HomeCtrl c = Get.put(HomeCtrl());
+
+    return Column(
+      children: [
+        /// 🔹 Top text overlay
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    StrConst.homeAroundMe.tr,
+                    style: context.textTheme.headlineMedium,
+                  ),
+                  4.h.verticalSpace,
+                  Text(
+                    StrConst.homeAroundMeDesc.tr,
+                    style: context.textTheme.titleSmall?.copyWith(
+                      color: AppColors.subtitleColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SvgIconComponent(
+              icon: AppAssets.filterIcon,
+              height: 25,
+              width: 25,
+              color: AppColors.svgIconColor,
+            ),
+          ],
+        ).paddingSymmetric(horizontal: 10.w),
+        15.h.verticalSpace,
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Stack(
+              children: [
+                ///Google Map
+                Obx(() {
+                  return GoogleMap(
+                    initialCameraPosition: CameraPosition(
+                      target: c.currentLatLng.value,
+                      zoom: 13,
+                    ),
+                    style: Get.isDarkMode ? app.mapStyleDark : app.mapStyle,
+                    myLocationEnabled: false,
+                    myLocationButtonEnabled: false,
+                    zoomControlsEnabled: false,
+                    mapToolbarEnabled: false,
+                    markers: c.markers,
+                    onMapCreated: c.onMapCreated,
+                    onTap: (_) {
+                      c.hideUserCard();
+                    },
+                  );
+                }),
+
+                /// Loading overlay
+                Obx(() {
+                  if (!c.isMapLoading.value) return const SizedBox.shrink();
+                  return Container(
+                    color: Colors.black.withOpacity(0.2),
+                    child: const Center(child: CircularProgressIndicator()),
+                  );
+                }),
+
+                /// Recenter button
+                Positioned(
+                  bottom: 20.h,
+                  right: 20.w,
+                  child: GestureDetector(
+                    onTap: c.recenter,
+                    child: Container(
+                      padding: EdgeInsets.all(8.r),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryColor,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: SvgIconComponent(
+                        icon: AppAssets.currentLocationIcon,
+                        color: AppColors.whiteColor,
+                        height: 18,
+                        width: 18,
+                      ),
+                    ),
+                  ),
+                ),
+
+                /// Bottom user card
+                Obx(() {
+                  if (!c.showUserCard.value || c.selectedUser.value == null) {
+                    return const SizedBox.shrink();
+                  }
+
+                  final user = c.selectedUser.value!;
+
+                  return Positioned(
+                    left: 10,
+                    right: 10,
+                    bottom: 10,
+                    child: AnimatedSlide(
+                      duration: const Duration(milliseconds: 250),
+                      offset: Offset.zero,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(
+                            sigmaX: 5, // 👈 blur strength X
+                            sigmaY: 5, // 👈 blur strength Y
+                          ),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 15.h),
+                            decoration: BoxDecoration(
+                              color: Get.isDarkMode
+                                  ? Colors.white.withValues(alpha: 0.1)
+                                  : Colors.white.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.12),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 22,
+                                      backgroundImage:
+                                      CachedNetworkImageProvider(user.image),
+                                    ),
+                                    15.w.horizontalSpace,
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '${user.name}, ${user.age}',
+                                            style: context.textTheme.headlineSmall,
+                                          ),
+                                          4.h.verticalSpace,
+                                          Text(
+                                            '${StrConst.homeFromLocation.tr} Delhi, '
+                                                '${StrConst.homeNowInLocation.tr} London',
+                                            style: context.textTheme.titleSmall?.copyWith(
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Text(
+                                      '3 ${StrConst.homeDistanceKmAway.tr}',
+                                      style: context.textTheme.titleSmall?.copyWith(
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                15.h.verticalSpace,
+                                _ActionButtons(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+
+                })
+
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
-}*/
+}

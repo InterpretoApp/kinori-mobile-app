@@ -55,7 +55,7 @@ class BottomNavigationScr extends StatelessWidget {
               return Expanded(
                 child: GestureDetector(
                   onTap: () {
-                    c.bottomIndex(index);
+                    c.changeBottomIndex(index);
                   },
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

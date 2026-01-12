@@ -24,6 +24,8 @@ class AppAssets {
   // home
   static const String cardShadowLightImg = "$baseImgPath/card_shadow_light_img.png";
   static const String cardShadowDarkImg = "$baseImgPath/card_shadow_dark_img.png";
+  static const String filterIcon = "$baseIcnPath/filter_icon.svg";
+  static const String currentLocationIcon = "$baseIcnPath/current_location_icon.svg";
 
 
   // Icons Here
