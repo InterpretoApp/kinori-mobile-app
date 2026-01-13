@@ -7,9 +7,11 @@ import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_
 import 'package:flutter_kinori/presentation/chat/chat_binding.dart';
 import 'package:flutter_kinori/presentation/chat/chat_scr.dart';
 import 'package:flutter_kinori/presentation/community/community_binding.dart';
+import 'package:flutter_kinori/presentation/community/community_detail/community_detail_scr.dart';
 import 'package:flutter_kinori/presentation/groups/groups_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_scr.dart';
+import 'package:flutter_kinori/presentation/home/notification/notification_scr.dart';
 import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_profile_binding.dart';
 import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_profile_scr.dart';
 import 'package:flutter_kinori/presentation/profile/profile_binding.dart';
@@ -92,6 +94,16 @@ class AppPages {
         GroupsBinding(),
         ProfileBinding(),
       ],
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.notificationScr,
+      page: () => NotificationScr(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.communityDetailScr,
+      page: () => CommunityDetailScr(),
       transition: rightLeft,
     ),
     GetPage(

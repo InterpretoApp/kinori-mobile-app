@@ -273,7 +273,7 @@ class CommonBackButton extends StatelessWidget {
         height: size ?? 30.h,
         width: size ?? 30.w,
         decoration: BoxDecoration(
-          color: backgroundColor?? (app.isDarkMode()
+          color: backgroundColor?? (Get.isDarkMode
               ? AppColors.warmColor.withValues(alpha: 0.1)
               : AppColors.primaryColor),
           borderRadius: BorderRadius.circular(8.r),
@@ -281,7 +281,7 @@ class CommonBackButton extends StatelessWidget {
         child: Icon(
           Icons.arrow_back_ios_new,
           size: 15,
-          color: iconColor?? (app.isDarkMode() ? AppColors.primaryColor : AppColors.warmColor),
+          color: iconColor?? (Get.isDarkMode ? AppColors.primaryColor : AppColors.warmColor),
         ),
       ),
     );

@@ -17,12 +17,14 @@ class AppRoutes {
 
   //home
   static const String homeScr = '/homeScr';
+  static const String notificationScr = '/notificationScr';
 
   //chat
   static const String chatScr = '/chatScr';
 
   //community
   static const String communityScr = '/communityScr';
+  static const String communityDetailScr = '/communityScr';
 
   //groups
   static const String groupsScr = '/groupsScr';

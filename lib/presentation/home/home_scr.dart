@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
+import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/presentation/utils/common_chip.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -82,7 +83,9 @@ class TopBar extends StatelessWidget {
           height: 32.h,
         ),
         GestureDetector(
-          onTap: () {},
+          onTap: () {
+            Get.toNamed(AppRoutes.notificationScr);
+          },
           child: Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(

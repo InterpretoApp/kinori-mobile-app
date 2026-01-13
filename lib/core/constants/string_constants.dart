@@ -129,6 +129,20 @@ class StrConst {
   static const String homeAroundMe = "home_around_me";
   static const String homeAroundMeDesc = "home_around_me_desc";
 
+  static const String notificationTitle = "notification_title";
+  static const String notificationToday = "notification_today";
+  static const String notificationYesterday = "notification_yesterday";
+
+  /* -------------------- COMMUNITY -------------------- */
+  static const String communityTitle = "community_title";
+  static const String allCommunities = "all_communities";
+  static const String communityView = "community_view";
+  static const String communityJoin = "community_join";
+  static const String communityAboutThisGroup = "community_about_this_group";
+  static const String communityAdmins = "community_admins";
+  static const String communityTotalMembers = "community_total_members";
+  static const String communityJoinGroup = "community_join_group";
+
 
   /* -------------------- PROFILE -------------------- */
   static const String profileTitle = "profile_title";

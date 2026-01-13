@@ -135,6 +135,20 @@ class English {
     StrConst.homeAroundMe: "Around Me",
     StrConst.homeAroundMeDesc: "People with same interest as yours",
 
+    StrConst.notificationTitle: "Notification",
+    StrConst.notificationToday: "Today",
+    StrConst.notificationYesterday: "Yesterday",
+
+    /* -------------------- COMMUNITY -------------------- */
+    StrConst.communityTitle: "Communities",
+    StrConst.allCommunities: "All communities",
+    StrConst.communityView: "View",
+    StrConst.communityJoin: "Join",
+    StrConst.communityAboutThisGroup: "About This Group",
+    StrConst.communityAdmins: "Admins",
+    StrConst.communityTotalMembers: "Total Members",
+    StrConst.communityJoinGroup: "Join Group",
+
 
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "Profile",

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/constants/string_constants.dart';
+import 'common_appbar.dart';
 import 'main_scaffold.dart';
 
 class CommonWebView extends StatelessWidget {
@@ -37,7 +38,7 @@ class CommonWebView extends StatelessWidget {
     });
 
     return MainScaffold(
-     appBar: AppBar(leading: const CommonBackButton().paddingAll(12), title: Text(title.tr), centerTitle: true,),
+     appBar: CommonScreenAppBar(title: title.tr),
       body: SafeArea(
         child: Column(
           children: [
