@@ -113,7 +113,9 @@ class StrConst {
   static const String homeSameCity = "home_same_city";
   static const String homeSameState = "home_same_state";
   static const String homeSameCountry = "home_same_country";
-  static const String homeNew = "home_new";
+  static const String homeNewArrivals = "home_new";
+  static const String homeTravelers = "home_travelers";
+  static const String homePeopleNearbyNow = "home_people_near_by_now";
 
   static const String homeListView = "home_list_view";
   static const String homeMapView = "home_map_view";

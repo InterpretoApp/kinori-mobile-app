@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_kinori/core/services/notification_service.dart';
 import 'package:flutter_kinori/core/services/prefs_service.dart';
 import 'package:flutter_kinori/core/theme/app_themes.dart';
 import 'package:flutter_kinori/data/irepository/user_impl.dart';
@@ -101,6 +102,7 @@ class _InitService {
       mapStyleDark = await rootBundle.loadString(AppAssets.gMapsDefaultStyleDark);
       await dotenv.load(fileName: ".env");
       await loadUserInterests();
+      await initNotification();
       //await loadCountries();
       logger.i('InitService initialized successfully');
     } catch (e, stackTrace) {

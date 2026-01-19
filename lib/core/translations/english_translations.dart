@@ -120,7 +120,9 @@ class English {
     StrConst.homeSameCity: "Same city",
     StrConst.homeSameState: "Same state",
     StrConst.homeSameCountry: "Same country",
-    StrConst.homeNew: "New",
+    StrConst.homeNewArrivals: "New arrivals",
+    StrConst.homeTravelers: "Travelers",
+    StrConst.homePeopleNearbyNow: "People nearby now",
 
     StrConst.homeListView: "List View",
     StrConst.homeMapView: "Map View",

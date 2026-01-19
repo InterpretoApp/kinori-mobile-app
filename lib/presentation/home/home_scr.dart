@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
@@ -12,6 +13,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
+import '../../data/models/map_user_model.dart';
 import '../utils/main_scaffold.dart';
 import '../utils/svg_icon_component.dart';
 import 'home_ctrl.dart';
@@ -35,12 +37,7 @@ class HomeScr extends StatelessWidget {
               // FILTER CHIPS (hide in map view)
               if (!isMapView) ...[
                 FilterChips(
-                  options: [
-                    StrConst.homeSameCity.tr,
-                    StrConst.homeSameState.tr,
-                    StrConst.homeSameCountry.tr,
-                    StrConst.homeNew.tr,
-                  ],
+                  options: c.filterOptions,
                   selectedIndex: c.selectedFilter.value,
                   onChanged: (index) => c.selectedFilter.value = index,
                 ).paddingSymmetric(horizontal: 20),
@@ -234,42 +231,102 @@ class ListViewContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          Image.asset(
-            Get.isDarkMode
-                ? AppAssets.cardShadowDarkImg
-                : AppAssets.cardShadowLightImg,
-            fit: BoxFit.cover,
+    final HomeCtrl c = Get.find<HomeCtrl>();
+
+    return Obx(() {
+      if (c.feedUsers.isEmpty) {
+        return const Center(child: Text('No users found'));
+      }
+
+      return CardSwiper(
+        controller: c.swiperController,
+        cardsCount: c.feedUsers.length,
+        isLoop: true,
+        // backCardOffset: Offset(0, 0),
+        padding: EdgeInsets.zero,
+        allowedSwipeDirection: const AllowedSwipeDirection.symmetric(
+          horizontal: false,
+          vertical: false,
+        ),
+        cardBuilder: (
+            context,
+            index,
+            horizontalOffset,
+            verticalOffset,
+            ) {
+          final user = c.feedUsers[index];
+
+          return _UserFeedCard(
+            user: user,
+            onSayHi: c.onTapUserHi,
+            onClose: c.onTapUserClose,
+          );
+        },
+      );
+    });
+  }
+}
+
+class _UserFeedCard extends StatelessWidget {
+  final MapUser user;
+  final VoidCallback onSayHi;
+  final VoidCallback onClose;
+
+  const _UserFeedCard({
+    required this.user,
+    required this.onSayHi,
+    required this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        Image.asset(
+          Get.isDarkMode
+              ? AppAssets.cardShadowDarkImg
+              : AppAssets.cardShadowLightImg,
+          fit: BoxFit.cover,
+        ),
+        Container(
+          margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w),
+          padding: EdgeInsets.all(15.w),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: Get.isDarkMode
+                ? AppColors.warmColor
+                : Colors.white.withValues(alpha: 0.95),
           ),
-          Container(
-            margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w),
-            padding: EdgeInsets.all(15.w),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: Get.isDarkMode
-                  ? AppColors.warmColor
-                  : Colors.white.withValues(alpha: 0.95),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _UserImageSection(),
-                15.h.verticalSpace,
-                _ActionButtons(),
-              ],
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _UserImageSection(image: user.image, name: user.name, age: user.age),
+              15.h.verticalSpace,
+              _SwipeActionButtons(
+                onClose: onClose,
+                onSayHi: onSayHi,
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
 class _UserImageSection extends StatelessWidget {
+  final String image;
+  final String name;
+  final int age;
+
+  const _UserImageSection({
+    super.key,
+    required this.image,
+    required this.name,
+    required this.age,
+  });
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -277,12 +334,12 @@ class _UserImageSection extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: CachedNetworkImage(
-            imageUrl:
-                "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e",
+            imageUrl: image,
             width: double.infinity,
             fit: BoxFit.cover,
           ),
         ),
+
         Positioned.fill(
           child: Container(
             decoration: BoxDecoration(
@@ -299,12 +356,19 @@ class _UserImageSection extends StatelessWidget {
             ),
           ),
         ),
+
         Positioned(top: 10, right: 10, child: _VerifiedBadge()),
-        Positioned(left: 10, bottom: 10, right: 10, child: _UserInfo()),
+        Positioned(
+          left: 10,
+          bottom: 10,
+          right: 10,
+          child: _UserInfo(name: name, age: age),
+        ),
       ],
     );
   }
 }
+
 
 class _VerifiedBadge extends StatelessWidget {
   @override
@@ -327,23 +391,31 @@ class _VerifiedBadge extends StatelessWidget {
 }
 
 class _UserInfo extends StatelessWidget {
+  final String name;
+  final int age;
+
+  const _UserInfo({
+    super.key,
+    required this.name,
+    required this.age,
+  });
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Name + Age
         Row(
           children: [
             Text(
-              '${app.userModel().fName}, ',
+              '$name, ',
               style: context.textTheme.headlineLarge?.copyWith(
                 color: AppColors.primaryColor,
                 fontSize: 24.sp,
               ),
             ),
             Text(
-              app.userModel().age.toString(),
+              age.toString(),
               style: context.textTheme.headlineLarge?.copyWith(
                 color: AppColors.whiteColor,
                 fontSize: 24.sp,
@@ -351,10 +423,7 @@ class _UserInfo extends StatelessWidget {
             ),
           ],
         ),
-
         4.h.verticalSpace,
-
-        // Distance
         Text(
           '3 ${StrConst.homeDistanceKmAway.tr}',
           style: context.textTheme.titleSmall?.copyWith(
@@ -362,42 +431,60 @@ class _UserInfo extends StatelessWidget {
             fontSize: 12.sp,
           ),
         ),
+      ],
+    );
+  }
+}
 
-        4.h.verticalSpace,
+class _SwipeActionButtons extends StatelessWidget {
+  final VoidCallback onClose;
+  final VoidCallback onSayHi;
 
-        // Location (Rich text)
-        RichText(
-          text: TextSpan(
-            text: '${StrConst.homeFromLocation.tr} ',
-            style: context.textTheme.titleSmall?.copyWith(
-              color: AppColors.whiteColor,
-              fontSize: 12.sp,
+  const _SwipeActionButtons({
+    required this.onClose,
+    required this.onSayHi,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: onClose, // swipe RIGHT
+          child: Container(
+            height: 45,
+            width: 45,
+            padding: EdgeInsets.all(15.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.primaryColor),
             ),
-            children: [
-              TextSpan(
-                text: 'Lagos',
-                style: context.textTheme.titleSmall?.copyWith(
-                  color: AppColors.primaryColor,
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
+            child: SvgIconComponent(
+              icon: AppAssets.closeIcon,
+              color: AppColors.primaryColor,
+            ),
+          ),
+        ),
+        15.w.horizontalSpace,
+        Expanded(
+          child: GestureDetector(
+            onTap: onSayHi, // swipe LEFT
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: AppColors.primaryColor,
+              ),
+              child: Center(
+                child: Text(
+                  StrConst.homeSayHi.tr,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              TextSpan(
-                text: ', ${StrConst.homeNowInLocation.tr} ',
-                style: context.textTheme.titleSmall?.copyWith(
-                  color: AppColors.whiteColor,
-                  fontSize: 12.sp,
-                ),
-              ),
-              TextSpan(
-                text: 'Toronto',
-                style: context.textTheme.titleSmall?.copyWith(
-                  color: AppColors.primaryColor,
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ],
@@ -405,7 +492,8 @@ class _UserInfo extends StatelessWidget {
   }
 }
 
-class _ActionButtons extends StatelessWidget {
+
+class _ActionButtonsMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -479,11 +567,20 @@ class MapViewContent extends StatelessWidget {
                 ],
               ),
             ),
-            SvgIconComponent(
-              icon: AppAssets.filterIcon,
-              height: 25,
-              width: 25,
-              color: AppColors.svgIconColor,
+            GestureDetector(
+              onTap: (){
+                Get.bottomSheet(
+                  const FilterBottomSheet(),
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                );
+              },
+              child: SvgIconComponent(
+                icon: AppAssets.filterIcon,
+                height: 25,
+                width: 25,
+                color: AppColors.svgIconColor,
+              ),
             ),
           ],
         ).paddingSymmetric(horizontal: 10.w),
@@ -619,7 +716,7 @@ class MapViewContent extends StatelessWidget {
                                   ],
                                 ),
                                 15.h.verticalSpace,
-                                _ActionButtons(),
+                                _ActionButtonsMap(),
                               ],
                             ),
                           ),
@@ -638,3 +735,142 @@ class MapViewContent extends StatelessWidget {
     );
   }
 }
+
+class FilterBottomSheet extends StatelessWidget {
+  const FilterBottomSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final HomeCtrl c = Get.find<HomeCtrl>();
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.65,
+      maxChildSize: 0.75,
+      minChildSize: 0.5,
+      builder: (_, controller) {
+        return Container(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          decoration: BoxDecoration(
+            color: Get.isDarkMode
+                ? AppColors.warmColor
+                : AppColors.whiteColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: SingleChildScrollView(
+            controller: controller,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                /// Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    GestureDetector(
+                      onTap: Get.back,
+                      child: Text(
+                        'Cancel',
+                        style: context.textTheme.bodyMedium,
+                      ),
+                    ),
+                    Text(
+                      'Filters',
+                      style: context.textTheme.headlineSmall?.copyWith(
+                        color: AppColors.primaryColor,
+                      ),
+                    ),
+                    const SizedBox(width: 40),
+                  ],
+                ),
+
+                20.h.verticalSpace,
+
+                /// Category title
+                Text(
+                  'Kinori Categories',
+                  style: context.textTheme.titleMedium,
+                ),
+
+                10.h.verticalSpace,
+
+                /// Single-select checkboxes
+                Obx(() {
+                  return Column(
+                    children: c.filterOptions.map((option) {
+                      return CheckboxListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(option),
+                        value: c.selectedCategory.value == option,
+                        activeColor: AppColors.primaryColor,
+                        onChanged: (_) {
+                          c.selectedCategory.value = option;
+                        },
+                      );
+                    }).toList(),
+                  );
+                }),
+
+                20.h.verticalSpace,
+
+                /// Distance title
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Choose Distance',
+                      style: context.textTheme.titleMedium,
+                    ),
+                    Obx(() => Text(
+                      '${c.distanceKm.value.toInt()} km',
+                      style: context.textTheme.titleSmall,
+                    )),
+                  ],
+                ),
+
+                10.h.verticalSpace,
+
+                /// Distance slider
+                Obx(() {
+                  return Slider(
+                    value: c.distanceKm.value,
+                    min: 1,
+                    max: 50,
+                    divisions: 49,
+                    activeColor: AppColors.primaryColor,
+                    onChanged: (val) => c.distanceKm.value = val,
+                  );
+                }),
+
+                30.h.verticalSpace,
+
+                /// Apply button
+                GestureDetector(
+                  onTap: c.applyFilters,
+                  child: Container(
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryColor,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Apply Filters',
+                        style: context.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                20.h.verticalSpace,
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+

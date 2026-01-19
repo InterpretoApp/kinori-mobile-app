@@ -119,6 +119,9 @@ dependencies:
   #to open web view
   webview_flutter: ^4.13.0
 
+  #for card swiping
+  flutter_card_swiper: ^7.2.0
+
   core_validation: any
   core_datetime: any
 

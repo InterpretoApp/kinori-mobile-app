@@ -4,11 +4,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../core/constants/app_assets.dart';
+import '../../core/constants/string_constants.dart';
 import '../../data/models/map_user_model.dart';
 
 class HomeCtrl extends GetxController {
@@ -30,12 +32,91 @@ class HomeCtrl extends GetxController {
   final Rx<MapUser?> selectedUser = Rx<MapUser?>(null);
   final RxBool showUserCard = false.obs;
 
+  final CardSwiperController swiperController = CardSwiperController();
+
+  final RxList<MapUser> feedUsers = <MapUser>[].obs;
+
+  final RxString selectedCategory = 'Same city'.obs;
+  final RxDouble distanceKm = 10.0.obs;
+
+  final List<String> filterOptions = [
+    StrConst.homeSameCity.tr,
+    StrConst.homeSameState.tr,
+    StrConst.homeSameCountry.tr,
+    StrConst.homeNewArrivals.tr,
+    StrConst.homeTravelers.tr,
+    StrConst.homePeopleNearbyNow.tr,
+  ];
+
 
   @override
   void onInit() {
     pageController = PageController(initialPage: viewType.value);
+    _loadFeedUsers();
     _initializeMap();
     super.onInit();
+  }
+
+  void _loadFeedUsers() {
+    feedUsers.assignAll([
+      MapUser(
+        id: '1',
+        name: 'Alina',
+        age: 28,
+        image: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e',
+        latLng: const LatLng(28.4595, 77.0266),
+      ),
+      MapUser(
+        id: '2',
+        name: 'Sophia',
+        age: 26,
+        image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2',
+        latLng: const LatLng(28.4595, 78.0266),
+      ),
+      MapUser(
+        id: '3',
+        name: 'Emma',
+        age: 24,
+        image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
+        latLng: const LatLng(29.4595, 79.0266),
+      ),
+      MapUser(
+        id: '1',
+        name: 'Alina',
+        age: 28,
+        image: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e',
+        latLng: const LatLng(28.4595, 77.0266),
+      ),
+      MapUser(
+        id: '2',
+        name: 'Sophia',
+        age: 26,
+        image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2',
+        latLng: const LatLng(28.4595, 78.0266),
+      ),
+      MapUser(
+        id: '3',
+        name: 'Emma',
+        age: 24,
+        image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d',
+        latLng: const LatLng(29.4595, 79.0266),
+      ),
+    ]);
+  }
+
+  /// Say Hi → swipe right → left
+  void onTapUserHi() {
+    swiperController.swipe(CardSwiperDirection.left);
+  }
+
+  /// Close → swipe left → right
+  void onTapUserClose() {
+    swiperController.swipe(CardSwiperDirection.right);
+  }
+
+  void applyFilters() {
+    // TODO: API call or local filter logic
+    Get.back();
   }
 
   Future<void> _initializeMap() async {
