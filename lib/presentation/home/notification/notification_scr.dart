@@ -78,7 +78,7 @@ class NotificationTile extends StatelessWidget {
                 time,
                 style: context.textTheme.titleSmall?.copyWith(
                   color: Get.isDarkMode
-                      ? AppColors.white10.withValues(alpha: 0.8)
+                      ? AppColors.warmColor.withValues(alpha: 0.8)
                       : AppColors.secondaryColor.withValues(alpha: 0.8),
                   fontSize: 10,
                 ),
@@ -106,7 +106,7 @@ class DateDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Get.isDarkMode
-        ? AppColors.white10
+        ? AppColors.warmColor
         : AppColors.primaryColor;
 
     return Row(

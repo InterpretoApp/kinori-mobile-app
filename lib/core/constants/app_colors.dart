@@ -18,7 +18,6 @@ class AppColors {
 
   static const Color blackColor = Color(0xFF000000);
   static const Color whiteColor = Color(0xFFFFFFFF);
-  static const Color white10 = Color(0xFFF5F1E6);
   static const Color greyColor = Colors.grey;
   static const Color transparentColor = Colors.transparent;
   static const Color dangerColor = Color(0xfffb575c);

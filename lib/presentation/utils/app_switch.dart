@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../core/constants/app_colors.dart';
 
@@ -16,8 +17,12 @@ class AppSwitch extends StatelessWidget {
       child: Switch(
         value: value,
         padding: EdgeInsets.zero,
-        inactiveTrackColor: AppColors.secondaryColor.withValues(alpha: 0.2),
-        inactiveThumbColor: AppColors.secondaryColor,
+        inactiveTrackColor: Get.isDarkMode
+            ? AppColors.warmColor.withValues(alpha: 0.2)
+            : AppColors.secondaryColor.withValues(alpha: 0.2),
+        inactiveThumbColor: Get.isDarkMode
+            ? AppColors.warmColor
+            : AppColors.secondaryColor,
         activeTrackColor: AppColors.primaryColor,
         activeThumbColor: AppColors.warmColor,
         trackOutlineColor: WidgetStatePropertyAll(
