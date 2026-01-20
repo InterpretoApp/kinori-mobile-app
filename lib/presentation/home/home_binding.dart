@@ -10,6 +10,6 @@ class HomeBinding extends Bindings{
   void dependencies() {
     HomeRepo homeRepository = Get.put(HomeImpl());
    Get.lazyPut(() => HomeCtrl(homeRepository));
-   Get.lazyPut(() => NotificationCtrl());
+   Get.lazyPut(() => NotificationCtrl(homeRepository));
   }
 }

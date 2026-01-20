@@ -4,4 +4,8 @@ abstract class HomeRepo {
   Future<ApiResponse> getFeedListApi({
     required Map<String, dynamic> queryParams,
   });
+
+  Future<ApiResponse> getNotifications({
+    required Map<String, dynamic> queryParams,
+  });
 }

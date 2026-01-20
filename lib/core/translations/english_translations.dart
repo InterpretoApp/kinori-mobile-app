@@ -218,6 +218,9 @@ class English {
     StrConst.groupMention: "Group Mention",
     StrConst.appAnnouncements: "App Announcements",
 
+    StrConst.notificationNoNotifications: 'No notifications yet',
+    StrConst.notificationNoMoreNotifications: 'No more notifications',
+
     /* -------------------- SAFETY MODE -------------------- */
     StrConst.safetyModeTitle: "Safety Mode",
     StrConst.hideDistance: "Hide distance",

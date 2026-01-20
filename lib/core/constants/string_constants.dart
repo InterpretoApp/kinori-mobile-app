@@ -225,6 +225,8 @@ class StrConst {
   static const String messagesChatAlerts = "messages_chat_alerts";
   static const String groupMention = "group_mention";
   static const String appAnnouncements = "app_announcements";
+  static const notificationNoNotifications = 'notification_No_Notifications';
+  static const notificationNoMoreNotifications = 'notification_No_More_Notifications';
 
   /* -------------------- SAFETY MODE -------------------- */
   static const String safetyModeTitle = "safety_mode_title";

@@ -29,6 +29,7 @@ class UrlConst {
 
   //notification
   static String registerFcmToken = '$baseUrl/notification/register-token';
+  static String getNotifications = '$baseUrl/notification';
 
   //home
   static String getFeedList = '$baseUrl/feed/user-lists';

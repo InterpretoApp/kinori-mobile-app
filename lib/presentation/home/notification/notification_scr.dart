@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
+import 'package:flutter_kinori/data/irepository/home_impl.dart';
+import 'package:flutter_kinori/domain/repositories/home_repo.dart';
 import 'package:flutter_kinori/presentation/utils/common_appbar.dart';
 import 'package:flutter_kinori/presentation/utils/common_list_card.dart';
 import 'package:flutter_kinori/presentation/utils/main_scaffold.dart';
@@ -9,39 +11,91 @@ import 'package:get/get.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../utils/date_time_helper.dart';
+import '../../utils/loader_view.dart';
 import '../../utils/svg_icon_component.dart';
 import 'notification_ctrl.dart';
 
 class NotificationScr extends StatelessWidget {
   NotificationScr({super.key});
 
-  final NotificationCtrl c = Get.put(NotificationCtrl());
+
+  final NotificationCtrl c = Get.put(NotificationCtrl(HomeImpl()));
+  final ScrollController _scrollController = ScrollController();
 
   @override
   Widget build(BuildContext context) {
-    final grouped = c.groupedNotifications();
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200) {
+        if (c.hasMore.value && !c.isLoadingMore.value) {
+          c.loadMore();
+        }
+      }
+    });
 
     return MainScaffold(
       appBar: CommonScreenAppBar(title: StrConst.notificationTitle.tr),
-      body: ListView(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 15.h),
-        children: grouped.entries.map((entry) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DateDivider(title: entry.key),
-              20.h.verticalSpace,
-              ...entry.value.map(
-                (n) => NotificationTile(
-                  title: n['title'],
-                  body: n['body'],
-                  time: DateTimeHelper.formatTime(n['created_at']),
-                ),
-              ),
-            ],
+      body: Obx(() {
+        if (c.isLoading.value) {
+          return Center(child: LottieLoader(isPrimary: true));
+        }
+
+        if (c.notifications.isEmpty) {
+          return Center(
+            child: Text(
+              StrConst.notificationNoNotifications.tr,
+              style: context.textTheme.bodyMedium,
+            ),
           );
-        }).toList(),
-      ),
+        }
+
+        final grouped = c.groupedNotifications();
+
+        return RefreshIndicator(
+          onRefresh: c.refresh,
+          child: ListView(
+            controller: _scrollController,
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 15.h),
+            children: [
+              ...grouped.entries.map((entry) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DateDivider(title: entry.key),
+                    20.h.verticalSpace,
+                    ...entry.value.map(
+                          (n) => NotificationTile(
+                        title: n.title,
+                        body: n.message,
+                        time: DateTimeHelper.formatTime(
+                          n.createdAt.toIso8601String(),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }),
+              /*if (c.isLoadingMore.value)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20.h),
+                  child: Center(child: LottieLoader(isPrimary: true)),
+                ),
+              if (!c.hasMore.value && c.notifications.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20.h),
+                  child: Center(
+                    child: Text(
+                      StrConst.notificationNoMoreNotifications.tr,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: AppColors.subtitleColor,
+                      ),
+                    ),
+                  ),
+                ),*/
+            ],
+          ),
+        );
+      }),
     );
   }
 }
@@ -105,22 +159,17 @@ class DateDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Get.isDarkMode
-        ? AppColors.warmColor
-        : AppColors.primaryColor;
+    final color = Get.isDarkMode ? AppColors.warmColor : AppColors.primaryColor;
 
     return Row(
       children: [
-        /// LEFT DIVIDER
         Expanded(
           child: SvgIconComponent(
             icon: AppAssets.dividerLeftIcon,
             color: color,
           ),
         ),
-
         8.w.horizontalSpace,
-
         Text(
           title,
           style: context.textTheme.bodySmall?.copyWith(
@@ -128,10 +177,7 @@ class DateDivider extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
-
         8.w.horizontalSpace,
-
-        /// RIGHT DIVIDER
         Expanded(
           child: SvgIconComponent(
             icon: AppAssets.dividerRightIcon,
@@ -142,4 +188,3 @@ class DateDivider extends StatelessWidget {
     );
   }
 }
-

@@ -27,4 +27,27 @@ class HomeImpl extends HomeRepo {
       rethrow;
     }
   }
+
+
+  @override
+  Future<ApiResponse> getNotifications({
+    required Map<String, dynamic> queryParams,
+  }) async {
+    try {
+      final res = await apiService.get(
+        url: UrlConst.getNotifications,
+        queryParameters: queryParams,
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Notification list success: ${apiResponse.data}");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Notification list Error: $e");
+      rethrow;
+    }
+  }
 }
