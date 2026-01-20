@@ -16,6 +16,10 @@ class LanguagePreferencesCtrl extends GetxController {
     'Arabic': 'ar',
     'Russian': 'ru',
     'Japanese': 'ja',
+    'Mandarin': 'zh',
+    'Bengali': 'bn',
+    'Urdu': 'ur',
+    'Italian': 'it',
   };
 
   List<String> get languages => languageCodeMap.keys.toList();
