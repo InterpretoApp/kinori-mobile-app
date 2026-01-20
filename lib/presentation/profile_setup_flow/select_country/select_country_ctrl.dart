@@ -208,23 +208,29 @@ class SelectCountryCtrl extends GetxController {
     final model = chipLocations[activeChip.value];
     if (model == null) return false;
 
-    // Country & State are always required
-    if (model.countryModel == null || model.stateModel == null) {
+    // Country is always required
+    if (model.countryModel == null) {
       return false;
     }
 
-    if (app.isCityLoading.value) {
+    // Wait while city/state loading
+    if (app.isStateLoading.value || app.isCityLoading.value) {
       return false;
     }
 
-    // If city list is empty → city is NOT required
-    if (app.cityList.isEmpty) {
-      return true;
+    // State is required ONLY if states exist
+    if (app.stateList.isNotEmpty && model.stateModel == null) {
+      return false;
     }
 
-    // If cities exist → city must be selected
-    return model.cityModel != null;
+    // City is required ONLY if cities exist
+    if (app.cityList.isNotEmpty && model.cityModel == null) {
+      return false;
+    }
+
+    return true;
   }
+
 
 
 }

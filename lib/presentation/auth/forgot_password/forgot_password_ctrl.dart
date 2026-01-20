@@ -33,6 +33,7 @@ class ForgotPasswordCtrl extends GetxController {
       if (response.isSuccess) {
         CustomLoaderMessage.hideLoader();
         CustomToastMessage.showToast(response.message, ToastType.success);
+        Get.back();
       } else {
         CustomLoaderMessage.hideLoader();
         CustomToastMessage.showToast(response.message, ToastType.error);

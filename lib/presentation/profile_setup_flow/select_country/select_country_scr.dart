@@ -193,7 +193,7 @@ class SelectCountryScr extends StatelessWidget {
                       label: StrConst.selectStateLabel.tr,
                       hint: StrConst.selectStateHint.tr,
                       value: c.selectedState.value?.name,
-                      onTap: c.selectedCountry.value == null
+                      onTap: c.selectedCountry.value == null|| app.stateList.isEmpty
                           ? null
                           : () {
                               Get.dialog(
@@ -219,7 +219,7 @@ class SelectCountryScr extends StatelessWidget {
                       label: StrConst.selectCityLabel.tr,
                       hint: StrConst.selectCityHint.tr,
                       value: c.selectedCity.value?.name,
-                      onTap: c.selectedState.value == null
+                      onTap: c.selectedState.value == null|| app.cityList.isEmpty
                           ? null
                           : () {
                               Get.dialog(
