@@ -116,7 +116,7 @@ class ChangePasswordScr extends StatelessWidget {
                   StrConst.changePasswordUpdatePassword.tr,
                   onBtnPressed: () {
                     if (c.formKey.currentState!.validate()) {
-                      // c.changePasswordApiCall();
+                      c.changePassword();
                     }
                   },
                 ).paddingSymmetric(horizontal: 20.w),

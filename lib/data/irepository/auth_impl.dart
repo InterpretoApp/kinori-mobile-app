@@ -134,4 +134,25 @@ class AuthImpl extends AuthRepo {
       rethrow;
     }
   }
+
+  @override
+  Future<ApiResponse> changePasswordApi({
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      final res = await apiService.post(url: UrlConst.changePassword, body: data);
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+
+      if (apiResponse.isSuccess) {
+        logger.i("Change password success: ${apiResponse.data}");
+        return apiResponse;
+      }
+
+      return apiResponse;
+    } catch (e) {
+      logger.e("Change password error: $e");
+      rethrow;
+    }
+  }
 }
