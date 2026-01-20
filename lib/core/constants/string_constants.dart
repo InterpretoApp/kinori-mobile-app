@@ -54,6 +54,7 @@ class StrConst {
 
   static const String next = "next";
   static const String back = "back";
+  static const String continueTxt = "continue_txt";
 
   /* -------------------- SET LOCATION -------------------- */
   static const String setLocationTitle = "set_location_title";

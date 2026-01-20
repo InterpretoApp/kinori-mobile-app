@@ -61,6 +61,7 @@ class English {
 
     StrConst.next: "Next",
     StrConst.back: "Back",
+    StrConst.continueTxt: "Continue",
 
     /* -------------------- SET LOCATION -------------------- */
     StrConst.setLocationTitle: "Set Location",
