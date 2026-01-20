@@ -123,6 +123,10 @@ class English {
     StrConst.homeNewArrivals: "New arrivals",
     StrConst.homeTravelers: "Travelers",
     StrConst.homePeopleNearbyNow: "People nearby now",
+    StrConst.homeFilters: "Filters",
+    StrConst.homeKinoriCategories: "Kinori Categories",
+    StrConst.homeChooseDistance: "Choose Distance",
+    StrConst.homeApplyFilters: "Apply filters",
 
     StrConst.homeListView: "List View",
     StrConst.homeMapView: "Map View",

@@ -28,6 +28,7 @@ class AppAssets {
   static const String currentLocationIcon = "$baseIcnPath/current_location_icon.svg";
   static const String dividerLeftIcon = "$baseIcnPath/divider_left_icon.svg";
   static const String dividerRightIcon = "$baseIcnPath/divider_right_icon.svg";
+  static const String dividerFullIcon = "$baseIcnPath/divider_full_icon.svg";
 
 
   // Icons Here

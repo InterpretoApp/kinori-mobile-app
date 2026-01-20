@@ -116,6 +116,10 @@ class StrConst {
   static const String homeNewArrivals = "home_new";
   static const String homeTravelers = "home_travelers";
   static const String homePeopleNearbyNow = "home_people_near_by_now";
+  static const String homeFilters= "home_filters";
+  static const String homeKinoriCategories = "home_kinori_categories";
+  static const String homeChooseDistance = "home_choose_distance";
+  static const String homeApplyFilters = "home_apply_filters";
 
   static const String homeListView = "home_list_view";
   static const String homeMapView = "home_map_view";
