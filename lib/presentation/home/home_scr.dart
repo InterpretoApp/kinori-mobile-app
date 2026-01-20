@@ -4,8 +4,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
+import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
+import 'package:flutter_kinori/data/models/home_feed_model.dart';
 import 'package:flutter_kinori/presentation/utils/common_chip.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -14,6 +16,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
 import '../../data/models/map_user_model.dart';
+import '../utils/loader_view.dart';
 import '../utils/main_scaffold.dart';
 import '../utils/svg_icon_component.dart';
 import 'home_ctrl.dart';
@@ -31,30 +34,34 @@ class HomeScr extends StatelessWidget {
           final isMapView = c.viewType.value == 1;
           return Column(
             children: [
-              // TOP BAR (hide in map view)
-              if (!isMapView) ...[TopBar().paddingSymmetric(horizontal: 20), 15.h.verticalSpace],
+              if (!isMapView) ...[
+                TopBar().paddingSymmetric(horizontal: 20),
+                15.h.verticalSpace,
+              ],
 
-              // FILTER CHIPS (hide in map view)
               if (!isMapView) ...[
                 FilterChips(
                   options: c.filterOptions,
                   selectedIndex: c.selectedFilter.value,
-                  onChanged: (index) => c.selectedFilter.value = index,
+                  onChanged: (index) {
+                    c.onFilterChanged(index);
+                  },
                 ).paddingSymmetric(horizontal: 20),
                 15.h.verticalSpace,
               ],
 
-              // TABS (ALWAYS visible)
               ViewTabs().paddingSymmetric(horizontal: 20),
               10.h.verticalSpace,
 
-              // CONTENT
               Expanded(
                 child: PageView(
                   controller: c.pageController,
                   onPageChanged: c.onPageChanged,
                   physics: const NeverScrollableScrollPhysics(),
-                  children:  [ListViewContent().paddingSymmetric(horizontal: 20), MapViewContent().paddingSymmetric(horizontal: 10)],
+                  children: [
+                    ListViewContent().paddingSymmetric(horizontal: 20),
+                    MapViewContent().paddingSymmetric(horizontal: 10),
+                  ],
                 ),
               ),
             ],
@@ -147,11 +154,10 @@ class ViewTabs extends StatelessWidget {
     return Obx(() {
       return Container(
         height: 44.h,
-        // padding: EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: Get.isDarkMode
               ? AppColors.whiteColor.withValues(alpha: 0.2)
-              : AppColors.whiteColor.withValues(alpha: 0.7), // light background
+              : AppColors.whiteColor.withValues(alpha: 0.7),
           borderRadius: BorderRadius.circular(150),
         ),
         child: Stack(
@@ -163,7 +169,7 @@ class ViewTabs extends StatelessWidget {
                   ? Alignment.centerLeft
                   : Alignment.centerRight,
               child: Container(
-                width: (Get.width - 40 - 8) / 2, // screen - padding - gap
+                width: (Get.width - 40 - 8) / 2,
                 height: double.infinity,
                 decoration: BoxDecoration(
                   color: AppColors.primaryColor,
@@ -172,7 +178,6 @@ class ViewTabs extends StatelessWidget {
               ),
             ),
 
-            // 🔹 Tabs text
             Row(
               children: [
                 Expanded(
@@ -234,6 +239,10 @@ class ListViewContent extends StatelessWidget {
     final HomeCtrl c = Get.find<HomeCtrl>();
 
     return Obx(() {
+      if (c.isFeedLoading.value) {
+        return Center(child: LottieLoader(isPrimary: true));
+      }
+
       if (c.feedUsers.isEmpty) {
         return const Center(child: Text('No users found'));
       }
@@ -241,19 +250,16 @@ class ListViewContent extends StatelessWidget {
       return CardSwiper(
         controller: c.swiperController,
         cardsCount: c.feedUsers.length,
-        isLoop: true,
-        // backCardOffset: Offset(0, 0),
+        numberOfCardsDisplayed: c.feedUsers.length >= 3 ? 3 : 1,
+        isLoop: c.feedUsers.length > 1,
         padding: EdgeInsets.zero,
-        allowedSwipeDirection: const AllowedSwipeDirection.symmetric(
-          horizontal: false,
-          vertical: false,
-        ),
-        cardBuilder: (
-            context,
-            index,
-            horizontalOffset,
-            verticalOffset,
-            ) {
+        allowedSwipeDirection: c.feedUsers.length > 1
+            ? const AllowedSwipeDirection.symmetric(
+                horizontal: false,
+                vertical: false,
+              )
+            : const AllowedSwipeDirection.none(),
+        cardBuilder: (context, index, horizontalOffset, verticalOffset) {
           final user = c.feedUsers[index];
 
           return _UserFeedCard(
@@ -268,7 +274,7 @@ class ListViewContent extends StatelessWidget {
 }
 
 class _UserFeedCard extends StatelessWidget {
-  final MapUser user;
+  final HomeFeedModel user;
   final VoidCallback onSayHi;
   final VoidCallback onClose;
 
@@ -301,12 +307,15 @@ class _UserFeedCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _UserImageSection(image: user.image, name: user.name, age: user.age),
-              15.h.verticalSpace,
-              _SwipeActionButtons(
-                onClose: onClose,
-                onSayHi: onSayHi,
+              _UserImageSection(
+                image: user.profileImg,
+                name: '${user.fName} ${user.lName}',
+                age: user.age,
+                isVerified: user.isVerified == 1,
+                address: user.address,
               ),
+              15.h.verticalSpace,
+              _SwipeActionButtons(onClose: onClose, onSayHi: onSayHi),
             ],
           ),
         ),
@@ -319,24 +328,45 @@ class _UserImageSection extends StatelessWidget {
   final String image;
   final String name;
   final int age;
+  final bool isVerified;
+  final String address;
 
   const _UserImageSection({
     super.key,
     required this.image,
     required this.name,
     required this.age,
+    required this.isVerified,
+    required this.address,
   });
 
   @override
   Widget build(BuildContext context) {
+    final imageUrl = image.startsWith('http')
+        ? image
+        : '${UrlConst.imageBaseUrl}$image';
+
     return Stack(
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
-          child: CachedNetworkImage(
-            imageUrl: image,
-            width: double.infinity,
-            fit: BoxFit.cover,
+          child: SizedBox(
+            height: context.height * 0.5,
+            child: CachedNetworkImage(
+              imageUrl: imageUrl,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              placeholder: (context, url) => Container(
+                height: 400.h,
+                color: AppColors.borderColor.withValues(alpha: 0.3),
+                child: const Center(child: LottieLoader(isPrimary: true)),
+              ),
+              errorWidget: (context, url, error) => Container(
+                height: 400.h,
+                color: AppColors.borderColor.withValues(alpha: 0.3),
+                child: const Icon(Icons.error),
+              ),
+            ),
           ),
         ),
 
@@ -357,18 +387,17 @@ class _UserImageSection extends StatelessWidget {
           ),
         ),
 
-        Positioned(top: 10, right: 10, child: _VerifiedBadge()),
+        if (isVerified) Positioned(top: 10, right: 10, child: _VerifiedBadge()),
         Positioned(
           left: 10,
           bottom: 10,
           right: 10,
-          child: _UserInfo(name: name, age: age),
+          child: _UserInfo(name: name, age: age, address: address),
         ),
       ],
     );
   }
 }
-
 
 class _VerifiedBadge extends StatelessWidget {
   @override
@@ -393,11 +422,13 @@ class _VerifiedBadge extends StatelessWidget {
 class _UserInfo extends StatelessWidget {
   final String name;
   final int age;
+  final String address;
 
   const _UserInfo({
     super.key,
     required this.name,
     required this.age,
+    required this.address,
   });
 
   @override
@@ -425,7 +456,7 @@ class _UserInfo extends StatelessWidget {
         ),
         4.h.verticalSpace,
         Text(
-          '3 ${StrConst.homeDistanceKmAway.tr}',
+          address.isNotEmpty ? address : '3 ${StrConst.homeDistanceKmAway.tr}',
           style: context.textTheme.titleSmall?.copyWith(
             color: AppColors.whiteColor,
             fontSize: 12.sp,
@@ -440,17 +471,14 @@ class _SwipeActionButtons extends StatelessWidget {
   final VoidCallback onClose;
   final VoidCallback onSayHi;
 
-  const _SwipeActionButtons({
-    required this.onClose,
-    required this.onSayHi,
-  });
+  const _SwipeActionButtons({required this.onClose, required this.onSayHi});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         GestureDetector(
-          onTap: onClose, // swipe RIGHT
+          onTap: onClose,
           child: Container(
             height: 45,
             width: 45,
@@ -468,7 +496,7 @@ class _SwipeActionButtons extends StatelessWidget {
         15.w.horizontalSpace,
         Expanded(
           child: GestureDetector(
-            onTap: onSayHi, // swipe LEFT
+            onTap: onSayHi,
             child: Container(
               height: 48,
               decoration: BoxDecoration(
@@ -491,7 +519,6 @@ class _SwipeActionButtons extends StatelessWidget {
     );
   }
 }
-
 
 class _ActionButtonsMap extends StatelessWidget {
   @override
@@ -542,11 +569,10 @@ class MapViewContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final HomeCtrl c = Get.put(HomeCtrl());
+    final HomeCtrl c = Get.find<HomeCtrl>();
 
     return Column(
       children: [
-        /// 🔹 Top text overlay
         Row(
           children: [
             Expanded(
@@ -568,7 +594,7 @@ class MapViewContent extends StatelessWidget {
               ),
             ),
             GestureDetector(
-              onTap: (){
+              onTap: () {
                 Get.bottomSheet(
                   const FilterBottomSheet(),
                   isScrollControlled: true,
@@ -590,7 +616,6 @@ class MapViewContent extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             child: Stack(
               children: [
-                ///Google Map
                 Obx(() {
                   return GoogleMap(
                     initialCameraPosition: CameraPosition(
@@ -610,16 +635,14 @@ class MapViewContent extends StatelessWidget {
                   );
                 }),
 
-                /// Loading overlay
                 Obx(() {
                   if (!c.isMapLoading.value) return const SizedBox.shrink();
                   return Container(
                     color: Colors.black.withOpacity(0.2),
-                    child: const Center(child: CircularProgressIndicator()),
+                    child: const Center(child: LottieLoader(isPrimary: true)),
                   );
                 }),
 
-                /// Recenter button
                 Positioned(
                   bottom: 20.h,
                   right: 20.w,
@@ -641,7 +664,6 @@ class MapViewContent extends StatelessWidget {
                   ),
                 ),
 
-                /// Bottom user card
                 Obx(() {
                   if (!c.showUserCard.value || c.selectedUser.value == null) {
                     return const SizedBox.shrink();
@@ -659,12 +681,12 @@ class MapViewContent extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(16),
                         child: BackdropFilter(
-                          filter: ImageFilter.blur(
-                            sigmaX: 5, // 👈 blur strength X
-                            sigmaY: 5, // 👈 blur strength Y
-                          ),
+                          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 15.h),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.w,
+                              vertical: 15.h,
+                            ),
                             decoration: BoxDecoration(
                               color: Get.isDarkMode
                                   ? Colors.white.withValues(alpha: 0.1)
@@ -685,33 +707,35 @@ class MapViewContent extends StatelessWidget {
                                     CircleAvatar(
                                       radius: 22,
                                       backgroundImage:
-                                      CachedNetworkImageProvider(user.image),
+                                          CachedNetworkImageProvider(
+                                            user.image,
+                                          ),
                                     ),
                                     15.w.horizontalSpace,
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             '${user.name}, ${user.age}',
-                                            style: context.textTheme.headlineSmall,
+                                            style:
+                                                context.textTheme.headlineSmall,
                                           ),
                                           4.h.verticalSpace,
                                           Text(
                                             '${StrConst.homeFromLocation.tr} Delhi, '
-                                                '${StrConst.homeNowInLocation.tr} London',
-                                            style: context.textTheme.titleSmall?.copyWith(
-                                              fontSize: 10,
-                                            ),
+                                            '${StrConst.homeNowInLocation.tr} London',
+                                            style: context.textTheme.titleSmall
+                                                ?.copyWith(fontSize: 10),
                                           ),
                                         ],
                                       ),
                                     ),
                                     Text(
                                       '3 ${StrConst.homeDistanceKmAway.tr}',
-                                      style: context.textTheme.titleSmall?.copyWith(
-                                        fontSize: 10,
-                                      ),
+                                      style: context.textTheme.titleSmall
+                                          ?.copyWith(fontSize: 10),
                                     ),
                                   ],
                                 ),
@@ -724,9 +748,7 @@ class MapViewContent extends StatelessWidget {
                       ),
                     ),
                   );
-
-                })
-
+                }),
               ],
             ),
           ),
@@ -751,9 +773,7 @@ class FilterBottomSheet extends StatelessWidget {
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
           decoration: BoxDecoration(
-            color: Get.isDarkMode
-                ? AppColors.warmColor
-                : AppColors.whiteColor,
+            color: Get.isDarkMode ? AppColors.warmColor : AppColors.whiteColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: SingleChildScrollView(
@@ -761,7 +781,6 @@ class FilterBottomSheet extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                /// Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -784,15 +803,10 @@ class FilterBottomSheet extends StatelessWidget {
 
                 20.h.verticalSpace,
 
-                /// Category title
-                Text(
-                  'Kinori Categories',
-                  style: context.textTheme.titleMedium,
-                ),
+                Text('Kinori Categories', style: context.textTheme.titleMedium),
 
                 10.h.verticalSpace,
 
-                /// Single-select checkboxes
                 Obx(() {
                   return Column(
                     children: c.filterOptions.map((option) {
@@ -812,7 +826,6 @@ class FilterBottomSheet extends StatelessWidget {
 
                 20.h.verticalSpace,
 
-                /// Distance title
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -820,16 +833,17 @@ class FilterBottomSheet extends StatelessWidget {
                       'Choose Distance',
                       style: context.textTheme.titleMedium,
                     ),
-                    Obx(() => Text(
-                      '${c.distanceKm.value.toInt()} km',
-                      style: context.textTheme.titleSmall,
-                    )),
+                    Obx(
+                      () => Text(
+                        '${c.distanceKm.value.toInt()} km',
+                        style: context.textTheme.titleSmall,
+                      ),
+                    ),
                   ],
                 ),
 
                 10.h.verticalSpace,
 
-                /// Distance slider
                 Obx(() {
                   return Slider(
                     value: c.distanceKm.value,
@@ -843,7 +857,6 @@ class FilterBottomSheet extends StatelessWidget {
 
                 30.h.verticalSpace,
 
-                /// Apply button
                 GestureDetector(
                   onTap: c.applyFilters,
                   child: Container(
@@ -873,4 +886,3 @@ class FilterBottomSheet extends StatelessWidget {
     );
   }
 }
-

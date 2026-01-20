@@ -26,4 +26,10 @@ class UrlConst {
   static String updateUser = '$baseUrl/user/update-user';
   static String getUserInterests = '$baseUrl/interests/get-all-interests';
 
+  //notification
+  static String registerFcmToken = '$baseUrl/notification/register-token';
+
+  //home
+  static String getFeedList = '$baseUrl/feed/user-lists';
+
 }

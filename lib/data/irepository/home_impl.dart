@@ -1,0 +1,30 @@
+import 'package:flutter_kinori/core/constants/api_response_constants.dart';
+import 'package:flutter_kinori/core/constants/url_const.dart';
+import 'package:flutter_kinori/domain/repositories/home_repo.dart';
+
+import '../../core/network/api_client.dart';
+import '../../core/utils/logger.dart';
+
+class HomeImpl extends HomeRepo {
+  @override
+  Future<ApiResponse> getFeedListApi({
+    required Map<String, dynamic> queryParams,
+  }) async {
+    try {
+      final res = await apiService.get(
+        url: UrlConst.getFeedList,
+        queryParameters: queryParams,
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Feed list success: ${apiResponse.data}");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Feed list Error: $e");
+      rethrow;
+    }
+  }
+}

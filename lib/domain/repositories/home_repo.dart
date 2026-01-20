@@ -1,0 +1,7 @@
+import '../../core/constants/api_response_constants.dart';
+
+abstract class HomeRepo {
+  Future<ApiResponse> getFeedListApi({
+    required Map<String, dynamic> queryParams,
+  });
+}

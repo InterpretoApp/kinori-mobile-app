@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/core/services/notification_service.dart';
 import 'package:flutter_kinori/core/services/prefs_service.dart';
 import 'package:flutter_kinori/core/theme/app_themes.dart';
@@ -241,12 +242,12 @@ class _InitService {
         logger.d('isIosNtfVrnCnt: $isIosNtfVrnCnt');
       }
       Map<String, dynamic> body = {
-        'user_id': userModel().id,
+        'device_type':Platform.operatingSystem,
         'fcm_token': fcmToken,
         'device_id': id,
       };
       var response = await apiService.post(
-        url: 'addFcmTokenApiEndPoint',
+        url: UrlConst.registerFcmToken,
         body: body,
       );
       ApiResponse res = ApiResponse.fromJson(response.data);
