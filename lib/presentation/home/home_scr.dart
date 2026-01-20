@@ -250,7 +250,7 @@ class ListViewContent extends StatelessWidget {
       }
 
       if (c.feedUsers.isEmpty) {
-        return const Center(child: Text('No users found'));
+        return  Center(child: Text(StrConst.homeNoUsersFound.tr));
       }
 
       return CardSwiper(
@@ -370,7 +370,11 @@ class _UserImageSection extends StatelessWidget {
               errorWidget: (context, url, error) => Container(
                 height: 400.h,
                 color: AppColors.borderColor.withValues(alpha: 0.3),
-                child: const Icon(Icons.error),
+                child: Image.asset(
+                  AppAssets.profilePlaceholderImg,
+                  height: 25.h,
+                  width: 25.h,
+                ),
               ),
             ),
           ),
@@ -404,7 +408,6 @@ class _UserImageSection extends StatelessWidget {
     );
   }
 }
-
 
 class _VerifiedBadge extends StatelessWidget {
   @override
@@ -527,41 +530,48 @@ class _SwipeActionButtons extends StatelessWidget {
   }
 }
 
-
 class _ActionButtonsMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          height: 45,
-          width: 45,
-          padding: EdgeInsets.all(15.w),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.primaryColor),
-          ),
-          child: SvgIconComponent(
-            icon: AppAssets.closeIcon,
-            color: AppColors.primaryColor,
-            height: 15.h,
-            width: 15.w,
+        InkWell(
+          onTap: Get.back,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            height: 45,
+            width: 45,
+            padding: EdgeInsets.all(15.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.primaryColor),
+            ),
+            child: SvgIconComponent(
+              icon: AppAssets.closeIcon,
+              color: AppColors.primaryColor,
+              height: 15.h,
+              width: 15.w,
+            ),
           ),
         ),
         15.w.horizontalSpace,
         Expanded(
-          child: Container(
-            height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: AppColors.primaryColor,
-            ),
-            child: Center(
-              child: Text(
-                StrConst.homeSayHi.tr,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
+          child: InkWell(
+            onTap: Get.back,
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: AppColors.primaryColor,
+              ),
+              child: Center(
+                child: Text(
+                  StrConst.homeSayHi.tr,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -571,6 +581,7 @@ class _ActionButtonsMap extends StatelessWidget {
     );
   }
 }
+
 
 class MapViewContent extends StatelessWidget {
   const MapViewContent({super.key});
@@ -603,7 +614,7 @@ class MapViewContent extends StatelessWidget {
               ),
             ),
             GestureDetector(
-              onTap: (){
+              onTap: () {
                 Get.bottomSheet(
                   const FilterBottomSheet(),
                   isScrollControlled: true,
@@ -774,8 +785,26 @@ class MapViewContent extends StatelessWidget {
   }
 }
 
-class FilterBottomSheet extends StatelessWidget {
+class FilterBottomSheet extends StatefulWidget {
   const FilterBottomSheet({super.key});
+
+  @override
+  State<FilterBottomSheet> createState() => _FilterBottomSheetState();
+}
+
+class _FilterBottomSheetState extends State<FilterBottomSheet> {
+  late int localSelectedFilter;
+  late String localSelectedCategory;
+  late double localDistanceKm;
+
+  @override
+  void initState() {
+    super.initState();
+    final HomeCtrl c = Get.find<HomeCtrl>();
+    localSelectedFilter = c.selectedFilter.value;
+    localSelectedCategory = c.selectedCategory.value;
+    localDistanceKm = c.distanceKm.value;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -791,27 +820,26 @@ class FilterBottomSheet extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.dialogBgColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-            color: Get.isDarkMode ? AppColors.warmColor : AppColors.whiteColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: SingleChildScrollView(
             controller: controller,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                /// Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Filters',
-                      style: context.textTheme.headlineSmall?.copyWith(
+                      StrConst.homeFilters.tr,
+                      style: context.textTheme.titleMedium?.copyWith(
                         color: AppColors.primaryColor,
+                        fontSize: 18.sp,
                       ),
                     ),
                     InkWell(
-                        onTap: () => Get.back(),
-                        child: Icon(Icons.close, color: AppColors.greyColor)),
+                      onTap: () => Get.back(),
+                      child: Icon(Icons.close, color: AppColors.greyColor),
+                    ),
                   ],
                 ),
                 SvgIconComponent(
@@ -821,64 +849,68 @@ class FilterBottomSheet extends StatelessWidget {
 
                 20.h.verticalSpace,
 
-                /// Category title
                 Text(
                   StrConst.homeKinoriCategories.tr,
                   style: context.textTheme.titleSmall,
                 ),
-                Text('Kinori Categories', style: context.textTheme.titleMedium),
 
                 10.h.verticalSpace,
 
-                /// Single-select checkboxes
-                Obx(() {
-                  return Column(
-                    children: c.filterOptions.map((option) {
-                      final bool isSelected =
-                          c.selectedCategory.value == option;
+                StatefulBuilder(
+                  builder: (context, setState) {
+                    return Column(
+                      children: c.filterOptions.asMap().entries.map((entry) {
+                        final int index = entry.key;
+                        final String option = entry.value;
+                        final bool isSelected = localSelectedFilter == index;
 
-                      return GestureDetector(
-                        onTap: () => c.selectedCategory.value = option,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
-                          child: Row(
-                            children: [
-                              Container(
-                                height: 16,
-                                width: 16,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(2),
-                                  border: Border.all(
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              localSelectedCategory = option;
+                              localSelectedFilter = index;
+                            });
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12.h),
+                            child: Row(
+                              children: [
+                                Container(
+                                  height: 16,
+                                  width: 16,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(2),
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? AppColors.primaryColor
+                                          : AppColors.greyColor,
+                                      width: 0.5,
+                                    ),
                                     color: isSelected
                                         ? AppColors.primaryColor
-                                        : AppColors.greyColor,
-                                    width: 0.5,
+                                        : Colors.transparent,
                                   ),
-                                  color: isSelected
-                                      ? AppColors.primaryColor
-                                      : Colors.transparent,
+                                  child: isSelected
+                                      ? const Icon(
+                                    Icons.check,
+                                    size: 14,
+                                    color: Colors.white,
+                                  )
+                                      : null,
                                 ),
-                                child: isSelected
-                                    ? const Icon(
-                                        Icons.check,
-                                        size: 14,
-                                        color: Colors.white,
-                                      )
-                                    : null,
-                              ),
-                              12.w.horizontalSpace,
-                              Text(option, style: context.textTheme.bodyMedium),
-                            ],
+                                12.w.horizontalSpace,
+                                Text(option, style: context.textTheme.bodyMedium),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    }).toList(),
-                  );
-                }),
+                        );
+                      }).toList(),
+                    );
+                  },
+                ),
 
                 20.h.verticalSpace,
 
-                /// Distance title
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -892,67 +924,65 @@ class FilterBottomSheet extends StatelessWidget {
                         fontSize: 10,
                       ),
                     ),
-                    Obx(
-                      () => Text(
-                        '${c.distanceKm.value.toInt()} km',
-                        style: context.textTheme.titleSmall,
-                      ),
-                    ),
                   ],
                 ),
 
                 10.h.verticalSpace,
 
-                /// Distance slider
-                Obx(() {
-                  return Column(
-                    children: [
-                      SliderTheme(
-                        data: SliderTheme.of(context).copyWith(
-                          trackHeight: 4,
-                          thumbShape: const RoundSliderThumbShape(
-                            enabledThumbRadius: 8,
+                StatefulBuilder(
+                  builder: (context, setState) {
+                    return Column(
+                      children: [
+                        SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            trackHeight: 4,
+                            thumbShape: const RoundSliderThumbShape(
+                              enabledThumbRadius: 8,
+                            ),
+                            overlayShape: const RoundSliderOverlayShape(
+                              overlayRadius: 16,
+                            ),
+                            padding: EdgeInsets.zero,
+                            inactiveTrackColor: AppColors.greyColor.withValues(
+                              alpha: 0.5,
+                            ),
+                            activeTrackColor: AppColors.primaryColor,
+                            thumbColor: AppColors.primaryColor,
                           ),
-                          overlayShape: const RoundSliderOverlayShape(
-                            overlayRadius: 16,
+                          child: Slider(
+                            value: localDistanceKm,
+                            min: 1,
+                            max: 50,
+                            onChanged: (val) {
+                              setState(() {
+                                localDistanceKm = val;
+                              });
+                            },
                           ),
-                          padding: EdgeInsets.zero,
-                          inactiveTrackColor: AppColors.greyColor.withValues(
-                            alpha: 0.5,
-                          ),
-                          activeTrackColor: AppColors.primaryColor,
-                          thumbColor: AppColors.primaryColor,
                         ),
-                        child: Slider(
-                          value: c.distanceKm.value,
-                          min: 1,
-                          max: 50,
-                          // divisions: 49,
-                          onChanged: (val) => c.distanceKm.value = val,
-                        ),
-                      ),
 
-                      /// Value below slider
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          '${c.distanceKm.value.toInt()}km',
-                          style: context.textTheme.bodySmall?.copyWith(
-                            color: AppColors.hintColor,
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            '${localDistanceKm.toInt()}km',
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: AppColors.hintColor,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                }),
+                      ],
+                    );
+                  },
+                ),
 
                 20.h.verticalSpace,
 
-                /// Apply button
                 ButtonComponent(
                   StrConst.homeApplyFilters.tr,
                   onBtnPressed: () {
-                    Get.back();
+                    c.selectedFilter.value = localSelectedFilter;
+                    c.selectedCategory.value = localSelectedCategory;
+                    c.distanceKm.value = localDistanceKm;
                     c.applyFilters();
                   },
                 ),
@@ -966,4 +996,3 @@ class FilterBottomSheet extends StatelessWidget {
     );
   }
 }
-

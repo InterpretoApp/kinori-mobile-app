@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
+import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/domain/repositories/home_repo.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -18,12 +19,10 @@ import '../../core/utils/logger.dart';
 import '../../data/models/home_feed_model.dart';
 import '../../data/models/map_user_model.dart';
 
-
 import 'dart:ui' as ui;
 
 import '../utils/custom_toast_and_loader_component.dart';
 import '../utils/toast_view.dart';
-
 
 class HomeCtrl extends GetxController {
   final HomeRepo homeRepo;
@@ -59,6 +58,8 @@ class HomeCtrl extends GetxController {
   final RxString selectedCategory = 'Same city'.obs;
   final RxDouble distanceKm = 10.0.obs;
 
+  final RxBool isMapDataLoading = false.obs;
+
   final List<String> filterOptions = [
     StrConst.homeSameCity.tr,
     StrConst.homeSameState.tr,
@@ -79,7 +80,7 @@ class HomeCtrl extends GetxController {
   void onFilterChanged(int index) {
     if (index == 4) {
       CustomToastMessage.showToast(
-        'Travelers filter is under development',
+        StrConst.homeTravelersUnderDev.tr,
         ToastType.info,
       );
       return;
@@ -87,17 +88,23 @@ class HomeCtrl extends GetxController {
 
     if (index == 5) {
       CustomToastMessage.showToast(
-        'People nearby now is under development',
+        StrConst.homePeopleNearbyUnderDev.tr,
         ToastType.info,
       );
       return;
     }
 
     selectedFilter.value = index;
-    currentSkip.value = 0;
-    hasMoreUsers.value = true;
-    feedUsers.clear();
-    _loadFeedUsers();
+    selectedCategory.value = filterOptions[index];
+
+    if (viewType.value == 0) {
+      currentSkip.value = 0;
+      hasMoreUsers.value = true;
+      feedUsers.clear();
+      _loadFeedUsers();
+    } else {
+      _loadMapUsers();
+    }
   }
 
   Future<void> _loadFeedUsers({bool isPagination = false}) async {
@@ -109,6 +116,8 @@ class HomeCtrl extends GetxController {
       final queryParams = <String, dynamic>{
         'view': 'list',
         'skip': currentSkip.value,
+        'lat': currentLatLng.value.latitude,
+        'lng': currentLatLng.value.longitude,
         'limit': pageLimit,
       };
 
@@ -161,7 +170,7 @@ class HomeCtrl extends GetxController {
           }
         } else {
           CustomToastMessage.showToast(
-            'Invalid response format',
+            StrConst.homeInvalidResponseFormat.tr,
             ToastType.error,
           );
         }
@@ -174,13 +183,166 @@ class HomeCtrl extends GetxController {
     } catch (e) {
       logger.e('Error loading feed users: $e');
       CustomToastMessage.showToast(
-        'Failed to load users',
+        StrConst.homeFailedToLoadUsers.tr,
         ToastType.error,
       );
     } finally {
       isFeedLoading.value = false;
     }
   }
+
+  Future<void> _loadMapUsers() async {
+    if (isMapDataLoading.value) return;
+
+    try {
+      isMapDataLoading.value = true;
+      isMapLoading.value = true;
+
+      showUserCard.value = false;
+      selectedUser.value = null;
+
+      markers.clear();
+      mapUsers.clear();
+
+      final queryParams = <String, dynamic>{
+        'view': 'map',
+        'lat': currentLatLng.value.latitude,
+        'lng': currentLatLng.value.longitude,
+        'radius': distanceKm.value.toInt(),
+      };
+
+      switch (selectedFilter.value) {
+        case 0:
+          if (app.userModel.value.addresses.isNotEmpty) {
+            queryParams['city_id'] = app.userModel.value.addresses.first.cityId;
+          }
+          break;
+        case 1:
+          if (app.userModel.value.addresses.isNotEmpty) {
+            queryParams['state_id'] = app.userModel.value.addresses.first.stateId;
+          }
+          break;
+        case 2:
+          if (app.userModel.value.addresses.isNotEmpty) {
+            queryParams['country_id'] = app.userModel.value.addresses.first.countryId;
+          }
+          break;
+        case 3:
+          queryParams['is_new_here'] = 1;
+          break;
+      }
+
+      final ApiResponse response = await homeRepo.getFeedListApi(
+        queryParams: queryParams,
+      );
+
+      if (response.isSuccess && response.data != null) {
+        if (response.data is List) {
+          final List<dynamic> usersList = response.data as List;
+
+          logger.d('Map users count: ${usersList.length}');
+
+          for (var json in usersList) {
+            final user = HomeFeedModel.fromJson(json);
+            logger.d('User: ${user.fName}, lat: ${user.lat}, long: ${user.long}');
+
+            if (user.fName.isNotEmpty &&
+                user.age > 0 &&
+                user.lat != null &&
+                user.long != null &&
+                user.lat != 0.0 &&
+                user.long != 0.0) {
+
+              final imageUrl = user.profileImg.startsWith('http')
+                  ? user.profileImg
+                  : '${UrlConst.imageBaseUrl}${user.profileImg}';
+
+              mapUsers.add(MapUser(
+                id: user.id.toString(),
+                name: '${user.fName} ${user.lName}',
+                age: user.age,
+                image: imageUrl,
+                latLng: LatLng(user.lat!, user.long!),
+              ));
+
+              logger.d('Added map user: ${user.fName} at ${user.lat}, ${user.long}');
+            }
+          }
+
+          logger.d('Total mapUsers added: ${mapUsers.length}');
+
+          if (mapUsers.isNotEmpty) {
+            await buildUserMarkers();
+            logger.d('Markers built, count: ${markers.length}');
+
+            await Future.delayed(const Duration(milliseconds: 300));
+
+            if (mapController != null) {
+              if (mapUsers.length == 1) {
+                await mapController!.animateCamera(
+                  CameraUpdate.newLatLngZoom(mapUsers.first.latLng, 15),
+                );
+                logger.d('Camera moved to single marker position');
+              } else {
+                final bounds = _calculateBounds(mapUsers.map((u) => u.latLng).toList());
+                await mapController!.animateCamera(
+                  CameraUpdate.newLatLngBounds(bounds, 80),
+                );
+                logger.d('Camera moved to bounds for multiple markers');
+              }
+            }
+          } else {
+            logger.w('No valid map users to display');
+          }
+
+          logger.d('Total markers created: ${markers.length}');
+        }
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      logger.e('Error loading map users: $e');
+      CustomToastMessage.showToast(
+        StrConst.homeFailedToLoadMapUsers.tr,
+        ToastType.error,
+      );
+    } finally {
+      isMapDataLoading.value = false;
+      isMapLoading.value = false;
+    }
+  }
+
+
+
+  LatLngBounds _calculateBounds(List<LatLng> positions) {
+    if (positions.isEmpty) {
+      return LatLngBounds(
+        southwest: currentLatLng.value,
+        northeast: currentLatLng.value,
+      );
+    }
+
+    double minLat = positions.first.latitude;
+    double maxLat = positions.first.latitude;
+    double minLng = positions.first.longitude;
+    double maxLng = positions.first.longitude;
+
+    for (var pos in positions) {
+      if (pos.latitude < minLat) minLat = pos.latitude;
+      if (pos.latitude > maxLat) maxLat = pos.latitude;
+      if (pos.longitude < minLng) minLng = pos.longitude;
+      if (pos.longitude > maxLng) maxLng = pos.longitude;
+    }
+
+    return LatLngBounds(
+      southwest: LatLng(minLat, minLng),
+      northeast: LatLng(maxLat, maxLng),
+    );
+  }
+
 
   void onCardSwiped(int previousIndex, int? currentIndex, CardSwiperDirection direction) {
     if (currentIndex == null) {
@@ -204,7 +366,7 @@ class HomeCtrl extends GetxController {
   void _showNoMoreUsersToast() {
     String filterName = _getFilterName();
     CustomToastMessage.showToast(
-      filterName.isEmpty ? 'No more users available' : 'No more users in $filterName',
+      filterName.isEmpty ? StrConst.homeNoMoreUsers.tr : '${StrConst.homeNoMoreUsersInFilter.tr}',
       ToastType.info,
     );
   }
@@ -212,13 +374,13 @@ class HomeCtrl extends GetxController {
   String _getFilterName() {
     switch (selectedFilter.value) {
       case 0:
-        return 'same city';
+        return StrConst.homeInSameCity.tr;
       case 1:
-        return 'same state';
+        return StrConst.homeInSameState.tr;
       case 2:
-        return 'same country';
+        return StrConst.homeInSameCountry.tr;
       case 3:
-        return 'new arrivals';
+        return StrConst.homeInNewArrivals.tr;
       default:
         return '';
     }
@@ -242,12 +404,19 @@ class HomeCtrl extends GetxController {
 
   void applyFilters() {
     Get.back();
+
+    if (viewType.value == 0) {
+      currentSkip.value = 0;
+      hasMoreUsers.value = true;
+      feedUsers.clear();
+      _loadFeedUsers();
+    } else {
+      _loadMapUsers();
+    }
   }
 
   Future<void> _initializeMap() async {
     await _loadMarkerIcon();
-    _loadMapUsers();
-    await buildUserMarkers();
     await _initLocation();
   }
 
@@ -260,11 +429,29 @@ class HomeCtrl extends GetxController {
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
+
+    if (index == 1) {
+      _loadMapUsers();
+    } else {
+      currentSkip.value = 0;
+      hasMoreUsers.value = true;
+      feedUsers.clear();
+      _loadFeedUsers();
+    }
   }
 
   void onPageChanged(int index) {
     hideUserCard();
     viewType.value = index;
+
+    if (index == 1) {
+      _loadMapUsers();
+    } else {
+      currentSkip.value = 0;
+      hasMoreUsers.value = true;
+      feedUsers.clear();
+      _loadFeedUsers();
+    }
   }
 
   void resetToListView() {
@@ -276,25 +463,6 @@ class HomeCtrl extends GetxController {
     if (pageController.hasClients) {
       pageController.jumpToPage(0);
     }
-  }
-
-  void _loadMapUsers() {
-    mapUsers.assignAll([
-      MapUser(
-        id: '1',
-        name: 'Alina',
-        age: 28,
-        image: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e',
-        latLng: const LatLng(28.4595, 77.0266),
-      ),
-      MapUser(
-        id: '2',
-        name: 'Sophia',
-        age: 26,
-        image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2',
-        latLng: const LatLng(28.4595, 78.0266),
-      ),
-    ]);
   }
 
   Future<void> _initLocation() async {
@@ -338,7 +506,14 @@ class HomeCtrl extends GetxController {
 
   void onMapCreated(GoogleMapController controller) {
     mapController = controller;
-    isMapLoading.value = false;
+
+    Future.delayed(const Duration(milliseconds: 500), () {
+      isMapLoading.value = false;
+
+      if (mapUsers.isEmpty) {
+        _loadMapUsers();
+      }
+    });
   }
 
   void recenter() {
@@ -350,55 +525,66 @@ class HomeCtrl extends GetxController {
   Future<BitmapDescriptor> createProfileMarkerWithPin({
     required String profileImageUrl,
   }) async {
-    const double markerSize = 120;
+    try {
+      const double markerSize = 120;
 
-    final recorder = PictureRecorder();
-    final canvas = Canvas(recorder);
-    final size = const Size(markerSize, markerSize);
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder);
 
-    final markerImage = await _loadUiImage(AppAssets.locationMarkerImg);
+      final markerImage = await _loadUiImage(AppAssets.locationMarkerImg);
 
-    canvas.drawImageRect(
-      markerImage,
-      Rect.fromLTWH(
-          0, 0, markerImage.width.toDouble(), markerImage.height.toDouble()),
-      Rect.fromLTWH(0, 0, markerSize, markerSize),
-      Paint()..isAntiAlias = true,
-    );
-
-    final profileImage = await _loadNetworkImage(profileImageUrl);
-
-    final Offset imageCenter = Offset(markerSize / 2, markerSize * 0.42);
-    const double imageRadius = 33;
-
-    final clipPath = Path()
-      ..addOval(
-        Rect.fromCircle(center: imageCenter, radius: imageRadius),
+      canvas.drawImageRect(
+        markerImage,
+        Rect.fromLTWH(
+            0, 0, markerImage.width.toDouble(), markerImage.height.toDouble()),
+        Rect.fromLTWH(0, 0, markerSize, markerSize),
+        Paint()..isAntiAlias = true,
       );
 
-    canvas.save();
-    canvas.clipPath(clipPath);
+      ui.Image? profileImage;
+      try {
+        profileImage = await _loadNetworkImage(profileImageUrl);
+      } catch (e) {
+        logger.e('Failed to load profile image, using placeholder: $e');
+      }
 
-    paintImage(
-      canvas: canvas,
-      rect: Rect.fromCircle(center: imageCenter, radius: imageRadius),
-      image: profileImage,
-      fit: BoxFit.cover,
-    );
+      if (profileImage != null) {
+        final Offset imageCenter = Offset(markerSize / 2, markerSize * 0.42);
+        const double imageRadius = 33;
 
-    canvas.restore();
+        final clipPath = Path()
+          ..addOval(
+            Rect.fromCircle(center: imageCenter, radius: imageRadius),
+          );
 
-    final picture = recorder.endRecording();
-    final img = await picture.toImage(
-      markerSize.toInt(),
-      markerSize.toInt(),
-    );
+        canvas.save();
+        canvas.clipPath(clipPath);
 
-    final byteData = await img.toByteData(format: ImageByteFormat.png);
+        paintImage(
+          canvas: canvas,
+          rect: Rect.fromCircle(center: imageCenter, radius: imageRadius),
+          image: profileImage,
+          fit: BoxFit.cover,
+        );
 
-    return BitmapDescriptor.fromBytes(
-      byteData!.buffer.asUint8List(),
-    );
+        canvas.restore();
+      }
+
+      final picture = recorder.endRecording();
+      final img = await picture.toImage(
+        markerSize.toInt(),
+        markerSize.toInt(),
+      );
+
+      final byteData = await img.toByteData(format: ImageByteFormat.png);
+
+      return BitmapDescriptor.bytes(
+        byteData!.buffer.asUint8List(),
+      );
+    } catch (e) {
+      logger.e('Error creating custom marker, using default: $e');
+      return BitmapDescriptor.defaultMarker;
+    }
   }
 
   Future<ui.Image> _loadUiImage(String assetPath) async {
@@ -409,38 +595,70 @@ class HomeCtrl extends GetxController {
   }
 
   Future<ui.Image> _loadNetworkImage(String url) async {
-    final completer = Completer<ImageInfo>();
-    final stream = NetworkImage(url).resolve(const ImageConfiguration());
+    try {
+      final completer = Completer<ImageInfo>();
+      final stream = NetworkImage(url).resolve(const ImageConfiguration());
 
-    stream.addListener(
-      ImageStreamListener((info, _) => completer.complete(info)),
-    );
-
-    return (await completer.future).image;
-  }
-
-  Future<void> buildUserMarkers() async {
-    markers.clear();
-
-    for (final user in mapUsers) {
-      final icon =
-      await createProfileMarkerWithPin(profileImageUrl: user.image);
-
-      markers.add(
-        Marker(
-          markerId: MarkerId(user.id),
-          position: user.latLng,
-          icon: icon,
-          anchor: const Offset(0.5, 0.5),
-          onTap: () {
-            selectedUser.value = user;
-            showUserCard.value = true;
+      stream.addListener(
+        ImageStreamListener(
+              (info, _) => completer.complete(info),
+          onError: (error, stackTrace) {
+            logger.e('Error loading network image: $error');
+            completer.completeError(error);
           },
         ),
       );
+
+      final imageInfo = await completer.future.timeout(
+        const Duration(seconds: 10),
+        onTimeout: () {
+          throw TimeoutException('Image loading timed out');
+        },
+      );
+
+      return imageInfo.image;
+    } catch (e) {
+      logger.e('Failed to load network image from $url: $e');
+      rethrow;
     }
   }
 
+  Future<void> buildUserMarkers() async {
+    final tempMarkers = <Marker>{};
+
+    logger.d('Building markers for ${mapUsers.length} users');
+
+    for (final user in mapUsers) {
+      try {
+        logger.d('Creating marker for ${user.name} at ${user.latLng}');
+
+        final icon = await createProfileMarkerWithPin(profileImageUrl: user.image);
+
+        tempMarkers.add(
+          Marker(
+            markerId: MarkerId(user.id),
+            position: user.latLng,
+            icon: icon,
+            anchor: const Offset(0.5, 0.5),
+            consumeTapEvents: true,
+            onTap: () {
+              logger.d('Marker tapped: ${user.name}');
+              selectedUser.value = user;
+              showUserCard.value = true;
+            },
+          ),
+        );
+
+        logger.d('Marker created successfully for ${user.name}');
+      } catch (e) {
+        logger.e('Error creating marker for user ${user.id}: $e');
+      }
+    }
+
+    markers.value = tempMarkers;
+
+    logger.d('Finished building markers. Total: ${markers.length}');
+  }
   void hideUserCard() {
     showUserCard.value = false;
     selectedUser.value = null;

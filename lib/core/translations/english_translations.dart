@@ -146,6 +146,20 @@ class English {
     StrConst.notificationToday: "Today",
     StrConst.notificationYesterday: "Yesterday",
 
+    /* -------------------- HOME ADDITIONAL -------------------- */
+    StrConst.homeNoUsersFound: "No users found",
+    StrConst.homeNoMoreUsers: "No more users available",
+    StrConst.homeNoMoreUsersInFilter: "No more users in",
+    StrConst.homeTravelersUnderDev: "Travelers filter is under development",
+    StrConst.homePeopleNearbyUnderDev: "People nearby now is under development",
+    StrConst.homeInvalidResponseFormat: "Invalid response format",
+    StrConst.homeFailedToLoadUsers: "Failed to load users",
+    StrConst.homeFailedToLoadMapUsers: "Failed to load map users",
+    StrConst.homeInSameCity: "same city",
+    StrConst.homeInSameState: "same state",
+    StrConst.homeInSameCountry: "same country",
+    StrConst.homeInNewArrivals: "new arrivals",
+
     /* -------------------- COMMUNITY -------------------- */
     StrConst.communityTitle: "Communities",
     StrConst.allCommunities: "All communities",
