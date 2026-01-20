@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../../utils/common_web_view.dart';
+import '../utils/common_web_view.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});

@@ -15,6 +15,7 @@ class AppSwitch extends StatelessWidget {
       scale: 0.8,
       child: Switch(
         value: value,
+        padding: EdgeInsets.zero,
         inactiveTrackColor: AppColors.secondaryColor.withValues(alpha: 0.2),
         inactiveThumbColor: AppColors.secondaryColor,
         activeTrackColor: AppColors.primaryColor,

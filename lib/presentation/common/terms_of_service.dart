@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../../utils/common_web_view.dart';
+import '../utils/common_web_view.dart';
 
 class TermsOfService extends StatelessWidget {
   const TermsOfService({super.key});

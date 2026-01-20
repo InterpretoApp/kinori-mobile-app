@@ -97,19 +97,25 @@ class ProfileScr extends StatelessWidget {
                     ProfileMenuItem(
                       icon: AppAssets.safetyModeIcon,
                       title: StrConst.profileSafetyMode.tr,
-                      onTap: () {},
+                      onTap: () {
+                        Get.toNamed(AppRoutes.safetyModeScr);
+                      },
                     ),
                     ProfileDivider(),
                     ProfileMenuItem(
                       icon: AppAssets.changePwLockIcon,
                       title: StrConst.profileChangePassword.tr,
-                      onTap: () {},
+                      onTap: () {
+                        Get.toNamed(AppRoutes.changePasswordScr);
+                      },
                     ),
                     ProfileDivider(),
                     ProfileMenuItem(
                       icon: AppAssets.notificationSettingIcon,
                       title: StrConst.profileNotificationSettings.tr,
-                      onTap: () {},
+                      onTap: () {
+                        Get.toNamed(AppRoutes.notificationSettingsScr);
+                      },
                     ),
                     ProfileDivider(),
 
@@ -140,13 +146,17 @@ class ProfileScr extends StatelessWidget {
                     ProfileMenuItem(
                       icon: AppAssets.privacyPolicyIcon,
                       title: StrConst.profilePrivacyPolicy.tr,
-                      onTap: () {},
+                      onTap: () {
+                        Get.toNamed(AppRoutes.privacyPolicyScr);
+                      },
                     ),
                     ProfileDivider(),
                     ProfileMenuItem(
                       icon: AppAssets.termsAndConditionsIcon,
                       title: StrConst.profileTermsConditions.tr,
-                      onTap: () {},
+                      onTap: () {
+                        Get.toNamed(AppRoutes.termsOfServiceScr);
+                      },
                     ),
                     8.h.verticalSpace,
                   ],

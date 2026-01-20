@@ -188,6 +188,37 @@ class StrConst {
   static const String profileLogoutTitle = "profile_logout_title";
   static const String profileLogoutSubtitle = "profile_logout_subtitle";
 
+  /* -------------------- CHANGE PASSWORD -------------------- */
+  static const String changePasswordTitle = "change_password_title";
+  static const String changePasswordOldPasswordLabel =
+      "change_password_old_password_label";
+  static const String changePasswordOldPasswordHint =
+      "change_password_old_password_hint";
+  static const String changePasswordNewPasswordLabel =
+      "change_password_new_password_label";
+  static const String changePasswordNewPasswordHint =
+      "change_password_new_password_hint";
+  static const String changePasswordConfirmPasswordLabel =
+      "change_password_confirm_password_label";
+  static const String changePasswordConfirmPasswordHint =
+      "change_password_confirm_password_hint";
+  static const String changePasswordUpdatePassword =
+      "change_password_update_password";
+
+  /* -------------------- NOTIFICATION SETTINGS -------------------- */
+  static const String notificationSettingsTitle = "notification_settings_title";
+  static const String groupUpdates = "group_updates";
+  static const String messagesChatAlerts = "messages_chat_alerts";
+  static const String groupMention = "group_mention";
+  static const String appAnnouncements = "app_announcements";
+
+  /* -------------------- SAFETY MODE -------------------- */
+  static const String safetyModeTitle = "safety_mode_title";
+  static const String hideDistance = "hide_distance";
+  static const String hideExactLocation = "hide_exact_location";
+  static const String onlyShowApproximateArea = "only_show_approximate_area";
+
+
 
   /* -------------------- COMMON STRINGS -------------------- */
   static const String cancel = "cancel";

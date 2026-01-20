@@ -1,7 +1,7 @@
 import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password_binding.dart';
 import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password_scr.dart';
-import 'package:flutter_kinori/presentation/auth/signup/privacy_policy.dart';
-import 'package:flutter_kinori/presentation/auth/signup/terms_of_service.dart';
+import 'package:flutter_kinori/presentation/common/privacy_policy.dart';
+import 'package:flutter_kinori/presentation/common/terms_of_service.dart';
 import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_binding.dart';
 import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_scr.dart';
 import 'package:flutter_kinori/presentation/chat/chat_binding.dart';
@@ -12,6 +12,8 @@ import 'package:flutter_kinori/presentation/groups/groups_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_scr.dart';
 import 'package:flutter_kinori/presentation/home/notification/notification_scr.dart';
+import 'package:flutter_kinori/presentation/profile/pages/change_password/change_password_binding.dart';
+import 'package:flutter_kinori/presentation/profile/pages/change_password/change_password_scr.dart';
 import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_profile_binding.dart';
 import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_profile_scr.dart';
 import 'package:flutter_kinori/presentation/profile/profile_binding.dart';
@@ -28,6 +30,10 @@ import '../../presentation/auth/login/login_binding.dart';
 import '../../presentation/auth/login/login_scr.dart';
 import '../../presentation/auth/signup/signup_binding.dart';
 import '../../presentation/auth/signup/signup_scr.dart';
+import '../../presentation/profile/pages/notification_settings/notification_settings_binding.dart';
+import '../../presentation/profile/pages/notification_settings/notification_settings_scr.dart';
+import '../../presentation/profile/pages/safety_mode/safety_mode_binding.dart';
+import '../../presentation/profile/pages/safety_mode/safety_mode_scr.dart';
 
 class AppPages {
   static Transition downUp = Transition.downToUp;
@@ -110,6 +116,24 @@ class AppPages {
       name: AppRoutes.editProfileScr,
       page: () => EditProfileScr(),
       binding: EditProfileBinding(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.changePasswordScr,
+      page: () => ChangePasswordScr(),
+      binding: ChangePasswordBinding(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.safetyModeScr,
+      page: () => SafetyModeScr(),
+      binding: SafetyModeBinding(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.notificationSettingsScr,
+      page: () => NotificationSettingsScr(),
+      binding: NotificationSettingsBinding(),
       transition: rightLeft,
     ),
   ];
