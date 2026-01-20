@@ -54,6 +54,7 @@ class StrConst {
 
   static const String next = "next";
   static const String back = "back";
+  static const String continueTxt = "continue_txt";
 
   /* -------------------- SET LOCATION -------------------- */
   static const String setLocationTitle = "set_location_title";
@@ -116,6 +117,10 @@ class StrConst {
   static const String homeNewArrivals = "home_new";
   static const String homeTravelers = "home_travelers";
   static const String homePeopleNearbyNow = "home_people_near_by_now";
+  static const String homeFilters= "home_filters";
+  static const String homeKinoriCategories = "home_kinori_categories";
+  static const String homeChooseDistance = "home_choose_distance";
+  static const String homeApplyFilters = "home_apply_filters";
 
   static const String homeListView = "home_list_view";
   static const String homeMapView = "home_map_view";
@@ -182,6 +187,37 @@ class StrConst {
   static const String profileLogout = "profile_logout";
   static const String profileLogoutTitle = "profile_logout_title";
   static const String profileLogoutSubtitle = "profile_logout_subtitle";
+
+  /* -------------------- CHANGE PASSWORD -------------------- */
+  static const String changePasswordTitle = "change_password_title";
+  static const String changePasswordOldPasswordLabel =
+      "change_password_old_password_label";
+  static const String changePasswordOldPasswordHint =
+      "change_password_old_password_hint";
+  static const String changePasswordNewPasswordLabel =
+      "change_password_new_password_label";
+  static const String changePasswordNewPasswordHint =
+      "change_password_new_password_hint";
+  static const String changePasswordConfirmPasswordLabel =
+      "change_password_confirm_password_label";
+  static const String changePasswordConfirmPasswordHint =
+      "change_password_confirm_password_hint";
+  static const String changePasswordUpdatePassword =
+      "change_password_update_password";
+
+  /* -------------------- NOTIFICATION SETTINGS -------------------- */
+  static const String notificationSettingsTitle = "notification_settings_title";
+  static const String groupUpdates = "group_updates";
+  static const String messagesChatAlerts = "messages_chat_alerts";
+  static const String groupMention = "group_mention";
+  static const String appAnnouncements = "app_announcements";
+
+  /* -------------------- SAFETY MODE -------------------- */
+  static const String safetyModeTitle = "safety_mode_title";
+  static const String hideDistance = "hide_distance";
+  static const String hideExactLocation = "hide_exact_location";
+  static const String onlyShowApproximateArea = "only_show_approximate_area";
+
 
 
   /* -------------------- COMMON STRINGS -------------------- */

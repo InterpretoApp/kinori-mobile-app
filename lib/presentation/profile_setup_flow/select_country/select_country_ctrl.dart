@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/utils/logger.dart';
 import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
 import 'package:flutter_kinori/presentation/utils/toast_view.dart';
@@ -13,10 +14,10 @@ import '../../../data/models/city_model.dart';
 
 class SelectCountryCtrl extends GetxController {
   final chips = [
-    'Hometown',
-    'Birthplace',
-    'Current City',
-    'Family origin country',
+    StrConst.selectCountryTabHometown.tr,
+    StrConst.selectCountryTabBirthplace.tr,
+    StrConst.selectCountryTabCurrentCity.tr,
+    StrConst.selectCountryTabFamilyCity.tr,
   ];
 
   RxString activeChip = ''.obs;
@@ -31,10 +32,10 @@ class SelectCountryCtrl extends GetxController {
   Rx<CityModel?> selectedCity = Rx(null);
 
   Map<String, int> addressTypeMap = {
-    'Hometown': 1,
-    'Birthplace': 2,
-    'Current City': 3,
-    'Family origin country': 4,
+    StrConst.selectCountryTabHometown.tr: 1,
+    StrConst.selectCountryTabBirthplace.tr: 2,
+    StrConst.selectCountryTabCurrentCity.tr: 3,
+    StrConst.selectCountryTabFamilyCity.tr: 4,
   };
 
 
@@ -46,6 +47,20 @@ class SelectCountryCtrl extends GetxController {
     }
     activeChip.value = chips.first;
     await app.loadCountries();
+  }
+
+  int get currentChipIndex =>
+      chips.indexOf(activeChip.value);
+
+  bool get isLastChip =>
+      currentChipIndex == chips.length - 1;
+
+  void goToNextChip() {
+    final index = currentChipIndex;
+
+    if (index < chips.length - 1) {
+      switchChip(chips[index + 1]);
+    }
   }
 
   void switchChip(String chip) {
@@ -137,7 +152,7 @@ class SelectCountryCtrl extends GetxController {
         'address_type': addressTypeMap[chip],
         'country_id': location.countryModel!.id,
         'state_id': location.stateModel!.id,
-        'city_id': location.cityModel?.id, // nullable (important)
+        'city_id': location.cityModel?.id, // nullable
       });
     });
 

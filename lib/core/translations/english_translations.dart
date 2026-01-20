@@ -61,6 +61,7 @@ class English {
 
     StrConst.next: "Next",
     StrConst.back: "Back",
+    StrConst.continueTxt: "Continue",
 
     /* -------------------- SET LOCATION -------------------- */
     StrConst.setLocationTitle: "Set Location",
@@ -123,6 +124,10 @@ class English {
     StrConst.homeNewArrivals: "New arrivals",
     StrConst.homeTravelers: "Travelers",
     StrConst.homePeopleNearbyNow: "People nearby now",
+    StrConst.homeFilters: "Filters",
+    StrConst.homeKinoriCategories: "Kinori Categories",
+    StrConst.homeChooseDistance: "Choose Distance",
+    StrConst.homeApplyFilters: "Apply filters",
 
     StrConst.homeListView: "List View",
     StrConst.homeMapView: "Map View",
@@ -181,6 +186,30 @@ class English {
     StrConst.profileLogout: "Log Out",
     StrConst.profileLogoutTitle: "Do you want to Log Out?",
     StrConst.profileLogoutSubtitle: "Are you sure you want to log out",
+
+    /* -------------------- CHANGE PASSWORD -------------------- */
+    StrConst.changePasswordTitle: "Change Password",
+    StrConst.changePasswordOldPasswordLabel: "Old Password",
+    StrConst.changePasswordOldPasswordHint: "Enter your Old Password",
+    StrConst.changePasswordNewPasswordLabel: "New Password",
+    StrConst.changePasswordNewPasswordHint: "Enter your New Password",
+    StrConst.changePasswordConfirmPasswordLabel: "Confirm Password",
+    StrConst.changePasswordConfirmPasswordHint: "Enter your Confirm Password",
+    StrConst.changePasswordUpdatePassword: "Update Password",
+
+    /* -------------------- NOTIFICATION SETTINGS -------------------- */
+    StrConst.notificationSettingsTitle: "Notification settings",
+    StrConst.groupUpdates: "Group Updates",
+    StrConst.messagesChatAlerts: "Messages / Chat Alerts",
+    StrConst.groupMention: "Group Mention",
+    StrConst.appAnnouncements: "App Announcements",
+
+    /* -------------------- SAFETY MODE -------------------- */
+    StrConst.safetyModeTitle: "Safety Mode",
+    StrConst.hideDistance: "Hide distance",
+    StrConst.hideExactLocation: "Hide exact location",
+    StrConst.onlyShowApproximateArea: "Only show approximate area",
+
 
     /* -------------------- COMMON STRINGS -------------------- */
     StrConst.cancel: "Cancel",

@@ -245,15 +245,21 @@ class SelectCountryScr extends StatelessWidget {
               /// Next Button (disabled until valid)
               Obx(() {
                 return ButtonComponent(
-                  StrConst.next.tr,
+                  c.isLastChip ? StrConst.next.tr : StrConst.continueTxt.tr,
                   onBtnPressed: c.isNextEnabled
                       ? () async {
-                          await c.submitAddresses();
-
-                          if(app.userModel().addresses.isNotEmpty){
-                            setupCtrl.next();
+                          // If NOT last chip → just move to next tab
+                          if (!c.isLastChip) {
+                            c.goToNextChip();
+                            return;
                           }
 
+                          // If last chip → submit & move forward
+                          await c.submitAddresses();
+
+                          if (app.userModel().addresses.isNotEmpty) {
+                            setupCtrl.next();
+                          }
                         }
                       : null,
                 );

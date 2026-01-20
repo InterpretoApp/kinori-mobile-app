@@ -32,4 +32,7 @@ class AppRoutes {
   //profile
   static const String profileScr = '/profileScr';
   static const String editProfileScr = '/editProfileScr';
+  static const String changePasswordScr = '/changePasswordScr';
+  static const String safetyModeScr = '/safetyModeScr';
+  static const String notificationSettingsScr = '/notificationSettingsScr';
 }
