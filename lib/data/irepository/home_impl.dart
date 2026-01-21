@@ -76,5 +76,26 @@ class HomeImpl extends HomeRepo {
     }
   }
 
+  @override
+  Future<ApiResponse<dynamic>> sendMessageApi({
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      final res = await apiService.post(
+        url: UrlConst.sendMessage,
+        body: data,
+      );
 
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Message sent successfully: ${apiResponse.message}");
+        return apiResponse;
+      }
+      return apiResponse;
+
+    } catch (e) {
+      logger.e("Send message Error: $e");
+      rethrow;
+    }
+  }
 }

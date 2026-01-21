@@ -12,4 +12,8 @@ abstract class HomeRepo {
   Future<ApiResponse<dynamic>> rejectUserApi({
     required int targetUserId,
   });
+
+  Future<ApiResponse<dynamic>> sendMessageApi({
+    required Map<String, dynamic> data,
+  });
 }

@@ -387,11 +387,49 @@ class HomeCtrl extends GetxController {
     }
   }
 
-  void onTapUserHi() {
-    if (feedUsers.length > 1 || hasMoreUsers.value) {
-      swiperController.swipe(CardSwiperDirection.left);
-    } else {
-      _showNoMoreUsersToast();
+  Future<void> onTapUserHi() async {
+    if (feedUsers.isEmpty) return;
+
+    if (isRejectingUser.value) return;
+
+    try {
+      isRejectingUser.value = true;
+
+      final currentUser = feedUsers[0].id;
+
+      final messageData = {
+        'receiver_id': currentUser,
+        'content': 'Hello user $currentUser',
+        'message_type': 1,
+      };
+
+      final response = await homeRepo.sendMessageApi(data: messageData);
+
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.success,
+        );
+
+        if (feedUsers.length > 1 || hasMoreUsers.value) {
+          swiperController.swipe(CardSwiperDirection.left);
+        } else {
+          _showNoMoreUsersToast();
+        }
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      logger.e('Error sending message: $e');
+      CustomToastMessage.showToast(
+        'Failed to send message',
+        ToastType.error,
+      );
+    } finally {
+      isRejectingUser.value = false;
     }
   }
 
