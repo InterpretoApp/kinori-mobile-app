@@ -50,4 +50,31 @@ class HomeImpl extends HomeRepo {
       rethrow;
     }
   }
+
+  @override
+  Future<ApiResponse<dynamic>> rejectUserApi({
+    required int targetUserId,
+  }) async {
+    try {
+      final res = await apiService.post(
+        url: UrlConst.rejectUser,
+        body: {
+          'target_user_id': targetUserId,
+        },
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("User rejected successfully: ${apiResponse.message}");
+        return apiResponse;
+      }
+      return apiResponse;
+
+    } catch (e) {
+      logger.e("Reject user Error: $e");
+      rethrow;
+    }
+  }
+
+
 }

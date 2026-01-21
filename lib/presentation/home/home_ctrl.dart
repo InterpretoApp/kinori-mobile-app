@@ -59,6 +59,7 @@ class HomeCtrl extends GetxController {
   final RxDouble distanceKm = 10.0.obs;
 
   final RxBool isMapDataLoading = false.obs;
+  final RxBool isRejectingUser = false.obs;
 
   final List<String> filterOptions = [
     StrConst.homeSameCity.tr,
@@ -107,8 +108,6 @@ class HomeCtrl extends GetxController {
     }
   }
 
-  // CHANGE 1: Fixed null safety issue with age comparison
-  // Added null check (user.age != null && user.age! > 0) before comparing
   Future<void> _loadFeedUsers({bool isPagination = false}) async {
     if (isFeedLoading.value || (!hasMoreUsers.value && isPagination)) return;
 
@@ -193,8 +192,6 @@ class HomeCtrl extends GetxController {
     }
   }
 
-  // CHANGE 2: Added hometownCity and currentCity to MapUser creation
-  // Also added null safety checks for age and lName
   Future<void> _loadMapUsers() async {
     if (isMapDataLoading.value) return;
 
@@ -322,8 +319,6 @@ class HomeCtrl extends GetxController {
     }
   }
 
-
-
   LatLngBounds _calculateBounds(List<LatLng> positions) {
     if (positions.isEmpty) {
       return LatLngBounds(
@@ -349,7 +344,6 @@ class HomeCtrl extends GetxController {
       northeast: LatLng(maxLat, maxLng),
     );
   }
-
 
   void onCardSwiped(int previousIndex, int? currentIndex, CardSwiperDirection direction) {
     if (currentIndex == null) {
@@ -401,11 +395,45 @@ class HomeCtrl extends GetxController {
     }
   }
 
-  void onTapUserClose() {
-    if (feedUsers.length > 1 || hasMoreUsers.value) {
-      swiperController.swipe(CardSwiperDirection.right);
-    } else {
-      _showNoMoreUsersToast();
+  Future<void> onTapUserClose() async {
+    if (feedUsers.isEmpty) return;
+
+    if (isRejectingUser.value) return;
+
+    try {
+      isRejectingUser.value = true;
+
+      final currentUser = feedUsers.first;
+
+      final response = await homeRepo.rejectUserApi(
+        targetUserId: currentUser.id,
+      );
+
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.success,
+        );
+
+        if (feedUsers.length > 1 || hasMoreUsers.value) {
+          swiperController.swipe(CardSwiperDirection.right);
+        } else {
+          _showNoMoreUsersToast();
+        }
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      logger.e('Error rejecting user: $e');
+      CustomToastMessage.showToast(
+        'Failed to reject user',
+        ToastType.error,
+      );
+    } finally {
+      isRejectingUser.value = false;
     }
   }
 

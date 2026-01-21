@@ -33,5 +33,7 @@ class UrlConst {
 
   //home
   static String getFeedList = '$baseUrl/feed/user-lists';
+  static String rejectUser = '$baseUrl/feed/reject-use';
+  static String sendMessage = '$baseUrl/chat/send-message';
 
 }

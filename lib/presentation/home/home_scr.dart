@@ -426,7 +426,7 @@ class _UserInfo extends StatelessWidget {
     final TextStyle normalStyle = context.textTheme.titleSmall!.copyWith(
       color: AppColors.whiteColor,
       fontSize: 12.sp,
-      fontWeight: FontWeight.w500
+      fontWeight: FontWeight.w500,
     );
 
     final TextStyle highlightStyle = normalStyle.copyWith(
@@ -514,48 +514,69 @@ class _SwipeActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        GestureDetector(
-          onTap: onClose,
-          child: Container(
-            height: 45,
-            width: 45,
-            padding: EdgeInsets.all(15.w),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.primaryColor),
-            ),
-            child: SvgIconComponent(
-              icon: AppAssets.closeIcon,
-              color: AppColors.primaryColor,
+    final HomeCtrl c = Get.find<HomeCtrl>();
+
+    return Obx(() {
+      return Row(
+        children: [
+          GestureDetector(
+            onTap: c.isRejectingUser.value ? null : onClose,
+            child: Opacity(
+              opacity: c.isRejectingUser.value ? 0.5 : 1.0,
+              child: Container(
+                height: 45,
+                width: 45,
+                padding: EdgeInsets.all(15.w),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.primaryColor),
+                ),
+                child: c.isRejectingUser.value
+                    ? SizedBox(
+                        height: 15,
+                        width: 15,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primaryColor,
+                          ),
+                        ),
+                      )
+                    : SvgIconComponent(
+                        icon: AppAssets.closeIcon,
+                        color: AppColors.primaryColor,
+                      ),
+              ),
             ),
           ),
-        ),
-        15.w.horizontalSpace,
-        Expanded(
-          child: GestureDetector(
-            onTap: onSayHi,
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: AppColors.primaryColor,
-              ),
-              child: Center(
-                child: Text(
-                  StrConst.homeSayHi.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+          15.w.horizontalSpace,
+          Expanded(
+            child: GestureDetector(
+              onTap: c.isRejectingUser.value ? null : onSayHi,
+              child: Opacity(
+                opacity: c.isRejectingUser.value ? 0.5 : 1.0,
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.primaryColor,
+                  ),
+                  child: Center(
+                    child: Text(
+                      StrConst.homeSayHi.tr,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
+    });
   }
 }
 
