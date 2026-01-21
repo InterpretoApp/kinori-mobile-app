@@ -6,6 +6,8 @@ class MapUser {
   final int age;
   final String image;
   final LatLng latLng;
+  final String? hometownCity;
+  final String? currentCity;
 
   MapUser({
     required this.id,
@@ -13,5 +15,7 @@ class MapUser {
     required this.age,
     required this.image,
     required this.latLng,
+    this.hometownCity,
+    this.currentCity,
   });
 }

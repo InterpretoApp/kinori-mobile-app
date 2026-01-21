@@ -158,7 +158,6 @@ class ViewTabs extends StatelessWidget {
     return Obx(() {
       return Container(
         height: 44.h,
-        // padding: EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: Get.isDarkMode
               ? AppColors.whiteColor.withValues(alpha: 0.2)
@@ -182,8 +181,6 @@ class ViewTabs extends StatelessWidget {
                 ),
               ),
             ),
-
-            // 🔹 Tabs text
             Row(
               children: [
                 Expanded(
@@ -250,7 +247,7 @@ class ListViewContent extends StatelessWidget {
       }
 
       if (c.feedUsers.isEmpty) {
-        return  Center(child: Text(StrConst.homeNoUsersFound.tr));
+        return Center(child: Text(StrConst.homeNoUsersFound.tr));
       }
 
       return CardSwiper(
@@ -314,11 +311,8 @@ class _UserFeedCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _UserImageSection(
-                image: user.profileImg,
-                name: '${user.fName} ${user.lName}',
-                age: user.age,
-                isVerified: user.isVerified == 1,
-                address: user.address,
+                user: user,
+                isVerified: user.isVerifiedOrigin == 1,
               ),
               15.h.verticalSpace,
               _SwipeActionButtons(onClose: onClose, onSayHi: onSayHi),
@@ -331,26 +325,20 @@ class _UserFeedCard extends StatelessWidget {
 }
 
 class _UserImageSection extends StatelessWidget {
-  final String image;
-  final String name;
-  final int age;
+  final HomeFeedModel user;
   final bool isVerified;
-  final String address;
 
   const _UserImageSection({
     super.key,
-    required this.image,
-    required this.name,
-    required this.age,
+    required this.user,
     required this.isVerified,
-    required this.address,
   });
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = image.startsWith('http')
-        ? image
-        : '${UrlConst.imageBaseUrl}$image';
+    final imageUrl = user.profileImg.startsWith('http')
+        ? user.profileImg
+        : '${UrlConst.imageBaseUrl}${user.profileImg}';
 
     return Stack(
       children: [
@@ -402,7 +390,7 @@ class _UserImageSection extends StatelessWidget {
           left: 10,
           bottom: 10,
           right: 10,
-          child: _UserInfo(name: name, age: age, address: address),
+          child: _UserInfo(user: user),
         ),
       ],
     );
@@ -430,48 +418,89 @@ class _VerifiedBadge extends StatelessWidget {
 }
 
 class _UserInfo extends StatelessWidget {
-  final String name;
-  final int age;
-  final String address;
+  final HomeFeedModel user;
 
-  const _UserInfo({
-    super.key,
-    required this.name,
-    required this.age,
-    required this.address,
-  });
+  const _UserInfo({super.key, required this.user});
+
+  Widget _buildStyledLocationText(BuildContext context) {
+    final TextStyle normalStyle = context.textTheme.titleSmall!.copyWith(
+      color: AppColors.whiteColor,
+      fontSize: 12.sp,
+      fontWeight: FontWeight.w500
+    );
+
+    final TextStyle highlightStyle = normalStyle.copyWith(
+      color: AppColors.primaryColor,
+      fontWeight: FontWeight.w600,
+    );
+
+    List<TextSpan> spans = [];
+
+    if (user.hometownCity != null && user.hometownCity!.isNotEmpty) {
+      spans.add(
+        TextSpan(text: '${StrConst.homeFromLocation.tr} ', style: normalStyle),
+      );
+      spans.add(TextSpan(text: user.hometownCity, style: highlightStyle));
+    }
+
+    if (user.currentCity != null && user.currentCity!.isNotEmpty) {
+      if (spans.isNotEmpty) {
+        spans.add(TextSpan(text: ', ', style: normalStyle));
+      }
+      spans.add(
+        TextSpan(text: '${StrConst.homeNowInLocation.tr} ', style: normalStyle),
+      );
+      spans.add(TextSpan(text: user.currentCity, style: highlightStyle));
+    }
+
+    return RichText(text: TextSpan(children: spans));
+  }
+
+  bool _shouldShowLocationInfo() {
+    return (user.hometownCity != null && user.hometownCity!.isNotEmpty) ||
+        (user.currentCity != null && user.currentCity!.isNotEmpty);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final String fullName = '${user.fName} ${user.lName ?? ''}'.trim();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              '$name, ',
-              style: context.textTheme.headlineLarge?.copyWith(
-                color: AppColors.primaryColor,
-                fontSize: 24.sp,
+        if (user.age != null && user.age! > 0)
+          Row(
+            children: [
+              Text(
+                '$fullName, ',
+                style: context.textTheme.headlineLarge?.copyWith(
+                  color: AppColors.primaryColor,
+                  fontSize: 24.sp,
+                ),
               ),
-            ),
-            Text(
-              age.toString(),
-              style: context.textTheme.headlineLarge?.copyWith(
-                color: AppColors.whiteColor,
-                fontSize: 24.sp,
+              Text(
+                user.age.toString(),
+                style: context.textTheme.headlineLarge?.copyWith(
+                  color: AppColors.whiteColor,
+                  fontSize: 24.sp,
+                ),
               ),
-            ),
-          ],
-        ),
-        4.h.verticalSpace,
-        Text(
-          address.isNotEmpty ? address : '3 ${StrConst.homeDistanceKmAway.tr}',
-          style: context.textTheme.titleSmall?.copyWith(
-            color: AppColors.whiteColor,
-            fontSize: 12.sp,
+            ],
           ),
-        ),
+        if (user.distanceKm != null) ...[
+          4.h.verticalSpace,
+          Text(
+            '${user.distanceKm!.toStringAsFixed(0)} ${StrConst.homeDistanceKmAway.tr}',
+            style: context.textTheme.titleSmall?.copyWith(
+              color: AppColors.whiteColor,
+              fontSize: 12.sp,
+            ),
+          ),
+        ],
+        if (_shouldShowLocationInfo()) ...[
+          4.h.verticalSpace,
+          _buildStyledLocationText(context),
+        ],
       ],
     );
   }
@@ -488,7 +517,7 @@ class _SwipeActionButtons extends StatelessWidget {
     return Row(
       children: [
         GestureDetector(
-          onTap: onClose, // swipe RIGHT
+          onTap: onClose,
           child: Container(
             height: 45,
             width: 45,
@@ -506,7 +535,7 @@ class _SwipeActionButtons extends StatelessWidget {
         15.w.horizontalSpace,
         Expanded(
           child: GestureDetector(
-            onTap: onSayHi, // swipe LEFT
+            onTap: onSayHi,
             child: Container(
               height: 48,
               decoration: BoxDecoration(
@@ -582,7 +611,6 @@ class _ActionButtonsMap extends StatelessWidget {
   }
 }
 
-
 class MapViewContent extends StatelessWidget {
   const MapViewContent({super.key});
 
@@ -592,7 +620,6 @@ class MapViewContent extends StatelessWidget {
 
     return Column(
       children: [
-        /// 🔹 Top text overlay
         Row(
           children: [
             Expanded(
@@ -636,7 +663,6 @@ class MapViewContent extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             child: Stack(
               children: [
-                ///Google Map
                 Obx(() {
                   return GoogleMap(
                     initialCameraPosition: CameraPosition(
@@ -656,7 +682,6 @@ class MapViewContent extends StatelessWidget {
                   );
                 }),
 
-                /// Loading overlay
                 Obx(() {
                   if (!c.isMapLoading.value) return const SizedBox.shrink();
                   return Container(
@@ -665,7 +690,6 @@ class MapViewContent extends StatelessWidget {
                   );
                 }),
 
-                /// Recenter button
                 Positioned(
                   bottom: 20.h,
                   right: 20.w,
@@ -687,7 +711,6 @@ class MapViewContent extends StatelessWidget {
                   ),
                 ),
 
-                /// Bottom user card
                 Obx(() {
                   if (!c.showUserCard.value || c.selectedUser.value == null) {
                     return const SizedBox.shrink();
@@ -705,10 +728,7 @@ class MapViewContent extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(16),
                         child: BackdropFilter(
-                          filter: ImageFilter.blur(
-                            sigmaX: 5, // 👈 blur strength X
-                            sigmaY: 5, // 👈 blur strength Y
-                          ),
+                          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                           child: Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 10.w,
@@ -749,13 +769,18 @@ class MapViewContent extends StatelessWidget {
                                             style:
                                                 context.textTheme.headlineSmall,
                                           ),
-                                          4.h.verticalSpace,
-                                          Text(
-                                            '${StrConst.homeFromLocation.tr} Delhi, '
-                                            '${StrConst.homeNowInLocation.tr} London',
-                                            style: context.textTheme.titleSmall
-                                                ?.copyWith(fontSize: 10),
-                                          ),
+                                          if (_shouldShowLocationInfo(
+                                            user,
+                                          )) ...[
+                                            4.h.verticalSpace,
+                                            Text(
+                                              _buildLocationText(user),
+                                              style: context
+                                                  .textTheme
+                                                  .titleSmall
+                                                  ?.copyWith(fontSize: 10),
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     ),
@@ -782,6 +807,25 @@ class MapViewContent extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  bool _shouldShowLocationInfo(MapUser user) {
+    return (user.hometownCity != null && user.hometownCity!.isNotEmpty) ||
+        (user.currentCity != null && user.currentCity!.isNotEmpty);
+  }
+
+  String _buildLocationText(MapUser user) {
+    final List<String> parts = [];
+
+    if (user.hometownCity != null && user.hometownCity!.isNotEmpty) {
+      parts.add('${StrConst.homeFromLocation.tr} ${user.hometownCity}');
+    }
+
+    if (user.currentCity != null && user.currentCity!.isNotEmpty) {
+      parts.add('${StrConst.homeNowInLocation.tr} ${user.currentCity}');
+    }
+
+    return parts.join(', ');
   }
 }
 
@@ -846,16 +890,12 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   icon: AppAssets.dividerFullIcon,
                   color: AppColors.dividerColor,
                 ),
-
                 20.h.verticalSpace,
-
                 Text(
                   StrConst.homeKinoriCategories.tr,
                   style: context.textTheme.titleSmall,
                 ),
-
                 10.h.verticalSpace,
-
                 StatefulBuilder(
                   builder: (context, setState) {
                     return Column(
@@ -892,14 +932,17 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                                   ),
                                   child: isSelected
                                       ? const Icon(
-                                    Icons.check,
-                                    size: 14,
-                                    color: Colors.white,
-                                  )
+                                          Icons.check,
+                                          size: 14,
+                                          color: Colors.white,
+                                        )
                                       : null,
                                 ),
                                 12.w.horizontalSpace,
-                                Text(option, style: context.textTheme.bodyMedium),
+                                Text(
+                                  option,
+                                  style: context.textTheme.bodyMedium,
+                                ),
                               ],
                             ),
                           ),
@@ -908,9 +951,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     );
                   },
                 ),
-
                 20.h.verticalSpace,
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -926,9 +967,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     ),
                   ],
                 ),
-
                 10.h.verticalSpace,
-
                 StatefulBuilder(
                   builder: (context, setState) {
                     return Column(
@@ -960,7 +999,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                             },
                           ),
                         ),
-
                         Align(
                           alignment: Alignment.centerRight,
                           child: Text(
@@ -974,9 +1012,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     );
                   },
                 ),
-
                 20.h.verticalSpace,
-
                 ButtonComponent(
                   StrConst.homeApplyFilters.tr,
                   onBtnPressed: () {
@@ -986,7 +1022,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     c.applyFilters();
                   },
                 ),
-
                 20.h.verticalSpace,
               ],
             ),

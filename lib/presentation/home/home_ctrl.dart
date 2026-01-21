@@ -107,6 +107,8 @@ class HomeCtrl extends GetxController {
     }
   }
 
+  // CHANGE 1: Fixed null safety issue with age comparison
+  // Added null check (user.age != null && user.age! > 0) before comparing
   Future<void> _loadFeedUsers({bool isPagination = false}) async {
     if (isFeedLoading.value || (!hasMoreUsers.value && isPagination)) return;
 
@@ -151,7 +153,7 @@ class HomeCtrl extends GetxController {
           final List<dynamic> usersList = response.data as List;
           final List<HomeFeedModel> newUsers = usersList
               .map((json) => HomeFeedModel.fromJson(json))
-              .where((user) => user.fName.isNotEmpty && user.age > 0)
+              .where((user) => user.fName.isNotEmpty && user.age != null && user.age! > 0)
               .toList();
 
           if (newUsers.isEmpty) {
@@ -191,6 +193,8 @@ class HomeCtrl extends GetxController {
     }
   }
 
+  // CHANGE 2: Added hometownCity and currentCity to MapUser creation
+  // Also added null safety checks for age and lName
   Future<void> _loadMapUsers() async {
     if (isMapDataLoading.value) return;
 
@@ -247,7 +251,8 @@ class HomeCtrl extends GetxController {
             logger.d('User: ${user.fName}, lat: ${user.lat}, long: ${user.long}');
 
             if (user.fName.isNotEmpty &&
-                user.age > 0 &&
+                user.age != null &&
+                user.age! > 0 &&
                 user.lat != null &&
                 user.long != null &&
                 user.lat != 0.0 &&
@@ -259,10 +264,12 @@ class HomeCtrl extends GetxController {
 
               mapUsers.add(MapUser(
                 id: user.id.toString(),
-                name: '${user.fName} ${user.lName}',
-                age: user.age,
+                name: '${user.fName} ${user.lName ?? ''}',
+                age: user.age!,
                 image: imageUrl,
                 latLng: LatLng(user.lat!, user.long!),
+                hometownCity: user.hometownCity,
+                currentCity: user.currentCity,
               ));
 
               logger.d('Added map user: ${user.fName} at ${user.lat}, ${user.long}');
@@ -659,6 +666,7 @@ class HomeCtrl extends GetxController {
 
     logger.d('Finished building markers. Total: ${markers.length}');
   }
+
   void hideUserCard() {
     showUserCard.value = false;
     selectedUser.value = null;
