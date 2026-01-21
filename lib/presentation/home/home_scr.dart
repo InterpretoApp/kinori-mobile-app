@@ -264,6 +264,7 @@ class ListViewContent extends StatelessWidget {
           vertical: false,
         )
             : const AllowedSwipeDirection.none(),
+        onSwipe: c.onCardSwiped,
         cardBuilder: (context, index, horizontalOffset, verticalOffset) {
           final user = c.feedUsers[index];
 
@@ -588,55 +589,73 @@ class _SwipeActionButtons extends StatelessWidget {
 class _ActionButtonsMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        InkWell(
-          onTap: Get.back,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            height: 45,
-            width: 45,
-            padding: EdgeInsets.all(15.w),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.primaryColor),
-            ),
-            child: SvgIconComponent(
-              icon: AppAssets.closeIcon,
-              color: AppColors.primaryColor,
-              height: 15.h,
-              width: 15.w,
+    final HomeCtrl c = Get.find<HomeCtrl>();
+
+    return Obx(() {
+      return Row(
+        children: [
+          GestureDetector(
+            onTap: c.isRejectingUser.value ? null : c.onTapMapUserClose,
+            child: Opacity(
+              opacity: c.isRejectingUser.value ? 0.5 : 1.0,
+              child: Container(
+                height: 45,
+                width: 45,
+                padding: EdgeInsets.all(15.w),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.primaryColor),
+                ),
+                child: c.isRejectingUser.value
+                    ? SizedBox(
+                  height: 15,
+                  width: 15,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.primaryColor,
+                    ),
+                  ),
+                )
+                    : SvgIconComponent(
+                  icon: AppAssets.closeIcon,
+                  color: AppColors.primaryColor,
+                  height: 15.h,
+                  width: 15.w,
+                ),
+              ),
             ),
           ),
-        ),
-        15.w.horizontalSpace,
-        Expanded(
-          child: InkWell(
-            onTap: Get.back,
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: AppColors.primaryColor,
-              ),
-              child: Center(
-                child: Text(
-                  StrConst.homeSayHi.tr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
+          15.w.horizontalSpace,
+          Expanded(
+            child: GestureDetector(
+              onTap: c.isRejectingUser.value ? null : c.onTapMapUserHi,
+              child: Opacity(
+                opacity: c.isRejectingUser.value ? 0.5 : 1.0,
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.primaryColor,
+                  ),
+                  child: Center(
+                    child: Text(
+                      StrConst.homeSayHi.tr,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
+    });
   }
 }
-
 class MapViewContent extends StatelessWidget {
   const MapViewContent({super.key});
 
@@ -702,7 +721,7 @@ class MapViewContent extends StatelessWidget {
                     myLocationButtonEnabled: false,
                     zoomControlsEnabled: false,
                     mapToolbarEnabled: false,
-                    markers: c.markers,
+                    markers: Set<Marker>.from(c.markers),
                     onMapCreated: c.onMapCreated,
                     onTap: (_) {
                       c.hideUserCard();
@@ -868,6 +887,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   late int localSelectedFilter;
   late String localSelectedCategory;
   late double localDistanceKm;
+  late double minRadius;
+  late double maxRadius;
 
   @override
   void initState() {
@@ -876,6 +897,17 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     localSelectedFilter = c.selectedFilter.value;
     localSelectedCategory = c.selectedCategory.value;
     localDistanceKm = c.distanceKm.value;
+    minRadius = c.getMinRadius(localSelectedFilter);
+    maxRadius = c.getMaxRadius(localSelectedFilter);
+  }
+
+  void _updateRadiusRange(int filterIndex) {
+    final HomeCtrl c = Get.find<HomeCtrl>();
+    setState(() {
+      minRadius = c.getMinRadius(filterIndex);
+      maxRadius = c.getMaxRadius(filterIndex);
+      localDistanceKm = c.getDefaultRadius(filterIndex);
+    });
   }
 
   @override
@@ -924,63 +956,60 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   style: context.textTheme.titleSmall,
                 ),
                 10.h.verticalSpace,
-                StatefulBuilder(
-                  builder: (context, setState) {
-                    return Column(
-                      children: c.filterOptions
-                          .asMap()
-                          .entries
-                          .map((entry) {
-                        final int index = entry.key;
-                        final String option = entry.value;
-                        final bool isSelected = localSelectedFilter == index;
+                Column(
+                  children: c.filterOptions
+                      .asMap()
+                      .entries
+                      .map((entry) {
+                    final int index = entry.key;
+                    final String option = entry.value;
+                    final bool isSelected = localSelectedFilter == index;
 
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              localSelectedCategory = option;
-                              localSelectedFilter = index;
-                            });
-                          },
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12.h),
-                            child: Row(
-                              children: [
-                                Container(
-                                  height: 16,
-                                  width: 16,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(2),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? AppColors.primaryColor
-                                          : AppColors.greyColor,
-                                      width: 0.5,
-                                    ),
-                                    color: isSelected
-                                        ? AppColors.primaryColor
-                                        : Colors.transparent,
-                                  ),
-                                  child: isSelected
-                                      ? const Icon(
-                                    Icons.check,
-                                    size: 14,
-                                    color: Colors.white,
-                                  )
-                                      : null,
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          localSelectedCategory = option;
+                          localSelectedFilter = index;
+                          _updateRadiusRange(index);
+                        });
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                        child: Row(
+                          children: [
+                            Container(
+                              height: 16,
+                              width: 16,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(2),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primaryColor
+                                      : AppColors.greyColor,
+                                  width: 0.5,
                                 ),
-                                12.w.horizontalSpace,
-                                Text(
-                                  option,
-                                  style: context.textTheme.bodyMedium,
-                                ),
-                              ],
+                                color: isSelected
+                                    ? AppColors.primaryColor
+                                    : Colors.transparent,
+                              ),
+                              child: isSelected
+                                  ? const Icon(
+                                Icons.check,
+                                size: 14,
+                                color: Colors.white,
+                              )
+                                  : null,
                             ),
-                          ),
-                        );
-                      }).toList(),
+                            12.w.horizontalSpace,
+                            Text(
+                              option,
+                              style: context.textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
                     );
-                  },
+                  }).toList(),
                 ),
                 20.h.verticalSpace,
                 Row(
@@ -991,7 +1020,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       style: context.textTheme.titleSmall?.copyWith(),
                     ),
                     Text(
-                      '1–50 km',
+                      '${minRadius.toInt()}–${maxRadius.toInt()} km',
                       style: context.textTheme.titleSmall?.copyWith(
                         fontSize: 10,
                       ),
@@ -999,49 +1028,45 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   ],
                 ),
                 10.h.verticalSpace,
-                StatefulBuilder(
-                  builder: (context, setState) {
-                    return Column(
-                      children: [
-                        SliderTheme(
-                          data: SliderTheme.of(context).copyWith(
-                            trackHeight: 4,
-                            thumbShape: const RoundSliderThumbShape(
-                              enabledThumbRadius: 8,
-                            ),
-                            overlayShape: const RoundSliderOverlayShape(
-                              overlayRadius: 16,
-                            ),
-                            padding: EdgeInsets.zero,
-                            inactiveTrackColor: AppColors.greyColor.withValues(
-                              alpha: 0.5,
-                            ),
-                            activeTrackColor: AppColors.primaryColor,
-                            thumbColor: AppColors.primaryColor,
-                          ),
-                          child: Slider(
-                            value: localDistanceKm,
-                            min: 1,
-                            max: 50,
-                            onChanged: (val) {
-                              setState(() {
-                                localDistanceKm = val;
-                              });
-                            },
-                          ),
+                Column(
+                  children: [
+                    SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 4,
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 8,
                         ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            '${localDistanceKm.toInt()}km',
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: AppColors.hintColor,
-                            ),
-                          ),
+                        overlayShape: const RoundSliderOverlayShape(
+                          overlayRadius: 16,
                         ),
-                      ],
-                    );
-                  },
+                        padding: EdgeInsets.zero,
+                        inactiveTrackColor: AppColors.greyColor.withValues(
+                          alpha: 0.5,
+                        ),
+                        activeTrackColor: AppColors.primaryColor,
+                        thumbColor: AppColors.primaryColor,
+                      ),
+                      child: Slider(
+                        value: localDistanceKm.clamp(minRadius, maxRadius),
+                        min: minRadius,
+                        max: maxRadius,
+                        onChanged: (val) {
+                          setState(() {
+                            localDistanceKm = val;
+                          });
+                        },
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        '${localDistanceKm.toInt()} km',
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: AppColors.hintColor,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 20.h.verticalSpace,
                 ButtonComponent(

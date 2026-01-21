@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:ui';
 import 'dart:ui' as ui;
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
@@ -13,14 +13,12 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../core/constants/api_response_constants.dart';
 import '../../core/constants/app_assets.dart';
+import '../../core/constants/app_colors.dart';
 import '../../core/constants/string_constants.dart';
 import '../../core/services/init_service.dart';
 import '../../core/utils/logger.dart';
 import '../../data/models/home_feed_model.dart';
 import '../../data/models/map_user_model.dart';
-
-import 'dart:ui' as ui;
-
 import '../utils/custom_toast_and_loader_component.dart';
 import '../utils/toast_view.dart';
 
@@ -31,6 +29,7 @@ class HomeCtrl extends GetxController {
 
   RxInt selectedFilter = 0.obs;
   RxInt viewType = 0.obs;
+  RxInt currentCardIndex = 0.obs;
 
   late PageController pageController;
 
@@ -46,6 +45,7 @@ class HomeCtrl extends GetxController {
   final RxList<MapUser> mapUsers = <MapUser>[].obs;
   final Rx<MapUser?> selectedUser = Rx<MapUser?>(null);
   final RxBool showUserCard = false.obs;
+  final Rx<String?> selectedMarkerId = Rx<String?>(null);
 
   final CardSwiperController swiperController = CardSwiperController();
 
@@ -58,7 +58,6 @@ class HomeCtrl extends GetxController {
   final RxString selectedCategory = 'Same city'.obs;
   final RxDouble distanceKm = 10.0.obs;
 
-  final RxBool isMapDataLoading = false.obs;
   final RxBool isRejectingUser = false.obs;
 
   final List<String> filterOptions = [
@@ -73,9 +72,35 @@ class HomeCtrl extends GetxController {
   @override
   void onInit() {
     pageController = PageController(initialPage: viewType.value);
+    distanceKm.value = getDefaultRadius(selectedFilter.value);
     _initializeMap();
-    _loadFeedUsers();
+    _loadUsers();
     super.onInit();
+  }
+
+  @override
+  void onClose() {
+    pageController.dispose();
+    mapController?.dispose();
+    super.onClose();
+  }
+
+  Map<int, Map<String, double>> get filterRadiusConfig => {
+    0: {'default': 25.0, 'min': 1.0, 'max': 50.0},
+    1: {'default': 300.0, 'min': 50.0, 'max': 500.0},
+    2: {'default': 1500.0, 'min': 500.0, 'max': 3000.0},
+  };
+
+  double getDefaultRadius(int filterIndex) {
+    return filterRadiusConfig[filterIndex]?['default'] ?? 10.0;
+  }
+
+  double getMinRadius(int filterIndex) {
+    return filterRadiusConfig[filterIndex]?['min'] ?? 1.0;
+  }
+
+  double getMaxRadius(int filterIndex) {
+    return filterRadiusConfig[filterIndex]?['max'] ?? 50.0;
   }
 
   void onFilterChanged(int index) {
@@ -97,83 +122,445 @@ class HomeCtrl extends GetxController {
 
     selectedFilter.value = index;
     selectedCategory.value = filterOptions[index];
+    distanceKm.value = getDefaultRadius(index);
 
-    if (viewType.value == 0) {
-      currentSkip.value = 0;
-      hasMoreUsers.value = true;
-      feedUsers.clear();
-      _loadFeedUsers();
-    } else {
-      _loadMapUsers();
+    _reloadAllUsers();
+  }
+
+  void changeView(int index) {
+    hideUserCard();
+
+    viewType.value = index;
+    pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+
+    if (index == 1) {
+      _syncMapWithCurrentCard();
     }
   }
 
-  Future<void> _loadFeedUsers({bool isPagination = false}) async {
-    if (isFeedLoading.value || (!hasMoreUsers.value && isPagination)) return;
+  void onPageChanged(int index) {
+    hideUserCard();
+    viewType.value = index;
+
+    if (index == 1) {
+      _syncMapWithCurrentCard();
+    }
+  }
+
+  void resetToListView() {
+    showUserCard.value = false;
+    selectedUser.value = null;
+    selectedMarkerId.value = null;
+    viewType.value = 0;
+
+    if (pageController.hasClients) {
+      pageController.jumpToPage(0);
+    }
+  }
+
+  void applyFilters() {
+    Get.back();
+    _reloadAllUsers();
+  }
+
+  void recenter() {
+    mapController?.animateCamera(
+      CameraUpdate.newLatLngZoom(currentLatLng.value, 13),
+    );
+  }
+
+  void hideUserCard() {
+    showUserCard.value = false;
+    selectedUser.value = null;
+
+    if (selectedMarkerId.value != null) {
+      final previousId = selectedMarkerId.value;
+      selectedMarkerId.value = null;
+      _updateSingleMarkerColor(previousId!);
+    }
+  }
+
+  void onMapCreated(GoogleMapController controller) {
+    mapController = controller;
+
+    Future.delayed(const Duration(milliseconds: 500), () {
+      isMapLoading.value = false;
+    });
+  }
+
+  bool onCardSwiped(
+      int previousIndex, int? currentIndex, CardSwiperDirection direction) {
+    if (currentIndex != null) {
+      currentCardIndex.value = currentIndex;
+    }
+
+    if (currentIndex == null) {
+      if (!hasMoreUsers.value) {
+        _showNoMoreUsersToast();
+      }
+      return false;
+    }
+
+    if (feedUsers.length - currentIndex <= 2 && hasMoreUsers.value) {
+      _loadUsers(isPagination: true);
+    }
+
+    if (currentIndex == feedUsers.length - 1 && !hasMoreUsers.value) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        _showNoMoreUsersToast();
+      });
+    }
+
+    return true;
+  }
+
+  Future<void> onTapUserHi() async {
+    if (feedUsers.isEmpty || isRejectingUser.value) return;
 
     try {
-      isFeedLoading.value = true;
+      isRejectingUser.value = true;
 
-      final queryParams = <String, dynamic>{
-        'view': 'list',
-        'skip': currentSkip.value,
-        'lat': currentLatLng.value.latitude,
-        'lng': currentLatLng.value.longitude,
-        'limit': pageLimit,
+      final currentUser = feedUsers[currentCardIndex.value].id;
+
+      final messageData = {
+        'receiver_id': currentUser,
+        'content': 'Hello user $currentUser',
+        'message_type': 1,
       };
 
-      switch (selectedFilter.value) {
-        case 0:
-          if (app.userModel.value.addresses.isNotEmpty) {
-            queryParams['city_id'] = app.userModel.value.addresses.first.cityId;
-          }
-          break;
-        case 1:
-          if (app.userModel.value.addresses.isNotEmpty) {
-            queryParams['state_id'] = app.userModel.value.addresses.first.stateId;
-          }
-          break;
-        case 2:
-          if (app.userModel.value.addresses.isNotEmpty) {
-            queryParams['country_id'] = app.userModel.value.addresses.first.countryId;
-          }
-          break;
-        case 3:
-          queryParams['is_new_here'] = 1;
-          break;
-      }
+      final response = await homeRepo.sendMessageApi(data: messageData);
 
-      final ApiResponse response = await homeRepo.getFeedListApi(
-        queryParams: queryParams,
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.success,
+        );
+
+        _reloadAllUsers();
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      logger.e('Error sending message: $e');
+      CustomToastMessage.showToast(
+        'Failed to send message',
+        ToastType.error,
+      );
+    } finally {
+      isRejectingUser.value = false;
+    }
+  }
+
+  Future<void> onTapUserClose() async {
+    if (feedUsers.isEmpty || isRejectingUser.value) return;
+
+    try {
+      isRejectingUser.value = true;
+
+      final currentUser = feedUsers[currentCardIndex.value];
+
+      final response = await homeRepo.rejectUserApi(
+        targetUserId: currentUser.id,
       );
 
-      if (response.isSuccess && response.data != null) {
-        if (response.data is List) {
-          final List<dynamic> usersList = response.data as List;
-          final List<HomeFeedModel> newUsers = usersList
-              .map((json) => HomeFeedModel.fromJson(json))
-              .where((user) => user.fName.isNotEmpty && user.age != null && user.age! > 0)
-              .toList();
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.success,
+        );
 
-          if (newUsers.isEmpty) {
-            hasMoreUsers.value = false;
-          } else {
-            if (isPagination) {
-              feedUsers.addAll(newUsers);
-            } else {
-              feedUsers.value = newUsers;
-            }
-            currentSkip.value += newUsers.length;
+        _reloadAllUsers();
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      logger.e('Error rejecting user: $e');
+      CustomToastMessage.showToast(
+        'Failed to reject user',
+        ToastType.error,
+      );
+    } finally {
+      isRejectingUser.value = false;
+    }
+  }
 
-            if (newUsers.length < pageLimit) {
-              hasMoreUsers.value = false;
-            }
-          }
-        } else {
-          CustomToastMessage.showToast(
-            StrConst.homeInvalidResponseFormat.tr,
-            ToastType.error,
-          );
+  Future<void> buildUserMarkers() async {
+    logger.d('Building markers for ${mapUsers.length} users');
+
+    markers.clear();
+
+    for (final user in mapUsers) {
+      final icon = await _createProfileMarker(
+        profileImageUrl: user.image,
+        isSelected: false,
+      );
+
+      markers.add(
+        Marker(
+          markerId: MarkerId(user.id),
+          position: user.latLng,
+          icon: icon,
+          anchor: const Offset(0.5, 1.0),
+          consumeTapEvents: true,
+          onTap: () => _onMarkerTapped(user),
+        ),
+      );
+    }
+
+    markers.refresh();
+    logger.d('Markers shown: ${markers.length}');
+  }
+
+  Future<BitmapDescriptor> _createProfileMarker({
+    required String profileImageUrl,
+    required bool isSelected,
+  }) async {
+    try {
+      const double markerSize = 60;
+
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+
+      final pinColor =
+      isSelected ? AppColors.primaryColor : AppColors.greyColor;
+
+      _drawMarkerPin(canvas, markerSize, pinColor);
+
+      ui.Image? profileImage;
+      try {
+        profileImage = await _loadCachedNetworkImage(profileImageUrl);
+      } catch (e) {
+        logger.e('Failed to load profile image: $e');
+      }
+
+      if (profileImage != null) {
+        _drawProfileImage(canvas, markerSize, profileImage);
+      }
+
+      final picture = recorder.endRecording();
+      final img = await picture.toImage(
+        markerSize.toInt(),
+        markerSize.toInt(),
+      );
+
+      final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+
+      return BitmapDescriptor.bytes(
+        byteData!.buffer.asUint8List(),
+      );
+    } catch (e) {
+      logger.e('Error creating custom marker: $e');
+      return BitmapDescriptor.defaultMarkerWithHue(
+        isSelected ? BitmapDescriptor.hueOrange : BitmapDescriptor.hueViolet,
+      );
+    }
+  }
+
+  void _drawMarkerPin(Canvas canvas, double size, Color pinColor) {
+    final paint = Paint()
+      ..color = pinColor
+      ..style = PaintingStyle.fill;
+
+    final shadowPaint = Paint()
+      ..color = Colors.black.withOpacity(0.3)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+
+    final double circleRadius = size * 0.35;
+    final Offset circleCenter = Offset(size / 2, size * 0.35);
+
+    canvas.drawCircle(
+      Offset(circleCenter.dx + 2, circleCenter.dy + 2),
+      circleRadius,
+      shadowPaint,
+    );
+
+    canvas.drawCircle(circleCenter, circleRadius, paint);
+
+    final trianglePath = Path();
+    trianglePath.moveTo(size / 2, size * 0.65);
+    trianglePath.lineTo(size * 0.35, size * 0.50);
+    trianglePath.lineTo(size * 0.65, size * 0.50);
+    trianglePath.close();
+
+    canvas.drawPath(trianglePath, paint);
+
+    final triangleTip = Path();
+    triangleTip.moveTo(size / 2, size * 0.85);
+    triangleTip.lineTo(size * 0.45, size * 0.70);
+    triangleTip.lineTo(size * 0.55, size * 0.70);
+    triangleTip.close();
+
+    canvas.drawPath(triangleTip, paint);
+  }
+
+  void _drawProfileImage(
+      Canvas canvas, double markerSize, ui.Image profileImage) {
+    final Offset imageCenter = Offset(markerSize / 2, markerSize * 0.35);
+    const double imageRadius = 16;
+
+    final clipPath = Path()
+      ..addOval(
+        Rect.fromCircle(center: imageCenter, radius: imageRadius),
+      );
+
+    canvas.save();
+    canvas.clipPath(clipPath);
+
+    paintImage(
+      canvas: canvas,
+      rect: Rect.fromCircle(center: imageCenter, radius: imageRadius),
+      image: profileImage,
+      fit: BoxFit.cover,
+    );
+
+    canvas.restore();
+
+    final borderPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+
+    canvas.drawCircle(imageCenter, imageRadius, borderPaint);
+  }
+
+  Future<ui.Image> _loadCachedNetworkImage(String url) async {
+    final imageProvider = CachedNetworkImageProvider(
+      url,
+      maxWidth: 60,
+      maxHeight: 60,
+    );
+    final completer = Completer<ImageInfo>();
+    ImageStreamListener? listener;
+
+    final stream = imageProvider.resolve(const ImageConfiguration(
+      size: Size(32, 32),
+    ));
+
+    listener = ImageStreamListener(
+          (info, _) {
+        if (!completer.isCompleted) {
+          completer.complete(info);
+          stream.removeListener(listener!);
+        }
+      },
+      onError: (error, stackTrace) {
+        if (!completer.isCompleted) {
+          completer.completeError(error);
+          stream.removeListener(listener!);
+        }
+      },
+    );
+
+    stream.addListener(listener);
+
+    try {
+      final imageInfo = await completer.future.timeout(
+        const Duration(seconds: 3),
+        onTimeout: () {
+          stream.removeListener(listener!);
+          throw TimeoutException('Image loading timed out');
+        },
+      );
+
+      return imageInfo.image;
+    } catch (e) {
+      stream.removeListener(listener!);
+      rethrow;
+    }
+  }
+
+  void _onMarkerTapped(MapUser user) {
+    logger.d('Marker tapped: ${user.name}');
+
+    final previousSelectedId = selectedMarkerId.value;
+    selectedMarkerId.value = user.id;
+
+    selectedUser.value = user;
+    showUserCard.value = true;
+
+    _updateMarkerColors(previousSelectedId, user.id);
+  }
+
+  Future<void> _updateMarkerColors(String? previousId, String currentId) async {
+    final Set<Marker> updatedMarkers = {};
+
+    for (final marker in markers) {
+      final markerId = marker.markerId.value;
+      final user = mapUsers.firstWhereOrNull((u) => u.id == markerId);
+
+      if (user == null) {
+        updatedMarkers.add(marker);
+        continue;
+      }
+
+      final isSelected = markerId == currentId;
+
+      try {
+        final icon = await _createProfileMarker(
+          profileImageUrl: user.image,
+          isSelected: isSelected,
+        );
+
+        updatedMarkers.add(
+          Marker(
+            markerId: MarkerId(markerId),
+            position: user.latLng,
+            icon: icon,
+            anchor: const Offset(0.5, 1.0),
+            consumeTapEvents: true,
+            onTap: () => _onMarkerTapped(user),
+          ),
+        );
+      } catch (e) {
+        logger.e('Error updating marker color for $markerId: $e');
+        updatedMarkers.add(marker);
+      }
+    }
+
+    markers.value = updatedMarkers;
+  }
+
+  Future<void> onTapMapUserHi() async {
+    if (selectedUser.value == null || isRejectingUser.value) return;
+
+    try {
+      isRejectingUser.value = true;
+
+      final userId = int.parse(selectedUser.value!.id);
+
+      final messageData = {
+        'receiver_id': userId,
+        'content': 'Hello user $userId',
+        'message_type': 1,
+      };
+
+      final response = await homeRepo.sendMessageApi(data: messageData);
+
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.success,
+        );
+
+        final currentUserId = selectedUser.value!.id;
+        feedUsers.removeWhere((user) => user.id.toString() == currentUserId);
+        mapUsers.removeWhere((user) => user.id == currentUserId);
+        markers.removeWhere((marker) => marker.markerId.value == currentUserId);
+
+        hideUserCard();
+
+        if (feedUsers.isEmpty && !hasMoreUsers.value) {
+          _showNoMoreUsersToast();
         }
       } else {
         CustomToastMessage.showToast(
@@ -182,140 +569,309 @@ class HomeCtrl extends GetxController {
         );
       }
     } catch (e) {
-      logger.e('Error loading feed users: $e');
+      logger.e('Error sending message from map: $e');
+      CustomToastMessage.showToast(
+        'Failed to send message',
+        ToastType.error,
+      );
+    } finally {
+      isRejectingUser.value = false;
+    }
+  }
+
+  Future<void> onTapMapUserClose() async {
+    if (selectedUser.value == null || isRejectingUser.value) return;
+
+    try {
+      isRejectingUser.value = true;
+
+      final userId = int.parse(selectedUser.value!.id);
+
+      final response = await homeRepo.rejectUserApi(
+        targetUserId: userId,
+      );
+
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.success,
+        );
+
+        final currentUserId = selectedUser.value!.id;
+        feedUsers.removeWhere((user) => user.id.toString() == currentUserId);
+        mapUsers.removeWhere((user) => user.id == currentUserId);
+        markers.removeWhere((marker) => marker.markerId.value == currentUserId);
+
+        hideUserCard();
+
+        if (feedUsers.isEmpty && !hasMoreUsers.value) {
+          _showNoMoreUsersToast();
+        }
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      logger.e('Error rejecting user from map: $e');
+      CustomToastMessage.showToast(
+        'Failed to reject user',
+        ToastType.error,
+      );
+    } finally {
+      isRejectingUser.value = false;
+    }
+  }
+
+  Future<void> _updateSingleMarkerColor(String id) async {
+    final user = mapUsers.firstWhereOrNull((u) => u.id == id);
+    if (user == null) return;
+
+    try {
+      final icon = await _createProfileMarker(
+        profileImageUrl: user.image,
+        isSelected: false,
+      );
+
+      markers.removeWhere((m) => m.markerId.value == id);
+
+      markers.add(
+        Marker(
+          markerId: MarkerId(id),
+          position: user.latLng,
+          icon: icon,
+          anchor: const Offset(0.5, 1.0),
+          consumeTapEvents: true,
+          onTap: () => _onMarkerTapped(user),
+        ),
+      );
+
+      markers.refresh();
+    } catch (e) {
+      logger.e('Error updating marker color for $id: $e');
+    }
+  }
+
+  Future<void> _initializeMap() async {
+    await _loadMarkerIcon();
+    await _initLocation();
+  }
+
+  Future<void> _loadMarkerIcon() async {
+    _markerIcon = await BitmapDescriptor.asset(
+      const ImageConfiguration(size: Size(30, 30)),
+      AppAssets.locationMarkerImg,
+    );
+  }
+
+  Future<void> _initLocation() async {
+    final permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      await Geolocator.requestPermission();
+    }
+
+    final position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+
+    currentLatLng.value = LatLng(position.latitude, position.longitude);
+
+    if (mapController != null) {
+      mapController!.animateCamera(
+        CameraUpdate.newLatLngZoom(currentLatLng.value, 14),
+      );
+    }
+  }
+
+  void _reloadAllUsers() {
+    currentSkip.value = 0;
+    hasMoreUsers.value = true;
+    currentCardIndex.value = 0;
+    feedUsers.clear();
+    _clearMapState();
+
+    _loadUsers();
+  }
+
+  Future<void> _loadUsers({bool isPagination = false}) async {
+    if (isFeedLoading.value || (!hasMoreUsers.value && isPagination)) return;
+
+    try {
+      isFeedLoading.value = true;
+      if (!isPagination) {
+        isMapLoading.value = true;
+      }
+
+      final queryParams = _buildQueryParams();
+
+      final ApiResponse response = await homeRepo.getFeedListApi(
+        queryParams: queryParams,
+      );
+
+      if (response.isSuccess && response.data != null) {
+        await _processResponse(response.data, isPagination);
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      logger.e('Error loading users: $e');
       CustomToastMessage.showToast(
         StrConst.homeFailedToLoadUsers.tr,
         ToastType.error,
       );
     } finally {
       isFeedLoading.value = false;
+      if (!isPagination) {
+        isMapLoading.value = false;
+      }
     }
   }
 
-  Future<void> _loadMapUsers() async {
-    if (isMapDataLoading.value) return;
+  Map<String, dynamic> _buildQueryParams() {
+    final queryParams = <String, dynamic>{
+      'lat': currentLatLng.value.latitude,
+      'lng': currentLatLng.value.longitude,
+      'radius': distanceKm.value.toInt(),
+      'skip': currentSkip.value,
+      'limit': pageLimit,
+    };
 
-    try {
-      isMapDataLoading.value = true;
-      isMapLoading.value = true;
-
-      showUserCard.value = false;
-      selectedUser.value = null;
-
-      markers.clear();
-      mapUsers.clear();
-
-      final queryParams = <String, dynamic>{
-        'view': 'map',
-        'lat': currentLatLng.value.latitude,
-        'lng': currentLatLng.value.longitude,
-        'radius': distanceKm.value.toInt(),
-      };
-
-      switch (selectedFilter.value) {
-        case 0:
-          if (app.userModel.value.addresses.isNotEmpty) {
-            queryParams['city_id'] = app.userModel.value.addresses.first.cityId;
-          }
-          break;
-        case 1:
-          if (app.userModel.value.addresses.isNotEmpty) {
-            queryParams['state_id'] = app.userModel.value.addresses.first.stateId;
-          }
-          break;
-        case 2:
-          if (app.userModel.value.addresses.isNotEmpty) {
-            queryParams['country_id'] = app.userModel.value.addresses.first.countryId;
-          }
-          break;
-        case 3:
-          queryParams['is_new_here'] = 1;
-          break;
-      }
-
-      final ApiResponse response = await homeRepo.getFeedListApi(
-        queryParams: queryParams,
-      );
-
-      if (response.isSuccess && response.data != null) {
-        if (response.data is List) {
-          final List<dynamic> usersList = response.data as List;
-
-          logger.d('Map users count: ${usersList.length}');
-
-          for (var json in usersList) {
-            final user = HomeFeedModel.fromJson(json);
-            logger.d('User: ${user.fName}, lat: ${user.lat}, long: ${user.long}');
-
-            if (user.fName.isNotEmpty &&
-                user.age != null &&
-                user.age! > 0 &&
-                user.lat != null &&
-                user.long != null &&
-                user.lat != 0.0 &&
-                user.long != 0.0) {
-
-              final imageUrl = user.profileImg.startsWith('http')
-                  ? user.profileImg
-                  : '${UrlConst.imageBaseUrl}${user.profileImg}';
-
-              mapUsers.add(MapUser(
-                id: user.id.toString(),
-                name: '${user.fName} ${user.lName ?? ''}',
-                age: user.age!,
-                image: imageUrl,
-                latLng: LatLng(user.lat!, user.long!),
-                hometownCity: user.hometownCity,
-                currentCity: user.currentCity,
-              ));
-
-              logger.d('Added map user: ${user.fName} at ${user.lat}, ${user.long}');
-            }
-          }
-
-          logger.d('Total mapUsers added: ${mapUsers.length}');
-
-          if (mapUsers.isNotEmpty) {
-            await buildUserMarkers();
-            logger.d('Markers built, count: ${markers.length}');
-
-            await Future.delayed(const Duration(milliseconds: 300));
-
-            if (mapController != null) {
-              if (mapUsers.length == 1) {
-                await mapController!.animateCamera(
-                  CameraUpdate.newLatLngZoom(mapUsers.first.latLng, 15),
-                );
-                logger.d('Camera moved to single marker position');
-              } else {
-                final bounds = _calculateBounds(mapUsers.map((u) => u.latLng).toList());
-                await mapController!.animateCamera(
-                  CameraUpdate.newLatLngBounds(bounds, 80),
-                );
-                logger.d('Camera moved to bounds for multiple markers');
-              }
-            }
-          } else {
-            logger.w('No valid map users to display');
-          }
-
-          logger.d('Total markers created: ${markers.length}');
+    switch (selectedFilter.value) {
+      case 0:
+        if (app.userModel.value.addresses.isNotEmpty) {
+          queryParams['city_id'] = app.userModel.value.addresses.first.cityId;
         }
-      } else {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.error,
-        );
-      }
-    } catch (e) {
-      logger.e('Error loading map users: $e');
+        break;
+      case 1:
+        if (app.userModel.value.addresses.isNotEmpty) {
+          queryParams['state_id'] =
+              app.userModel.value.addresses.first.stateId;
+        }
+        break;
+      case 2:
+        if (app.userModel.value.addresses.isNotEmpty) {
+          queryParams['country_id'] =
+              app.userModel.value.addresses.first.countryId;
+        }
+        break;
+      case 3:
+        queryParams['is_new_here'] = 1;
+        break;
+    }
+
+    return queryParams;
+  }
+
+  Future<void> _processResponse(dynamic data, bool isPagination) async {
+    if (data is! List) {
       CustomToastMessage.showToast(
-        StrConst.homeFailedToLoadMapUsers.tr,
+        StrConst.homeInvalidResponseFormat.tr,
         ToastType.error,
       );
-    } finally {
-      isMapDataLoading.value = false;
-      isMapLoading.value = false;
+      return;
+    }
+
+    final List<HomeFeedModel> newUsers = (data as List)
+        .map((json) => HomeFeedModel.fromJson(json))
+        .where((user) =>
+    user.fName.isNotEmpty && user.age != null && user.age! > 0)
+        .toList();
+
+    if (isPagination) {
+      if (newUsers.isEmpty) {
+        hasMoreUsers.value = false;
+      } else {
+        feedUsers.addAll(newUsers);
+        currentSkip.value += newUsers.length;
+
+        if (newUsers.length < pageLimit) {
+          hasMoreUsers.value = false;
+        }
+      }
+    } else {
+      if (newUsers.isEmpty) {
+        hasMoreUsers.value = false;
+        feedUsers.clear();
+      } else {
+        feedUsers.value = newUsers;
+        currentSkip.value = newUsers.length;
+
+        if (newUsers.length < pageLimit) {
+          hasMoreUsers.value = false;
+        }
+      }
+
+      await _buildMapData(newUsers);
+    }
+  }
+
+  Future<void> _buildMapData(List<HomeFeedModel> users) async {
+    mapUsers.clear();
+    markers.clear();
+
+    logger.d('Building map data for ${users.length} users');
+
+    for (var user in users) {
+      if (_isValidMapUser(user)) {
+        final imageUrl = user.profileImg.startsWith('http')
+            ? user.profileImg
+            : '${UrlConst.imageBaseUrl}${user.profileImg}';
+
+        mapUsers.add(MapUser(
+          id: user.id.toString(),
+          name: '${user.fName} ${user.lName ?? ''}'.trim(),
+          age: user.age!,
+          image: imageUrl,
+          latLng: LatLng(user.lat!, user.long!),
+          hometownCity: user.hometownCity,
+          currentCity: user.currentCity,
+        ));
+      }
+    }
+
+    logger.d('Total mapUsers added: ${mapUsers.length}');
+
+    if (mapUsers.isNotEmpty) {
+      await buildUserMarkers();
+      logger.d('Markers built, count: ${markers.length}');
+
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      if (mapController != null) {
+        _animateCameraToMarkers();
+      }
+    } else {
+      logger.w('No valid map users to display');
+    }
+  }
+
+  bool _isValidMapUser(HomeFeedModel user) {
+    return user.fName.isNotEmpty &&
+        user.age != null &&
+        user.age! > 0 &&
+        user.lat != null &&
+        user.long != null &&
+        user.lat != 0.0 &&
+        user.long != 0.0;
+  }
+
+  Future<void> _animateCameraToMarkers() async {
+    if (mapUsers.length == 1) {
+      await mapController!.animateCamera(
+        CameraUpdate.newLatLngZoom(mapUsers.first.latLng, 15),
+      );
+      logger.d('Camera moved to single marker position');
+    } else {
+      final bounds = _calculateBounds(mapUsers.map((u) => u.latLng).toList());
+      await mapController!.animateCamera(
+        CameraUpdate.newLatLngBounds(bounds, 80),
+      );
+      logger.d('Camera moved to bounds for multiple markers');
     }
   }
 
@@ -345,21 +901,30 @@ class HomeCtrl extends GetxController {
     );
   }
 
-  void onCardSwiped(int previousIndex, int? currentIndex, CardSwiperDirection direction) {
-    if (currentIndex == null) {
-      if (!hasMoreUsers.value) {
-        _showNoMoreUsersToast();
-      }
+  void _clearMapState() {
+    showUserCard.value = false;
+    selectedUser.value = null;
+    selectedMarkerId.value = null;
+    markers.clear();
+    mapUsers.clear();
+  }
+
+  void _syncMapWithCurrentCard() {
+    if (feedUsers.isEmpty || currentCardIndex.value >= feedUsers.length) {
       return;
     }
 
-    if (feedUsers.length - currentIndex <= 2 && hasMoreUsers.value) {
-      _loadFeedUsers(isPagination: true);
-    }
+    final currentUser = feedUsers[currentCardIndex.value];
+    final userId = currentUser.id.toString();
 
-    if (currentIndex == feedUsers.length - 1 && !hasMoreUsers.value) {
-      Future.delayed(const Duration(milliseconds: 500), () {
-        _showNoMoreUsersToast();
+    final mapUser = mapUsers.firstWhereOrNull((u) => u.id == userId);
+    if (mapUser != null) {
+      _onMarkerTapped(mapUser);
+
+      Future.delayed(const Duration(milliseconds: 300), () {
+        mapController?.animateCamera(
+          CameraUpdate.newLatLngZoom(mapUser.latLng, 15),
+        );
       });
     }
   }
@@ -367,7 +932,9 @@ class HomeCtrl extends GetxController {
   void _showNoMoreUsersToast() {
     String filterName = _getFilterName();
     CustomToastMessage.showToast(
-      filterName.isEmpty ? StrConst.homeNoMoreUsers.tr : '${StrConst.homeNoMoreUsersInFilter.tr}',
+      filterName.isEmpty
+          ? StrConst.homeNoMoreUsers.tr
+          : StrConst.homeNoMoreUsersInFilter.tr,
       ToastType.info,
     );
   }
@@ -385,362 +952,5 @@ class HomeCtrl extends GetxController {
       default:
         return '';
     }
-  }
-
-  Future<void> onTapUserHi() async {
-    if (feedUsers.isEmpty) return;
-
-    if (isRejectingUser.value) return;
-
-    try {
-      isRejectingUser.value = true;
-
-      final currentUser = feedUsers[0].id;
-
-      final messageData = {
-        'receiver_id': currentUser,
-        'content': 'Hello user $currentUser',
-        'message_type': 1,
-      };
-
-      final response = await homeRepo.sendMessageApi(data: messageData);
-
-      if (response.isSuccess) {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.success,
-        );
-
-        if (feedUsers.length > 1 || hasMoreUsers.value) {
-          swiperController.swipe(CardSwiperDirection.left);
-        } else {
-          _showNoMoreUsersToast();
-        }
-      } else {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.error,
-        );
-      }
-    } catch (e) {
-      logger.e('Error sending message: $e');
-      CustomToastMessage.showToast(
-        'Failed to send message',
-        ToastType.error,
-      );
-    } finally {
-      isRejectingUser.value = false;
-    }
-  }
-
-  Future<void> onTapUserClose() async {
-    if (feedUsers.isEmpty) return;
-
-    if (isRejectingUser.value) return;
-
-    try {
-      isRejectingUser.value = true;
-
-      final currentUser = feedUsers.first;
-
-      final response = await homeRepo.rejectUserApi(
-        targetUserId: currentUser.id,
-      );
-
-      if (response.isSuccess) {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.success,
-        );
-
-        if (feedUsers.length > 1 || hasMoreUsers.value) {
-          swiperController.swipe(CardSwiperDirection.right);
-        } else {
-          _showNoMoreUsersToast();
-        }
-      } else {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.error,
-        );
-      }
-    } catch (e) {
-      logger.e('Error rejecting user: $e');
-      CustomToastMessage.showToast(
-        'Failed to reject user',
-        ToastType.error,
-      );
-    } finally {
-      isRejectingUser.value = false;
-    }
-  }
-
-  void applyFilters() {
-    Get.back();
-
-    if (viewType.value == 0) {
-      currentSkip.value = 0;
-      hasMoreUsers.value = true;
-      feedUsers.clear();
-      _loadFeedUsers();
-    } else {
-      _loadMapUsers();
-    }
-  }
-
-  Future<void> _initializeMap() async {
-    await _loadMarkerIcon();
-    await _initLocation();
-  }
-
-  void changeView(int index) {
-    hideUserCard();
-
-    viewType.value = index;
-    pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
-
-    if (index == 1) {
-      _loadMapUsers();
-    } else {
-      currentSkip.value = 0;
-      hasMoreUsers.value = true;
-      feedUsers.clear();
-      _loadFeedUsers();
-    }
-  }
-
-  void onPageChanged(int index) {
-    hideUserCard();
-    viewType.value = index;
-
-    if (index == 1) {
-      _loadMapUsers();
-    } else {
-      currentSkip.value = 0;
-      hasMoreUsers.value = true;
-      feedUsers.clear();
-      _loadFeedUsers();
-    }
-  }
-
-  void resetToListView() {
-    showUserCard.value = false;
-    selectedUser.value = null;
-
-    viewType.value = 0;
-
-    if (pageController.hasClients) {
-      pageController.jumpToPage(0);
-    }
-  }
-
-  Future<void> _initLocation() async {
-    final permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
-      await Geolocator.requestPermission();
-    }
-
-    final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high);
-
-    currentLatLng.value = LatLng(position.latitude, position.longitude);
-
-    if (mapController != null) {
-      mapController!.animateCamera(
-          CameraUpdate.newLatLngZoom(currentLatLng.value, 14));
-    }
-  }
-
-  void updateMarker() {
-    if (_markerIcon == null) return;
-
-    markers.clear();
-    markers.add(
-      Marker(
-        markerId: const MarkerId("current"),
-        position: currentLatLng.value,
-        icon: _markerIcon!,
-        anchor: const Offset(0.5, 1),
-      ),
-    );
-  }
-
-  Future<void> _loadMarkerIcon() async {
-    _markerIcon = await BitmapDescriptor.asset(
-      const ImageConfiguration(size: Size(30, 30)),
-      AppAssets.locationMarkerImg,
-    );
-  }
-
-  void onMapCreated(GoogleMapController controller) {
-    mapController = controller;
-
-    Future.delayed(const Duration(milliseconds: 500), () {
-      isMapLoading.value = false;
-
-      if (mapUsers.isEmpty) {
-        _loadMapUsers();
-      }
-    });
-  }
-
-  void recenter() {
-    mapController?.animateCamera(
-      CameraUpdate.newLatLngZoom(currentLatLng.value, 13),
-    );
-  }
-
-  Future<BitmapDescriptor> createProfileMarkerWithPin({
-    required String profileImageUrl,
-  }) async {
-    try {
-      const double markerSize = 120;
-
-      final recorder = PictureRecorder();
-      final canvas = Canvas(recorder);
-
-      final markerImage = await _loadUiImage(AppAssets.locationMarkerImg);
-
-      canvas.drawImageRect(
-        markerImage,
-        Rect.fromLTWH(
-            0, 0, markerImage.width.toDouble(), markerImage.height.toDouble()),
-        Rect.fromLTWH(0, 0, markerSize, markerSize),
-        Paint()..isAntiAlias = true,
-      );
-
-      ui.Image? profileImage;
-      try {
-        profileImage = await _loadNetworkImage(profileImageUrl);
-      } catch (e) {
-        logger.e('Failed to load profile image, using placeholder: $e');
-      }
-
-      if (profileImage != null) {
-        final Offset imageCenter = Offset(markerSize / 2, markerSize * 0.42);
-        const double imageRadius = 33;
-
-        final clipPath = Path()
-          ..addOval(
-            Rect.fromCircle(center: imageCenter, radius: imageRadius),
-          );
-
-        canvas.save();
-        canvas.clipPath(clipPath);
-
-        paintImage(
-          canvas: canvas,
-          rect: Rect.fromCircle(center: imageCenter, radius: imageRadius),
-          image: profileImage,
-          fit: BoxFit.cover,
-        );
-
-        canvas.restore();
-      }
-
-      final picture = recorder.endRecording();
-      final img = await picture.toImage(
-        markerSize.toInt(),
-        markerSize.toInt(),
-      );
-
-      final byteData = await img.toByteData(format: ImageByteFormat.png);
-
-      return BitmapDescriptor.bytes(
-        byteData!.buffer.asUint8List(),
-      );
-    } catch (e) {
-      logger.e('Error creating custom marker, using default: $e');
-      return BitmapDescriptor.defaultMarker;
-    }
-  }
-
-  Future<ui.Image> _loadUiImage(String assetPath) async {
-    final data = await rootBundle.load(assetPath);
-    final codec = await instantiateImageCodec(data.buffer.asUint8List());
-    final frame = await codec.getNextFrame();
-    return frame.image;
-  }
-
-  Future<ui.Image> _loadNetworkImage(String url) async {
-    try {
-      final completer = Completer<ImageInfo>();
-      final stream = NetworkImage(url).resolve(const ImageConfiguration());
-
-      stream.addListener(
-        ImageStreamListener(
-              (info, _) => completer.complete(info),
-          onError: (error, stackTrace) {
-            logger.e('Error loading network image: $error');
-            completer.completeError(error);
-          },
-        ),
-      );
-
-      final imageInfo = await completer.future.timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          throw TimeoutException('Image loading timed out');
-        },
-      );
-
-      return imageInfo.image;
-    } catch (e) {
-      logger.e('Failed to load network image from $url: $e');
-      rethrow;
-    }
-  }
-
-  Future<void> buildUserMarkers() async {
-    final tempMarkers = <Marker>{};
-
-    logger.d('Building markers for ${mapUsers.length} users');
-
-    for (final user in mapUsers) {
-      try {
-        logger.d('Creating marker for ${user.name} at ${user.latLng}');
-
-        final icon = await createProfileMarkerWithPin(profileImageUrl: user.image);
-
-        tempMarkers.add(
-          Marker(
-            markerId: MarkerId(user.id),
-            position: user.latLng,
-            icon: icon,
-            anchor: const Offset(0.5, 0.5),
-            consumeTapEvents: true,
-            onTap: () {
-              logger.d('Marker tapped: ${user.name}');
-              selectedUser.value = user;
-              showUserCard.value = true;
-            },
-          ),
-        );
-
-        logger.d('Marker created successfully for ${user.name}');
-      } catch (e) {
-        logger.e('Error creating marker for user ${user.id}: $e');
-      }
-    }
-
-    markers.value = tempMarkers;
-
-    logger.d('Finished building markers. Total: ${markers.length}');
-  }
-
-  void hideUserCard() {
-    showUserCard.value = false;
-    selectedUser.value = null;
-  }
-
-  @override
-  void onClose() {
-    pageController.dispose();
-    super.onClose();
   }
 }
