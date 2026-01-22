@@ -138,7 +138,9 @@ class HomeCtrl extends GetxController {
     );
 
     if (index == 1) {
-      _syncMapWithCurrentCard();
+      Future.delayed(const Duration(milliseconds: 500), () {
+        _syncMapWithCurrentCard();
+      });
     }
   }
 
@@ -147,7 +149,9 @@ class HomeCtrl extends GetxController {
     viewType.value = index;
 
     if (index == 1) {
-      _syncMapWithCurrentCard();
+      Future.delayed(const Duration(milliseconds: 500), () {
+        _syncMapWithCurrentCard();
+      });
     }
   }
 
@@ -173,15 +177,32 @@ class HomeCtrl extends GetxController {
     );
   }
 
-  void hideUserCard() {
+  void hideUserCard() async {
     showUserCard.value = false;
     selectedUser.value = null;
+    selectedMarkerId.value = null;
 
-    if (selectedMarkerId.value != null) {
-      final previousId = selectedMarkerId.value;
-      selectedMarkerId.value = null;
-      _updateSingleMarkerColor(previousId!);
+    final updatedMarkers = <Marker>{};
+
+    for (final user in mapUsers) {
+      final icon = await _createProfileMarker(
+        profileImageUrl: user.image,
+        isSelected: false,
+      );
+
+      updatedMarkers.add(
+        Marker(
+          markerId: MarkerId(user.id),
+          position: user.latLng,
+          icon: icon,
+          anchor: const Offset(0.5, 1.0),
+          consumeTapEvents: true,
+          onTap: () => _onMarkerTapped(user),
+        ),
+      );
     }
+
+    markers.value = updatedMarkers;
   }
 
   void onMapCreated(GoogleMapController controller) {
@@ -331,8 +352,7 @@ class HomeCtrl extends GetxController {
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
 
-      final pinColor =
-      isSelected ? AppColors.primaryColor : AppColors.greyColor;
+      final pinColor = isSelected ? AppColors.primaryColor : AppColors.greyColor;
 
       _drawMarkerPin(canvas, markerSize, pinColor);
 
@@ -403,8 +423,7 @@ class HomeCtrl extends GetxController {
     canvas.drawPath(triangleTip, paint);
   }
 
-  void _drawProfileImage(
-      Canvas canvas, double markerSize, ui.Image profileImage) {
+  void _drawProfileImage(Canvas canvas, double markerSize, ui.Image profileImage) {
     final Offset imageCenter = Offset(markerSize / 2, markerSize * 0.35);
     const double imageRadius = 16;
 
@@ -479,52 +498,33 @@ class HomeCtrl extends GetxController {
     }
   }
 
-  void _onMarkerTapped(MapUser user) {
+  void _onMarkerTapped(MapUser user) async {
     logger.d('Marker tapped: ${user.name}');
 
-    final previousSelectedId = selectedMarkerId.value;
     selectedMarkerId.value = user.id;
-
     selectedUser.value = user;
     showUserCard.value = true;
 
-    _updateMarkerColors(previousSelectedId, user.id);
-  }
+    final updatedMarkers = <Marker>{};
 
-  Future<void> _updateMarkerColors(String? previousId, String currentId) async {
-    final Set<Marker> updatedMarkers = {};
+    for (final u in mapUsers) {
+      final isSelected = u.id == user.id;
 
-    for (final marker in markers) {
-      final markerId = marker.markerId.value;
-      final user = mapUsers.firstWhereOrNull((u) => u.id == markerId);
+      final icon = await _createProfileMarker(
+        profileImageUrl: u.image,
+        isSelected: isSelected,
+      );
 
-      if (user == null) {
-        updatedMarkers.add(marker);
-        continue;
-      }
-
-      final isSelected = markerId == currentId;
-
-      try {
-        final icon = await _createProfileMarker(
-          profileImageUrl: user.image,
-          isSelected: isSelected,
-        );
-
-        updatedMarkers.add(
-          Marker(
-            markerId: MarkerId(markerId),
-            position: user.latLng,
-            icon: icon,
-            anchor: const Offset(0.5, 1.0),
-            consumeTapEvents: true,
-            onTap: () => _onMarkerTapped(user),
-          ),
-        );
-      } catch (e) {
-        logger.e('Error updating marker color for $markerId: $e');
-        updatedMarkers.add(marker);
-      }
+      updatedMarkers.add(
+        Marker(
+          markerId: MarkerId(u.id),
+          position: u.latLng,
+          icon: icon,
+          anchor: const Offset(0.5, 1.0),
+          consumeTapEvents: true,
+          onTap: () => _onMarkerTapped(u),
+        ),
+      );
     }
 
     markers.value = updatedMarkers;
@@ -624,35 +624,6 @@ class HomeCtrl extends GetxController {
     }
   }
 
-  Future<void> _updateSingleMarkerColor(String id) async {
-    final user = mapUsers.firstWhereOrNull((u) => u.id == id);
-    if (user == null) return;
-
-    try {
-      final icon = await _createProfileMarker(
-        profileImageUrl: user.image,
-        isSelected: false,
-      );
-
-      markers.removeWhere((m) => m.markerId.value == id);
-
-      markers.add(
-        Marker(
-          markerId: MarkerId(id),
-          position: user.latLng,
-          icon: icon,
-          anchor: const Offset(0.5, 1.0),
-          consumeTapEvents: true,
-          onTap: () => _onMarkerTapped(user),
-        ),
-      );
-
-      markers.refresh();
-    } catch (e) {
-      logger.e('Error updating marker color for $id: $e');
-    }
-  }
-
   Future<void> _initializeMap() async {
     await _loadMarkerIcon();
     await _initLocation();
@@ -749,14 +720,12 @@ class HomeCtrl extends GetxController {
         break;
       case 1:
         if (app.userModel.value.addresses.isNotEmpty) {
-          queryParams['state_id'] =
-              app.userModel.value.addresses.first.stateId;
+          queryParams['state_id'] = app.userModel.value.addresses.first.stateId;
         }
         break;
       case 2:
         if (app.userModel.value.addresses.isNotEmpty) {
-          queryParams['country_id'] =
-              app.userModel.value.addresses.first.countryId;
+          queryParams['country_id'] = app.userModel.value.addresses.first.countryId;
         }
         break;
       case 3:
@@ -778,8 +747,7 @@ class HomeCtrl extends GetxController {
 
     final List<HomeFeedModel> newUsers = (data as List)
         .map((json) => HomeFeedModel.fromJson(json))
-        .where((user) =>
-    user.fName.isNotEmpty && user.age != null && user.age! > 0)
+        .where((user) => user.fName.isNotEmpty && user.age != null && user.age! > 0)
         .toList();
 
     if (isPagination) {
@@ -909,7 +877,7 @@ class HomeCtrl extends GetxController {
     mapUsers.clear();
   }
 
-  void _syncMapWithCurrentCard() {
+  void _syncMapWithCurrentCard() async {
     if (feedUsers.isEmpty || currentCardIndex.value >= feedUsers.length) {
       return;
     }
@@ -919,13 +887,37 @@ class HomeCtrl extends GetxController {
 
     final mapUser = mapUsers.firstWhereOrNull((u) => u.id == userId);
     if (mapUser != null) {
-      _onMarkerTapped(mapUser);
+      selectedMarkerId.value = userId;
+      selectedUser.value = mapUser;
+      showUserCard.value = true;
 
-      Future.delayed(const Duration(milliseconds: 300), () {
-        mapController?.animateCamera(
-          CameraUpdate.newLatLngZoom(mapUser.latLng, 15),
+      final updatedMarkers = <Marker>{};
+
+      for (final user in mapUsers) {
+        final isSelected = user.id == userId;
+
+        final icon = await _createProfileMarker(
+          profileImageUrl: user.image,
+          isSelected: isSelected,
         );
-      });
+
+        updatedMarkers.add(
+          Marker(
+            markerId: MarkerId(user.id),
+            position: user.latLng,
+            icon: icon,
+            anchor: const Offset(0.5, 1.0),
+            consumeTapEvents: true,
+            onTap: () => _onMarkerTapped(user),
+          ),
+        );
+      }
+
+      markers.value = updatedMarkers;
+
+      mapController?.animateCamera(
+        CameraUpdate.newLatLngZoom(mapUser.latLng, 15),
+      );
     }
   }
 
