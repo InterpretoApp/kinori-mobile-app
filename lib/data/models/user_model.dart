@@ -32,31 +32,41 @@ class UserModel {
   String dob;
   int age;
   int preferredRadius;
+  int isVerified;
+  String hometownCity;
+  String birthplaceCity;
+  String currentCity;
+  String familyCity;
   List<Addresses> addresses;
   UserAuth? userAuth;
 
   UserModel({
-     this.id=0,
-     this.email='',
-     this.fName='',
-     this.lName='',
-     this.address='',
-     this.lat=0.0,
-     this.long=0.0,
-     this.loginType=0,
-     this.shortIntro='',
-     this.interestsId='',
-     this.currentAddressId=0,
-     this.langPreference='',
-     this.role=0,
-     this.profileImg='',
-     this.isOnboardingComplete=0,
-     this.status=0,
-     this.dob='',
-     this.age=0,
-     this.preferredRadius=0,
-     this.addresses=const [],
-     this.userAuth,
+    this.id=0,
+    this.email='',
+    this.fName='',
+    this.lName='',
+    this.address='',
+    this.lat=0.0,
+    this.long=0.0,
+    this.loginType=0,
+    this.shortIntro='',
+    this.interestsId='',
+    this.currentAddressId=0,
+    this.langPreference='',
+    this.role=0,
+    this.profileImg='',
+    this.isOnboardingComplete=0,
+    this.status=0,
+    this.dob='',
+    this.age=0,
+    this.preferredRadius=0,
+    this.isVerified=0,
+    this.hometownCity='',
+    this.birthplaceCity='',
+    this.currentCity='',
+    this.familyCity='',
+    this.addresses=const [],
+    this.userAuth,
   });
 
   String get profileImageUrl {
@@ -88,6 +98,11 @@ class UserModel {
     dob: json["dob"]??'',
     age: json["age"]??0,
     preferredRadius: json["preferred_radius"]??0,
+    isVerified: json["is_verified"]??0,
+    hometownCity: json["hometown_city"]??'',
+    birthplaceCity: json["birthplace_city"]??'',
+    currentCity: json["current_city"]??'',
+    familyCity: json["family_city"]??'',
     addresses: List<Addresses>.from(
       (json["addresses"] ?? []).map((x) => Addresses.fromJson(x)),
     ),
@@ -114,6 +129,11 @@ class UserModel {
     "dob": dob,
     "age": age,
     "preferred_radius": preferredRadius,
+    "is_verified": isVerified,
+    "hometown_city": hometownCity,
+    "birthplace_city": birthplaceCity,
+    "current_city": currentCity,
+    "family_city": familyCity,
     "addresses": List<dynamic>.from(addresses.map((x) => x)),
     "user_auth": userAuth?.toJson(),
   };
@@ -126,20 +146,22 @@ class Addresses {
   int countryId;
   int cityId;
   int stateId;
+  int isVerified;
   String countryName;
   String stateName;
   String cityName;
 
   Addresses({
-     this.id=0,
-     this.addressType=0,
-     this.address='',
-     this.countryId=0,
-     this.cityId=0,
-     this.stateId=0,
-     this.countryName='',
-     this.stateName='',
-     this.cityName='',
+    this.id=0,
+    this.addressType=0,
+    this.address='',
+    this.countryId=0,
+    this.cityId=0,
+    this.stateId=0,
+    this.isVerified=0,
+    this.countryName='',
+    this.stateName='',
+    this.cityName='',
   });
 
   factory Addresses.fromJson(Map<String, dynamic> json) => Addresses(
@@ -149,6 +171,7 @@ class Addresses {
     countryId: json["country_id"]??0,
     cityId: json["city_id"]??0,
     stateId: json["state_id"]??0,
+    isVerified: json["is_verified"]??0,
     countryName: json["country_name"]??'',
     stateName: json["state_name"]??'',
     cityName: json["city_name"]??'',
@@ -161,6 +184,7 @@ class Addresses {
     "country_id": countryId,
     "city_id": cityId,
     "state_id": stateId,
+    "is_verified": isVerified,
     "country_name": countryName,
     "state_name": stateName,
     "city_name": cityName,
@@ -172,8 +196,8 @@ class UserAuth {
   String token;
 
   UserAuth({
-     this.apikey='',
-     this.token='',
+    this.apikey='',
+    this.token='',
   });
 
   factory UserAuth.fromJson(Map<String, dynamic> json) => UserAuth(

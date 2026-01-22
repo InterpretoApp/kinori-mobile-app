@@ -238,9 +238,9 @@ class LocationChipRow extends StatelessWidget {
         child: Row(
           children: List.generate(3, (index) {
             final locations = [
-              StrConst.profileLocationLagos.tr,
-              StrConst.profileLocationTampa.tr,
-              StrConst.profileLocationSaoPaulo.tr,
+             app.userModel.value.birthplaceCity,
+              app.userModel.value.currentCity,
+              app.userModel.value.hometownCity,
             ];
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
