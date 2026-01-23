@@ -103,6 +103,7 @@ class LoginCtrl extends GetxController {
         } else {
           CustomLoaderMessage.hideLoader();
           CustomToastMessage.showToast(StrConst.successLogin.tr, ToastType.success);
+          app.addFcmTokenApi();
           app.redirect();
         }
         return;
@@ -150,6 +151,7 @@ class LoginCtrl extends GetxController {
           StrConst.successGoogleSignIn.tr,
           ToastType.success,
         );
+        app.addFcmTokenApi();
         app.redirect();
         return;
       } else if (response.data['canMerge'] == true) {
@@ -198,6 +200,7 @@ class LoginCtrl extends GetxController {
           StrConst.successAppleSignIn.tr,
           ToastType.success,
         );
+        app.addFcmTokenApi();
         app.redirect();
         return;
       } else if (response.data?['canMerge'] == true) {

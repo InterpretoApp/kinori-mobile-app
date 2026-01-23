@@ -158,6 +158,20 @@ class StrConst {
   static const String chatProfileVerifiedSubtitle = "chat_profile_verified_subtitle";
   static const String chatProfileOrigin = "chat_profile_origin";
 
+  /* -------------------- HOME ADDITIONAL -------------------- */
+  static const String homeNoUsersFound = "home_no_users_found";
+  static const String homeNoMoreUsers = "home_no_more_users";
+  static const String homeNoMoreUsersInFilter = "home_no_more_users_in_filter";
+  static const String homeTravelersUnderDev = "home_travelers_under_dev";
+  static const String homePeopleNearbyUnderDev = "home_people_nearby_under_dev";
+  static const String homeInvalidResponseFormat = "home_invalid_response_format";
+  static const String homeFailedToLoadUsers = "home_failed_to_load_users";
+  static const String homeFailedToLoadMapUsers = "home_failed_to_load_map_users";
+  static const String homeInSameCity = "home_in_same_city";
+  static const String homeInSameState = "home_in_same_state";
+  static const String homeInSameCountry = "home_in_same_country";
+  static const String homeInNewArrivals = "home_in_new_arrivals";
+
   /* -------------------- COMMUNITY -------------------- */
   static const String communityTitle = "community_title";
   static const String allCommunities = "all_communities";
@@ -229,6 +243,8 @@ class StrConst {
   static const String messagesChatAlerts = "messages_chat_alerts";
   static const String groupMention = "group_mention";
   static const String appAnnouncements = "app_announcements";
+  static const notificationNoNotifications = 'notification_No_Notifications';
+  static const notificationNoMoreNotifications = 'notification_No_More_Notifications';
 
   /* -------------------- SAFETY MODE -------------------- */
   static const String safetyModeTitle = "safety_mode_title";

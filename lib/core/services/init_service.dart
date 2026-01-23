@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/core/services/notification_service.dart';
 import 'package:flutter_kinori/core/services/prefs_service.dart';
 import 'package:flutter_kinori/core/theme/app_themes.dart';
@@ -44,7 +45,8 @@ class _InitService {
   String? _versionName;
   String? _deviceId;
   int _androidVersion = 0;
-
+  String? _lastRegisteredToken;
+  DateTime? _lastRegistrationTime;
   String? get versionName => _versionName;
 
   String? get deviceId => _deviceId;
@@ -134,15 +136,15 @@ class _InitService {
     }
   }
 
-  Future<void> logout() async {
+  /*Future<void> logout() async {
     prefs.removeUser();
-    // addFcmTokenApi(isLogout: true);
+    addFcmTokenApi(isLogout: true);
     prefs.fetchUser();
     Get.offAllNamed(AppRoutes.loginScr);
     CustomToastMessage.showToast(StrConst.successLogout.tr, ToastType.success);
     logger.i('logout user: ${userModel.toJson()}');
   }
-
+*/
   Future<void> getUserDetails() async {
     try {
       final response = await userRepo.getUserById(userId: userModel().id);
@@ -215,19 +217,95 @@ class _InitService {
   }
 
   static int getExtendedVersionNumber(String version) {
-    List versionCells = version.split('.');
-    versionCells = versionCells.map((i) => int.parse(i)).toList();
-    return versionCells[0] * 10000 + versionCells[1] * 100 + versionCells[2];
+    List<String> versionCells = version.split('.');
+
+    while (versionCells.length < 3) {
+      versionCells.add('0');
+    }
+
+    int major = int.tryParse(versionCells[0]) ?? 0;
+    int minor = int.tryParse(versionCells[1]) ?? 0;
+    int patch = int.tryParse(versionCells[2]) ?? 0;
+
+    return major * 10000 + minor * 100 + patch;
+  }
+  Future<void> logout() async {
+    try {
+      await addFcmTokenApi(isLogout: true);
+
+      await prefs.removeUser();
+      userModel.value = UserModel();
+
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      Get.offAllNamed(AppRoutes.loginScr);
+
+      CustomToastMessage.showToast(StrConst.successLogout.tr, ToastType.success);
+      logger.i('User logged out successfully');
+    } catch (e, stackTrace) {
+      logger.e('Logout failed: $e', stackTrace);
+    }
   }
 
   Future<void> addFcmTokenApi({bool isLogout = false}) async {
     try {
-      String fcmToken = '0';
-      if (!isLogout) {
-        fcmToken = await FirebaseMessaging.instance.getToken() ?? '0';
+      String? fcmToken;
+
+      if (isLogout) {
+        fcmToken = await FirebaseMessaging.instance.getToken().timeout(
+          const Duration(seconds: 5),
+          onTimeout: () => null,
+        );
+
+        if (fcmToken == null || fcmToken.isEmpty) {
+          logger.w('FCM token not available during logout.');
+          return;
+        }
+      } else {
+        fcmToken = await FirebaseMessaging.instance.getToken().timeout(
+          const Duration(seconds: 10),
+          onTimeout: () => null,
+        );
+
+        if (fcmToken == null || fcmToken.isEmpty) {
+          logger.w('FCM token not available. Will register via onTokenRefresh listener.');
+          return;
+        }
+
+        if (_lastRegisteredToken == fcmToken &&
+            _lastRegistrationTime != null &&
+            DateTime.now().difference(_lastRegistrationTime!) < const Duration(seconds: 10)) {
+          logger.i('FCM token already registered recently, skipping...');
+          return;
+        }
       }
+
+      await registerTokenWithBackend(fcmToken, isLogout: isLogout);
+
+      if (!isLogout) {
+        _lastRegisteredToken = fcmToken;
+        _lastRegistrationTime = DateTime.now();
+      }
+
+    } catch (e, stackTrace) {
+      if (e.toString().contains('SERVICE_NOT_AVAILABLE')) {
+        logger.w('Google Play Services unavailable.');
+      } else {
+        logger.e('Failed to get FCM token: $e', stackTrace);
+      }
+    }
+  }
+
+  Future<void> registerTokenWithBackend(String fcmToken, {bool isLogout = false}) async {
+    try {
+      if (fcmToken.isEmpty) {
+        logger.w('Empty FCM token. Skipping backend registration.');
+        return;
+      }
+
+      logger.w('${isLogout ? 'Unregistering' : 'Registering'} FCM TOKEN ====> $fcmToken');
+
       String id = '';
-      logger.w('FCM TOKEN ====> $fcmToken');
       if (Platform.isAndroid) {
         final androidInfo = await DeviceInfoPlugin().androidInfo;
         id = androidInfo.id;
@@ -237,24 +315,70 @@ class _InitService {
         isIosNtfVrnCnt = getDifference(
           versionValue: iosDeviceInfo.systemVersion.toString(),
         );
-        logger.d('ios version: ${iosDeviceInfo.systemVersion.toString()}');
+        logger.d('iOS version: ${iosDeviceInfo.systemVersion}');
         logger.d('isIosNtfVrnCnt: $isIosNtfVrnCnt');
       }
+
       Map<String, dynamic> body = {
-        'user_id': userModel().id,
+        'device_type': Platform.operatingSystem,
         'fcm_token': fcmToken,
         'device_id': id,
       };
-      var response = await apiService.post(
-        url: 'addFcmTokenApiEndPoint',
+
+      final response = await apiService.post(
+        url: UrlConst.registerFcmToken,
         body: body,
       );
+
       ApiResponse res = ApiResponse.fromJson(response.data);
+
       if (!res.isSuccess) {
         throw res.message;
       }
-    } catch (e) {
-      logger.e(e);
+
+      logger.i('FCM token ${isLogout ? 'unregistered' : 'registered'} successfully');
+    } catch (e, stackTrace) {
+      logger.e('Backend ${isLogout ? 'unregistration' : 'registration'} failed: $e', stackTrace);
+    }
+  }
+  Future<void> _registerTokenWithBackend(String fcmToken) async {
+    try {
+      logger.w('Registering FCM TOKEN ====> $fcmToken');
+
+      String id = '';
+      if (Platform.isAndroid) {
+        final androidInfo = await DeviceInfoPlugin().androidInfo;
+        id = androidInfo.id;
+      } else {
+        final iosDeviceInfo = await DeviceInfoPlugin().iosInfo;
+        id = iosDeviceInfo.identifierForVendor ?? '';
+        isIosNtfVrnCnt = getDifference(
+          versionValue: iosDeviceInfo.systemVersion.toString(),
+        );
+        logger.d('iOS version: ${iosDeviceInfo.systemVersion}');
+        logger.d('isIosNtfVrnCnt: $isIosNtfVrnCnt');
+      }
+
+      Map<String, dynamic> body = {
+        'device_type': Platform.operatingSystem,
+        'fcm_token': fcmToken,
+        'device_id': id,
+      };
+
+      final response = await apiService.post(
+        url: UrlConst.registerFcmToken,
+        body: body,
+      );
+
+      ApiResponse res = ApiResponse.fromJson(response.data);
+
+      if (!res.isSuccess) {
+        throw res.message;
+      }
+
+      logger.i('FCM token registered successfully');
+    } catch (e, stackTrace) {
+      logger.e('Backend registration failed: $e', stackTrace);
     }
   }
 

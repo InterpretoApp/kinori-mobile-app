@@ -4,12 +4,10 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import '../../data/models/notification_model.dart';
-import '../utils/logger.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../data/models/notification_model.dart';
+import '../utils/logger.dart';
 import 'init_service.dart';
 
 final FirebaseMessaging fMessaging = FirebaseMessaging.instance;
@@ -18,15 +16,14 @@ final _notification = FlutterLocalNotificationsPlugin();
 
 const _details = NotificationDetails(
   android: AndroidNotificationDetails(
-    'Cueillettee',
-    'Cueillettee',
-    channelDescription: 'Cueillettee',
+    'Kinori',
+    'Kinori',
+    channelDescription: 'Kinori',
     importance: Importance.max,
     priority: Priority.max,
     channelShowBadge: true,
     fullScreenIntent: true,
     visibility: NotificationVisibility.private,
-    // autoCancel: true,
     timeoutAfter: 30000,
     playSound: true,
     enableVibration: true,
@@ -52,27 +49,27 @@ const _setting = InitializationSettings(
 Future<void> initNotification() async {
   try {
     final FirebaseMessaging instance = FirebaseMessaging.instance;
-    logger.w('permission asked');
-    PermissionStatus? notificationPermissionStatus = await Permission
-        .notification
-        .request();
-    logger.w('permission status: $notificationPermissionStatus');
+
+    logger.w('Requesting notification permission');
+    PermissionStatus notificationPermissionStatus = await Permission.notification.request();
+    logger.w('Permission status: $notificationPermissionStatus');
+
     if (notificationPermissionStatus != PermissionStatus.granted) {
       await fMessaging.requestPermission();
-    } else if (notificationPermissionStatus == PermissionStatus.granted) {
+    } else {
       logger.w('Notification permission granted');
     }
-    logger.w('permission saved');
+
     await instance.setForegroundNotificationPresentationOptions(
       alert: true,
       badge: true,
       sound: true,
     );
-    logger.w('INIT NOTIFICATION');
+
+    logger.w('Initializing local notifications');
     await _notification.initialize(
       _setting,
-      onDidReceiveNotificationResponse:
-          (NotificationResponse? notificationResponse) {
+      onDidReceiveNotificationResponse: (NotificationResponse? notificationResponse) {
         if (notificationResponse == null) return;
         logger.w(notificationResponse);
         onMessage(
@@ -84,45 +81,52 @@ Future<void> initNotification() async {
     );
 
     FirebaseMessaging.onMessage.listen(onForegroundMessage);
+    FirebaseMessaging.onMessageOpenedApp.listen(onMessage);
 
-    FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      onMessage(message);
+    final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+    if (initialMessage != null) {
+      logger.w('Initial message: ${initialMessage.data}');
+      onMessage(initialMessage);
+    }
+
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+      logger.i('FCM Token refreshed: $newToken');
+      if (app.userModel().id != 0) {
+        await app.registerTokenWithBackend(newToken);
+      }
     });
 
-    FirebaseMessaging.instance.getInitialMessage().then((message) {
-      if (message == null) return;
-      logger.w(message.data);
-      onMessage(message);
-    });
-  } catch (e) {
-    logger.e('$e');
+    logger.i('Notification service initialized successfully');
+  } catch (e, stackTrace) {
+    logger.e('Notification initialization failed: $e', stackTrace);
   }
 }
 
 Future<void> onBackgroundMessage(RemoteMessage message) async {
   await Firebase.initializeApp();
-  logger.w(message.toMap());
+  logger.w('Background message: ${message.toMap()}');
 }
 
 Future<void> onForegroundMessage(RemoteMessage message) async {
   final RemoteNotification? notification = message.notification;
-  logger.w('onForegroundMessage: ${message.toMap()}');
-  //final noti = NotificationModel.fromJson(message.data);
-  //app.addBadge(noti.orderCount);
+  logger.w('Foreground message: ${message.toMap()}');
+
+  if (notification == null) return;
+
   if (Platform.isIOS) {
     if (app.isIosNtfVrnCnt) {
-      _notification.show(
+      await _notification.show(
         notification.hashCode,
-        notification!.title,
+        notification.title,
         notification.body,
         _details,
         payload: json.encode(message.data),
       );
     }
   } else {
-    _notification.show(
+    await _notification.show(
       notification.hashCode,
-      notification!.title,
+      notification.title,
       notification.body,
       _details,
       payload: json.encode(message.data),
@@ -132,30 +136,17 @@ Future<void> onForegroundMessage(RemoteMessage message) async {
 
 Future<void> onMessage(RemoteMessage? message) async {
   try {
-    logger.i('on message');
+    if (message == null) return;
 
-    Map<String, dynamic> payload = message!.data;
+    logger.i('Processing notification message');
+
+    final Map<String, dynamic> payload = message.data;
     logger.w('Payload: $payload');
-    //Received Message
+
     if (payload.isNotEmpty) {
       final noti = NotificationModel.fromJson(payload);
-    /*  if (noti.type == 2||noti.type==3) {
-        Get.toNamed(
-          '/bottomNavBarSeller/orderPrepareScr/orderDetailSellerScr',
-          arguments: noti.typeId,
-        )?.whenComplete(() {
-          Get.offAllNamed('/bottomNavBarSeller');
-        });
-      } else if (noti.type == 4) {
-        Get.toNamed(
-          '/bottomNavBarBuyer/collectionPointDetailScr',
-          arguments: CollectionPointModel(id: noti.typeId),
-        )?.whenComplete(() {
-          Get.offAllNamed('/bottomNavBarBuyer');
-        });
-      }*/
     }
-  } catch (e) {
-    logger.e("onMessage : $e");
+  } catch (e, stackTrace) {
+    logger.e('onMessage error: $e', stackTrace);
   }
 }

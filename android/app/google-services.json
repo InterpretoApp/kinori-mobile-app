@@ -22,6 +22,22 @@
           }
         },
         {
+          "client_id": "643891502538-f8o5plprbsaf7m666kckp5pb96ht5dvd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kinori.app",
+            "certificate_hash": "cd689b09e7e0f28ee06f822a96e43d34626d4915"
+          }
+        },
+        {
+          "client_id": "643891502538-mqg00d0aml6vi46q2j668koahei0a4vb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kinori.app",
+            "certificate_hash": "121b465ec9e8a44c99e3dfaef226b07ae6ba0b24"
+          }
+        },
+        {
           "client_id": "643891502538-sbp5qkq4jv31eabdcvooqla04nq8aslj.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -35,7 +51,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "643891502538-sbp5qkq4jv31eabdcvooqla04nq8aslj.apps.googleusercontent.com",
+              "client_id": "643891502538-h0mqhpvfk4ifnlac9ihoh0u0segkqu6b.apps.googleusercontent.com",
               "client_type": 3
             },
             {

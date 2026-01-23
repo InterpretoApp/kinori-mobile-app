@@ -82,6 +82,7 @@ class SignUpCtrl extends GetxController {
         app.setUser = UserModel.fromJson(response.data ?? {});
         CustomToastMessage.showToast(StrConst.successSignUp.tr, ToastType.success);
         CustomLoaderMessage.hideLoader();
+        app.addFcmTokenApi();
         app.redirect();
       } else {
         CustomLoaderMessage.hideLoader();
@@ -116,6 +117,7 @@ class SignUpCtrl extends GetxController {
           StrConst.successGoogleSignIn.tr,
           ToastType.success,
         );
+        app.addFcmTokenApi();
         app.redirect();
         return;
       }
@@ -154,6 +156,7 @@ class SignUpCtrl extends GetxController {
           StrConst.successAppleSignIn.tr,
           ToastType.success,
         );
+        app.addFcmTokenApi();
         app.redirect();
         return;
       }

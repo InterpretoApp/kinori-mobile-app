@@ -20,8 +20,7 @@ class CommunityScr extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MainScaffold(
-        body: Center(child: Text('Under Development'))
-      /*appBar: CommonPageAppBar(title: StrConst.communityTitle.tr),
+      appBar: CommonPageAppBar(title: StrConst.communityTitle.tr),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -38,7 +37,7 @@ class CommunityScr extends StatelessWidget {
             ),
           ),
         ],
-      ).paddingSymmetric(horizontal: 20.w, vertical: 15.h),*/
+      ).paddingSymmetric(horizontal: 20.w, vertical: 15.h),
     );
   }
 }

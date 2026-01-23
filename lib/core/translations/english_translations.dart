@@ -164,6 +164,20 @@ class English {
     StrConst.chatProfileVerifiedSubtitle: "Your Origin has been Verified by people from your origin",
     StrConst.chatProfileOrigin: "Origin",
 
+    /* -------------------- HOME ADDITIONAL -------------------- */
+    StrConst.homeNoUsersFound: "No users found",
+    StrConst.homeNoMoreUsers: "No more users available",
+    StrConst.homeNoMoreUsersInFilter: "No more users in",
+    StrConst.homeTravelersUnderDev: "Travelers filter is under development",
+    StrConst.homePeopleNearbyUnderDev: "People nearby now is under development",
+    StrConst.homeInvalidResponseFormat: "Invalid response format",
+    StrConst.homeFailedToLoadUsers: "Failed to load users",
+    StrConst.homeFailedToLoadMapUsers: "Failed to load map users",
+    StrConst.homeInSameCity: "same city",
+    StrConst.homeInSameState: "same state",
+    StrConst.homeInSameCountry: "same country",
+    StrConst.homeInNewArrivals: "new arrivals",
+
     /* -------------------- COMMUNITY -------------------- */
     StrConst.communityTitle: "Communities",
     StrConst.allCommunities: "All communities",
@@ -221,6 +235,9 @@ class English {
     StrConst.messagesChatAlerts: "Messages / Chat Alerts",
     StrConst.groupMention: "Group Mention",
     StrConst.appAnnouncements: "App Announcements",
+
+    StrConst.notificationNoNotifications: 'No notifications yet',
+    StrConst.notificationNoMoreNotifications: 'No more notifications',
 
     /* -------------------- SAFETY MODE -------------------- */
     StrConst.safetyModeTitle: "Safety Mode",

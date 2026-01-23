@@ -3,7 +3,6 @@
 //     final userModel = userModelFromJson(jsonString);
 
 import 'dart:convert';
-import 'dart:ffi';
 
 import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/core/utils/logger.dart';
@@ -16,14 +15,14 @@ class UserModel {
   int id;
   String email;
   String fName;
-  String lName;
+  String? lName;
   String address;
   double lat;
   double long;
   int loginType;
   String shortIntro;
   String interestsId;
-  int currentAddressId;
+  int? currentAddressId;
   String langPreference;
   int role;
   String profileImg;
@@ -36,27 +35,27 @@ class UserModel {
   UserAuth? userAuth;
 
   UserModel({
-     this.id=0,
-     this.email='',
-     this.fName='',
-     this.lName='',
-     this.address='',
-     this.lat=0.0,
-     this.long=0.0,
-     this.loginType=0,
-     this.shortIntro='',
-     this.interestsId='',
-     this.currentAddressId=0,
-     this.langPreference='',
-     this.role=0,
-     this.profileImg='',
-     this.isOnboardingComplete=0,
-     this.status=0,
-     this.dob='',
-     this.age=0,
-     this.preferredRadius=0,
-     this.addresses=const [],
-     this.userAuth,
+    this.id = 0,
+    this.email = '',
+    this.fName = '',
+    this.lName,
+    this.address = '',
+    this.lat = 0.0,
+    this.long = 0.0,
+    this.loginType = 0,
+    this.shortIntro = '',
+    this.interestsId = '',
+    this.currentAddressId,
+    this.langPreference = '',
+    this.role = 0,
+    this.profileImg = '',
+    this.isOnboardingComplete = 0,
+    this.status = 0,
+    this.dob = '',
+    this.age = 0,
+    this.preferredRadius = 0,
+    this.addresses = const [],
+    this.userAuth,
   });
 
   String get profileImageUrl {
@@ -68,30 +67,60 @@ class UserModel {
     }
   }
 
+  // Get country tag for hometown (address_type: 1)
+  String get hometownCity {
+    try {
+      final address = addresses.firstWhere((addr) => addr.addressType == 1);
+      return address.countryTag;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // Get country tag for birthplace (address_type: 2)
+  String get birthplaceCity {
+    try {
+      final address = addresses.firstWhere((addr) => addr.addressType == 2);
+      return address.countryTag;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // Get country tag for current/family city (address_type: 3)
+  String get currentCity {
+    try {
+      final address = addresses.firstWhere((addr) => addr.addressType == 3);
+      return address.countryTag;
+    } catch (e) {
+      return '';
+    }
+  }
+
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
-    id: json["id"]??0,
-    email: json["email"]??'',
-    fName: json["f_name"]??'',
-    lName: json["l_name"]??'',
-    address: json["address"]??'',
-    lat: (json["lat"] ?? 0)?.toDouble(),
-    long: (json["long"]??0).toDouble(),
-    loginType: json["login_type"]??0,
-    shortIntro: json["short_intro"]??'',
-    interestsId: json["interests_id"]??'',
-    currentAddressId: json["current_address_id"]??0,
-    langPreference: json["lang_preference"]??'',
-    role: json["role"]??0,
-    profileImg: json["profile_img"]??'',
-    isOnboardingComplete: json["is_onboarding_complete"]??0,
-    status: json["status"]??0,
-    dob: json["dob"]??'',
-    age: json["age"]??0,
-    preferredRadius: json["preferred_radius"]??0,
+    id: json["id"] ?? 0,
+    email: json["email"] ?? '',
+    fName: json["f_name"] ?? '',
+    lName: json["l_name"],
+    address: json["address"] ?? '',
+    lat: (json["lat"] ?? 0).toDouble(),
+    long: (json["long"] ?? 0).toDouble(),
+    loginType: json["login_type"] ?? 0,
+    shortIntro: json["short_intro"] ?? '',
+    interestsId: json["interests_id"] ?? '',
+    currentAddressId: json["current_address_id"],
+    langPreference: json["lang_preference"] ?? '',
+    role: json["role"] ?? 0,
+    profileImg: json["profile_img"] ?? '',
+    isOnboardingComplete: json["is_onboarding_complete"] ?? 0,
+    status: json["status"] ?? 0,
+    dob: json["dob"] ?? '',
+    age: json["age"] ?? 0,
+    preferredRadius: json["preferred_radius"] ?? 0,
     addresses: List<Addresses>.from(
       (json["addresses"] ?? []).map((x) => Addresses.fromJson(x)),
     ),
-    userAuth: UserAuth.fromJson(json["user_auth"]??{}),
+    userAuth: UserAuth.fromJson(json["user_auth"] ?? {}),
   );
 
   Map<String, dynamic> toJson() => {
@@ -114,7 +143,7 @@ class UserModel {
     "dob": dob,
     "age": age,
     "preferred_radius": preferredRadius,
-    "addresses": List<dynamic>.from(addresses.map((x) => x)),
+    "addresses": List<dynamic>.from(addresses.map((x) => x.toJson())),
     "user_auth": userAuth?.toJson(),
   };
 }
@@ -122,36 +151,39 @@ class UserModel {
 class Addresses {
   int id;
   int addressType;
-  String address;
+  String? address;
   int countryId;
   int cityId;
   int stateId;
   String countryName;
+  String countryTag;
   String stateName;
   String cityName;
 
   Addresses({
-     this.id=0,
-     this.addressType=0,
-     this.address='',
-     this.countryId=0,
-     this.cityId=0,
-     this.stateId=0,
-     this.countryName='',
-     this.stateName='',
-     this.cityName='',
+    this.id = 0,
+    this.addressType = 0,
+    this.address,
+    this.countryId = 0,
+    this.cityId = 0,
+    this.stateId = 0,
+    this.countryName = '',
+    this.countryTag = '',
+    this.stateName = '',
+    this.cityName = '',
   });
 
   factory Addresses.fromJson(Map<String, dynamic> json) => Addresses(
-    id: json["id"]??0,
-    addressType: json["address_type"]??0,
-    address: json["address"]??'',
-    countryId: json["country_id"]??0,
-    cityId: json["city_id"]??0,
-    stateId: json["state_id"]??0,
-    countryName: json["country_name"]??'',
-    stateName: json["state_name"]??'',
-    cityName: json["city_name"]??'',
+    id: json["id"] ?? 0,
+    addressType: json["address_type"] ?? 0,
+    address: json["address"],
+    countryId: json["country_id"] ?? 0,
+    cityId: json["city_id"] ?? 0,
+    stateId: json["state_id"] ?? 0,
+    countryName: json["country_name"] ?? '',
+    countryTag: json["country_tag"] ?? '',
+    stateName: json["state_name"] ?? '',
+    cityName: json["city_name"] ?? '',
   );
 
   Map<String, dynamic> toJson() => {
@@ -162,6 +194,7 @@ class Addresses {
     "city_id": cityId,
     "state_id": stateId,
     "country_name": countryName,
+    "country_tag": countryTag,
     "state_name": stateName,
     "city_name": cityName,
   };
@@ -172,13 +205,13 @@ class UserAuth {
   String token;
 
   UserAuth({
-     this.apikey='',
-     this.token='',
+    this.apikey = '',
+    this.token = '',
   });
 
   factory UserAuth.fromJson(Map<String, dynamic> json) => UserAuth(
-    apikey: json["apikey"]??'',
-    token: json["token"]??'',
+    apikey: json["apikey"] ?? '',
+    token: json["token"] ?? '',
   );
 
   Map<String, dynamic> toJson() => {

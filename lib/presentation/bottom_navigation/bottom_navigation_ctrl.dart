@@ -24,6 +24,7 @@ class BottomNavigationCtrl extends GetxController{
 
   init() async {
     bottomIndex.value = index;
+    app.addFcmTokenApi();
    await app.getUserDetails();
   }
 
