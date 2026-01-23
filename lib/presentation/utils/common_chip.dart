@@ -27,10 +27,8 @@ class ProfileChip extends StatelessWidget {
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             padding: EdgeInsets.only(
-              top: 5.h,
               left: 15.w,
               right: 15.w,
-              bottom: 5.h,
             ),
             decoration: BoxDecoration(
               gradient: Get.isDarkMode
@@ -52,11 +50,13 @@ class ProfileChip extends StatelessWidget {
                   ? Border.all(color: AppColors.primaryColor)
                   : Border.all(color: Colors.transparent),
             ),
-            child: Text(
-              title,
-              style: context.textTheme.titleSmall?.copyWith(
-                fontSize: 12,
-                color: AppColors.secondaryColor,
+            child: Center(
+              child: Text(
+                title,
+                style: context.textTheme.titleSmall?.copyWith(
+                  fontSize: 12,
+                  color: AppColors.secondaryColor,
+                ),
               ),
             ),
           ),

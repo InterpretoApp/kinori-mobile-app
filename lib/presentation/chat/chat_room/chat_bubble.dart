@@ -1,61 +1,110 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/constants/app_assets.dart';
+import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get_utils/src/extensions/context_extensions.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../utils/enums.dart';
 
 class ChatBubble extends StatelessWidget {
   final String message;
   final String time;
   final bool isMe;
+  final MessageStatus status;
 
   const ChatBubble({
     super.key,
     required this.message,
     required this.time,
     required this.isMe,
+    this.status = MessageStatus.sent,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 280),
-        padding: const EdgeInsets.all(12),
-        margin: const EdgeInsets.symmetric(vertical: 6),
-        decoration: BoxDecoration(
-          color: isMe
-              ? AppColors.primaryColor
-              : AppColors.whiteColor,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(14),
-            topRight: const Radius.circular(14),
-            bottomLeft: Radius.circular(isMe ? 14 : 0),
-            bottomRight: Radius.circular(isMe ? 0 : 14),
+    return Column(
+      crossAxisAlignment:
+      isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      children: [
+        /// Bubble
+        Align(
+          alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 300),
+            padding: const EdgeInsets.all(10),
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            decoration: BoxDecoration(
+              color: isMe
+                  ? AppColors.primaryColor
+                  : AppColors.whiteColor.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.only(
+                topLeft: const Radius.circular(15),
+                topRight: const Radius.circular(15),
+                bottomLeft: Radius.circular(isMe ? 15 : 0),
+                bottomRight: Radius.circular(isMe ? 0 : 15),
+              ),
+            ),
+            child: Text(
+              message,
+              style: context.textTheme.labelLarge?.copyWith(
+                color:
+                isMe ? AppColors.whiteColor : AppColors.secondaryColor,
+              ),
+            ),
           ),
         ),
-        child: Column(
-          crossAxisAlignment:
-          isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-          children: [
-            Text(
-              message,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: isMe ? Colors.white : Colors.black,
+
+        /// Time + Status
+        Padding(
+          padding: EdgeInsets.only(
+            left: isMe ? 0 : 6,
+            right: isMe ? 6 : 0,
+            bottom: 6,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                time,
+                style: context.textTheme.labelSmall?.copyWith(
+                  fontSize: 8.sp,
+                  color: AppColors.subtitleColor,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              time,
-              style: context.textTheme.labelSmall?.copyWith(
-                color: isMe
-                    ? Colors.white70
-                    : AppColors.subtitleColor,
-              ),
-            ),
-          ],
+              if (isMe) ...[
+                const SizedBox(width: 4),
+                _buildStatusIcon(),
+              ],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
+
+  /// ✔️ Status Icon
+  Widget _buildStatusIcon() {
+    switch (status) {
+      case MessageStatus.sent:
+        return SvgIconComponent(
+          icon: AppAssets.messageDeliveredIcon,
+          height: 10,
+          width: 10,
+        );
+      case MessageStatus.delivered:
+        return SvgIconComponent(
+          icon: AppAssets.messageDeliveredIcon,
+          height: 10,
+          width: 10,
+        );
+      case MessageStatus.read:
+        return SvgIconComponent(
+          icon: AppAssets.messageReadIcon,
+          height: 10,
+          width: 10,
+        );
+    }
+  }
 }
+

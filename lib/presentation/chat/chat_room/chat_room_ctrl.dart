@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../data/models/chat_message_model.dart';
 import '../../../data/models/chat_model.dart';
@@ -6,6 +7,8 @@ class ChatRoomCtrl extends GetxController {
   late ChatModel chat;
 
   RxList<ChatMessageModel> messages = <ChatMessageModel>[].obs;
+
+  final TextEditingController messageController = TextEditingController();
 
   @override
   void onInit() {
@@ -40,5 +43,19 @@ class ChatRoomCtrl extends GetxController {
         isMe: true,
       ),
     ];
+  }
+
+  void sendMessage() {
+    if (messageController.text.trim().isEmpty) return;
+
+    messages.add(
+      ChatMessageModel(
+        message: messageController.text,
+        time: "Now",
+        isMe: true,
+      ),
+    );
+
+    messageController.clear();
   }
 }
