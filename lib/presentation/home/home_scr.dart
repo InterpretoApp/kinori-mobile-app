@@ -313,9 +313,11 @@ class _UserFeedCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _UserImageSection(
-                user: user,
-                isVerified: user.isVerifiedOrigin == 1,
+              Expanded(
+                child: _UserImageSection(
+                  user: user,
+                  isVerified: user.isVerifiedOrigin == 1,
+                ),
               ),
               15.h.verticalSpace,
               _SwipeActionButtons(onClose: onClose, onSayHi: onSayHi),

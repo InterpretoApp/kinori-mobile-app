@@ -4,6 +4,7 @@ import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/setup_profile/setup_profile_scr.dart';
 import 'package:flutter_kinori/presentation/utils/app_switch.dart';
 import 'package:flutter_kinori/presentation/utils/button_component.dart';
+import 'package:flutter_kinori/presentation/utils/loader_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../core/constants/app_assets.dart';
@@ -176,6 +177,7 @@ class ProfileScr extends StatelessWidget {
                   icon: AppAssets.logoutIcon,
                   title: StrConst.profileLogout.tr,
                   isLogout: true,
+                  
                   onTap: () async {
                     await LogoutDialog.show();
                   },
@@ -493,8 +495,11 @@ class LogoutDialog extends StatelessWidget {
                 child: ButtonComponent(
                   StrConst.profileLogout.tr,
                   onBtnPressed: () {
-                    app.logout();
-                    // Get.offAllNamed(AppRoutes.loginScr);
+                    Get.showOverlay(
+                      loadingWidget: LottieLoader(isPrimary: true),
+                        asyncFunction: () async {
+                      await app.logout();
+                    });
                   },
                 ),
               ),

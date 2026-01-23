@@ -217,9 +217,17 @@ class _InitService {
   }
 
   static int getExtendedVersionNumber(String version) {
-    List versionCells = version.split('.');
-    versionCells = versionCells.map((i) => int.parse(i)).toList();
-    return versionCells[0] * 10000 + versionCells[1] * 100 + versionCells[2];
+    List<String> versionCells = version.split('.');
+
+    while (versionCells.length < 3) {
+      versionCells.add('0');
+    }
+
+    int major = int.tryParse(versionCells[0]) ?? 0;
+    int minor = int.tryParse(versionCells[1]) ?? 0;
+    int patch = int.tryParse(versionCells[2]) ?? 0;
+
+    return major * 10000 + minor * 100 + patch;
   }
   Future<void> logout() async {
     try {
