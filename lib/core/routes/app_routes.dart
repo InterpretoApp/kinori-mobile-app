@@ -21,6 +21,7 @@ class AppRoutes {
 
   //chat
   static const String chatScr = '/chatScr';
+  static const String chatRoomScr = '/chatRoomScr';
 
   //community
   static const String communityScr = '/communityScr';

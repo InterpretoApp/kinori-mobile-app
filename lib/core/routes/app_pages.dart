@@ -1,5 +1,7 @@
 import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password_binding.dart';
 import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password_scr.dart';
+import 'package:flutter_kinori/presentation/chat/chat_room/chat_room_binding.dart';
+import 'package:flutter_kinori/presentation/chat/chat_room/chat_room_scr.dart';
 import 'package:flutter_kinori/presentation/common/privacy_policy.dart';
 import 'package:flutter_kinori/presentation/common/terms_of_service.dart';
 import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_binding.dart';
@@ -105,6 +107,12 @@ class AppPages {
     GetPage(
       name: AppRoutes.notificationScr,
       page: () => NotificationScr(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.chatRoomScr,
+      page: () => ChatRoomScr(),
+      binding: ChatRoomBinding(),
       transition: rightLeft,
     ),
     GetPage(

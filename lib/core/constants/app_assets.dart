@@ -30,6 +30,13 @@ class AppAssets {
   static const String dividerRightIcon = "$baseIcnPath/divider_right_icon.svg";
   static const String dividerFullIcon = "$baseIcnPath/divider_full_icon.svg";
 
+  // chat
+  static const String searchIcon = "$baseIcnPath/search_icon.svg";
+  static const String messageDeliveredIcon = "$baseIcnPath/message_delivered_icon.svg";
+  static const String messageReadIcon = "$baseIcnPath/message_read_icon.svg";
+  static const String verifiedLogoIcon = "$baseIcnPath/verified_logo_icon.svg";
+  static const String verifiedProfileIcon = "$baseIcnPath/verified_profile_icon.svg";
+
 
   // Icons Here
   static const String arrowForwardIcon = "$baseIcnPath/arrow_forward_icon.svg";

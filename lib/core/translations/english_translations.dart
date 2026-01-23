@@ -146,6 +146,24 @@ class English {
     StrConst.notificationToday: "Today",
     StrConst.notificationYesterday: "Yesterday",
 
+    /* -------------------- CHAT -------------------- */
+    StrConst.chatTitle: "Chats",
+    StrConst.allChat: "All Chat",
+    StrConst.chatSearchHint: "Search chat",
+    StrConst.chatTypeMessage: "Type Message",
+    StrConst.noChatFound: "No chats found",
+    StrConst.chatHi: "Hi!",
+    StrConst.chatWhereAreYouFrom: "Where are you from exactly?",
+    StrConst.chatLetsConnect: "Let’s connect!",
+    StrConst.chatVerifyOriginTitle: "Does this person share your origin?",
+    StrConst.chatVerify: "Verify",
+    StrConst.chatNotSure: "Not sure",
+    StrConst.chatReport: "Report",
+    StrConst.chatProfileVerification: "Profile Verification",
+    StrConst.chatProfileVerifiedTitle: "Verified",
+    StrConst.chatProfileVerifiedSubtitle: "Your Origin has been Verified by people from your origin",
+    StrConst.chatProfileOrigin: "Origin",
+
     /* -------------------- COMMUNITY -------------------- */
     StrConst.communityTitle: "Communities",
     StrConst.allCommunities: "All communities",

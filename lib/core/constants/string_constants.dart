@@ -140,6 +140,24 @@ class StrConst {
   static const String notificationToday = "notification_today";
   static const String notificationYesterday = "notification_yesterday";
 
+  /* -------------------- CHAT -------------------- */
+  static const String chatTitle = "chat_title";
+  static const String allChat = "all_chat";
+  static const String chatSearchHint = "chat_search_hint";
+  static const String chatTypeMessage = "chat_type_message";
+  static const String noChatFound = "no_chat_found";
+  static const String chatHi = "chat_hi";
+  static const String chatWhereAreYouFrom = "chat_where_are_you_from";
+  static const String chatLetsConnect = "chat_lets_connect";
+  static const String chatVerifyOriginTitle = "chat_verify_title";
+  static const String chatVerify = "chat_verify";
+  static const String chatNotSure = "chat_not_sure";
+  static const String chatReport = "chat_report";
+  static const String chatProfileVerification = "chat_profile_verification";
+  static const String chatProfileVerifiedTitle = "chat_profile_verified_title";
+  static const String chatProfileVerifiedSubtitle = "chat_profile_verified_subtitle";
+  static const String chatProfileOrigin = "chat_profile_origin";
+
   /* -------------------- COMMUNITY -------------------- */
   static const String communityTitle = "community_title";
   static const String allCommunities = "all_communities";
