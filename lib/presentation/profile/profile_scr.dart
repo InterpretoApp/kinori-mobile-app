@@ -232,25 +232,30 @@ class LocationChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final locations = [
+      app.userModel.value.birthplaceCity,
+      app.userModel.value.currentCity,
+      app.userModel.value.hometownCity,
+    ].where((location) => location != null && location.isNotEmpty).toList();
+
+    if (locations.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Center(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
-          children: List.generate(3, (index) {
-            final locations = [
-             app.userModel.value.birthplaceCity,
-              app.userModel.value.currentCity,
-              app.userModel.value.hometownCity,
-            ];
+          children: locations.map((location) {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: ProfileChip(
-                title: locations[index],
+                title: location,
                 isSelected: false,
                 onTap: () {},
               ),
             );
-          }),
+          }).toList(),
         ),
       ),
     );
