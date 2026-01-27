@@ -124,6 +124,7 @@ dependencies:
 
   core_validation: any
   core_datetime: any
+  socket_io_client: ^3.1.4
 
 
 #  app_boilerplate:

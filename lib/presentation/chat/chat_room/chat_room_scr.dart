@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/app_assets.dart';
 import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
+import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/presentation/utils/button_component.dart';
 import 'package:flutter_kinori/presentation/utils/common_chip.dart';
 import 'package:flutter_kinori/presentation/utils/main_scaffold.dart';
@@ -20,6 +22,10 @@ class ChatRoomScr extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final imageUrl = c.chat.profileImage.startsWith('http')
+        ? c.chat.profileImage
+        : '${UrlConst.imageBaseUrl}${c.chat.profileImage}';
+
     return MainScaffold(
       body: SafeArea(
         child: Column(
@@ -28,28 +34,39 @@ class ChatRoomScr extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 CommonBackButton(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      c.chat.name,
-                      style: context.textTheme.headlineMedium?.copyWith(
-                        fontSize: 18,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        c.chat.displayName,
+                        style: context.textTheme.headlineMedium?.copyWith(
+                          fontSize: 18,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    Text(
-                      "${StrConst.homeFromLocation.tr} Lagos → ${StrConst.homeNowInLocation.tr} Orlando",
-                      style: context.textTheme.labelMedium?.copyWith(
-                        color: AppColors.subtitleColor,
+                      Text(
+                        "${StrConst.homeFromLocation.tr} Lagos → ${StrConst.homeNowInLocation.tr} Orlando",
+                        style: context.textTheme.labelMedium?.copyWith(
+                          color: AppColors.subtitleColor,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                    ],
+                  ).paddingSymmetric(horizontal: 8),
                 ),
                 Stack(
                   children: [
                     CircleAvatar(
                       radius: 20,
-                      backgroundImage: NetworkImage(c.chat.image),
+                      backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                      child: c.chat.profileImage.isEmpty
+                          ? Icon(Icons.person, size: 24, color: AppColors.greyColor)
+                          : null,
+                      backgroundImage: c.chat.profileImage.isNotEmpty
+                          ? NetworkImage(imageUrl)
+                          : null,
+                      onBackgroundImageError: (_, __) {},
                     ),
                     if (c.chat.isOnline)
                       Positioned(
@@ -72,79 +89,185 @@ class ChatRoomScr extends StatelessWidget {
                 )
               ],
             ),
-            SvgIconComponent(icon: AppAssets.dividerFullIcon, color: AppColors.dividerColor,),
-
-            /// Date Separator
-            Container(
-              margin: const EdgeInsets.symmetric(vertical: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 7),
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Text("Today"),
+            SvgIconComponent(
+              icon: AppAssets.dividerFullIcon,
+              color: AppColors.dividerColor,
             ),
 
-            /// Messages
             Expanded(
-              child: Obx(
-                () => ListView.builder(
-                  itemCount: c.messages.length,
-                  itemBuilder: (context, index) {
-                    final msg = c.messages[index];
-                    return ChatBubble(
-                      message: msg.message,
-                      time: msg.time,
-                      isMe: msg.isMe,
-                      status: MessageStatus.read, // sent / delivered / read
-                    );
-                  },
-                ),
-              ),
+              child: Obx(() {
+                if (c.isLoading.value && c.messages.isEmpty) {
+                  return Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.primaryColor,
+                    ),
+                  );
+                }
+
+                if (c.messages.isEmpty) {
+                  return Center(
+                    child: Text(
+                      'No messages yet',
+                      style: context.textTheme.bodyMedium,
+                    ),
+                  );
+                }
+
+                return RefreshIndicator(
+                  onRefresh: c.refreshMessages,
+                  color: AppColors.primaryColor,
+                  child: ListView.builder(
+                    controller: c.scrollController,
+                    reverse: true,
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    itemCount: c.messages.length + (c.isLoading.value ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (c.isLoading.value && index == c.messages.length) {
+                        return Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: CircularProgressIndicator(
+                              color: AppColors.primaryColor,
+                            ),
+                          ),
+                        );
+                      }
+
+                      final msg = c.messages[index];
+                      final isMe = c.isMyMessage(msg.senderId);
+
+                      MessageStatus messageStatus;
+                      if (msg.status == 1) {
+                        messageStatus = MessageStatus.sent;
+                      } else if (msg.status == 2) {
+                        messageStatus = MessageStatus.delivered;
+                      } else if (msg.status == 3) {
+                        messageStatus = MessageStatus.read;
+                      } else {
+                        messageStatus = MessageStatus.sent;
+                      }
+
+                      return ChatBubble(
+                        message: msg.content,
+                        fileUrl: msg.fileUrl,
+                        messageType: msg.messageType,
+                        time: msg.formattedTime,
+                        isMe: isMe,
+                        status: messageStatus,
+                        onImageTap: msg.fileUrl != null
+                            ? () => _showFullImage(context, msg.fileUrl!)
+                            : null,
+                      );
+                    },
+                  ),
+                );
+              }),
             ),
 
-            /// Bottom Input Area
             Column(
               children: [
-                /// Suggestions
+                Obx(() {
+                  if (c.selectedFile.value != null) {
+                    return Container(
+                      margin: EdgeInsets.only(bottom: 8),
+                      padding: EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: Image.file(
+                              c.selectedFile.value!,
+                              width: 60,
+                              height: 60,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Image selected',
+                              style: context.textTheme.bodyMedium,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: c.clearSelectedFile,
+                            icon: Icon(Icons.close, color: AppColors.primaryColor),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return SizedBox.shrink();
+                }),
+
                 ChatSuggestionChips(
                   suggestions: const [
                     "Hi!",
                     "Where are you from exactly?",
-                    "Let’s connect!",
+                    "Let's connect!",
                   ],
-                  onTap: (text) {
-                    c.messageController.text = text;
-                  },
+                  onTap: c.onSuggestionTap,
                 ),
-
                 10.h.verticalSpace,
-
-                /// Input + Send
                 Row(
                   children: [
                     Expanded(
                       child: ChatInputBar(
                         controller: c.messageController,
-                        onAdd: () {
-                          // Attachments / actions
-                        },
-                        onSend: () {},
+                        focusNode: c.messageFocusNode,
+                        onAdd: c.onAttachmentTap,
+                        onEmoji: c.onEmojiTap,
                       ),
                     ),
                     8.w.horizontalSpace,
                     SendButton(
-                      onTap: () {
-                        c.sendMessage();
-                      },
+                      onTap: c.sendMessage,
                     ),
                   ],
                 ),
               ],
             ),
-
           ],
         ).paddingSymmetric(horizontal: 20.w, vertical: 20.h),
+      ),
+    );
+  }
+
+  void _showFullImage(BuildContext context, String imageUrl) {
+    final fullUrl = imageUrl.startsWith('http')
+        ? imageUrl
+        : '${UrlConst.imageBaseUrl}$imageUrl';
+
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.transparent,
+        child: Stack(
+          children: [
+            Center(
+              child: InteractiveViewer(
+                child: CachedNetworkImage(
+                  imageUrl: fullUrl,
+                  placeholder: (context, url) => CircularProgressIndicator(
+                    color: AppColors.primaryColor,
+                  ),
+                  errorWidget: (context, url, error) => Icon(Icons.error),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 40,
+              right: 20,
+              child: IconButton(
+                icon: Icon(Icons.close, color: Colors.white, size: 30),
+                onPressed: () => Get.back(),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -173,7 +296,9 @@ class ChatSuggestionChips extends StatelessWidget {
             onTap: () => onTap(suggestions[index]),
             borderRadius: BorderRadius.circular(20),
             child: ProfileChip(
-           title: suggestions[index], isSelected: false, onTap: () {  },
+              title: suggestions[index],
+              isSelected: false,
+              onTap: () => onTap(suggestions[index]),
             ),
           );
         },
@@ -184,14 +309,16 @@ class ChatSuggestionChips extends StatelessWidget {
 
 class ChatInputBar extends StatelessWidget {
   final TextEditingController controller;
-  final VoidCallback onSend;
+  final FocusNode focusNode;
   final VoidCallback onAdd;
+  final VoidCallback onEmoji;
 
   const ChatInputBar({
     super.key,
     required this.controller,
-    required this.onSend,
+    required this.focusNode,
     required this.onAdd,
+    required this.onEmoji,
   });
 
   @override
@@ -204,14 +331,13 @@ class ChatInputBar extends StatelessWidget {
       ),
       child: TextField(
         controller: controller,
+        focusNode: focusNode,
         decoration: InputDecoration(
           isDense: true,
           hintText: StrConst.chatTypeMessage.tr,
           hintStyle: context.textTheme.labelMedium?.copyWith(
             color: AppColors.subtitleColor,
           ),
-
-          /// ➕ Prefix Icon (fixed height)
           prefixIconConstraints: const BoxConstraints(
             minWidth: 30,
             minHeight: 18,
@@ -233,27 +359,24 @@ class ChatInputBar extends StatelessWidget {
               ),
             ),
           ),
-
-          /// 🙂 Suffix Icon
           suffixIconConstraints: const BoxConstraints(
             minWidth: 30,
             minHeight: 30,
           ),
           suffixIcon: GestureDetector(
-            onTap: () {},
+            onTap: onEmoji,
             child: Icon(
               Icons.emoji_emotions,
               color: AppColors.primaryColor,
               size: 22,
             ),
           ),
-
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           filled: false,
           contentPadding: EdgeInsets.symmetric(
-            vertical: 10.h, // 👈 reduced
+            vertical: 10.h,
             horizontal: 4.w,
           ),
         ),
@@ -262,7 +385,6 @@ class ChatInputBar extends StatelessWidget {
     );
   }
 }
-
 
 class SendButton extends StatelessWidget {
   final VoidCallback onTap;
@@ -292,5 +414,3 @@ class SendButton extends StatelessWidget {
     );
   }
 }
-
-

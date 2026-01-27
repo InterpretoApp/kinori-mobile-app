@@ -163,6 +163,8 @@ class English {
     StrConst.chatProfileVerifiedTitle: "Verified",
     StrConst.chatProfileVerifiedSubtitle: "Your Origin has been Verified by people from your origin",
     StrConst.chatProfileOrigin: "Origin",
+    StrConst.somethingWentWrong: "Something went wrong",
+    StrConst.noMessagesYet: "No messages yet",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",

@@ -157,6 +157,8 @@ class StrConst {
   static const String chatProfileVerifiedTitle = "chat_profile_verified_title";
   static const String chatProfileVerifiedSubtitle = "chat_profile_verified_subtitle";
   static const String chatProfileOrigin = "chat_profile_origin";
+  static const String somethingWentWrong = "Something_went_wrong";
+  static const String noMessagesYet = "No_messages_yet";
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";

@@ -1,3 +1,13 @@
+import 'package:flutter_kinori/data/irepository/chat_impl.dart';
+import 'package:flutter_kinori/data/irepository/home_impl.dart';
+import 'package:flutter_kinori/domain/repositories/chat_repo.dart';
+import 'package:flutter_kinori/domain/repositories/home_repo.dart';
+import 'package:flutter_kinori/presentation/chat/chat_ctrl.dart';
+import 'package:flutter_kinori/presentation/community/community_ctrl.dart';
+import 'package:flutter_kinori/presentation/groups/groups_ctrl.dart';
+import 'package:flutter_kinori/presentation/home/home_ctrl.dart';
+import 'package:flutter_kinori/presentation/home/notification/notification_ctrl.dart';
+import 'package:flutter_kinori/presentation/profile/profile_ctrl.dart';
 import 'package:get/get.dart';
 
 import 'bottom_navigation_ctrl.dart';
@@ -5,6 +15,19 @@ import 'bottom_navigation_ctrl.dart';
 class BottomNavigationBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut(() => BottomNavigationCtrl(index: Get.arguments?? 0));
+    Get.lazyPut(() => BottomNavigationCtrl(index: Get.arguments ?? 0));
+
+    HomeRepo homeRepository = Get.put(HomeImpl());
+    Get.lazyPut(() => HomeCtrl(homeRepository));
+    Get.lazyPut(() => NotificationCtrl(homeRepository));
+
+    ChatRepo chatRepository = Get.put(ChatImpl());
+    Get.lazyPut(() => ChatCtrl(chatRepository));
+
+    Get.lazyPut(() => CommunityCtrl());
+
+    Get.lazyPut(() => GroupsCtrl());
+
+    Get.lazyPut(() => ProfileCtrl());
   }
 }

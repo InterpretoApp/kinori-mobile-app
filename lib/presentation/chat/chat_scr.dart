@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/app_assets.dart';
 import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
+import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/presentation/chat/chat_ctrl.dart';
 import 'package:flutter_kinori/presentation/utils/common_appbar.dart';
@@ -28,7 +29,6 @@ class ChatScr extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Search Bar
             TextField(
               onChanged: c.searchChat,
               decoration: InputDecoration(
@@ -58,80 +58,130 @@ class ChatScr extends StatelessWidget {
             ),
             15.h.verticalSpace,
             Text(StrConst.allChat.tr, style: context.textTheme.labelLarge),
-
-            /// Chat List
             Expanded(
               child: Obx(() {
+                if (c.isLoading.value) {
+                  return Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.primaryColor,
+                    ),
+                  );
+                }
+
                 if (c.filteredChatList.isEmpty) {
                   return Center(child: Text(StrConst.noChatFound.tr));
                 }
 
-                return ListView.builder(
-                  padding: EdgeInsets.symmetric(vertical: 15),
-                  itemCount: c.filteredChatList.length,
-                  itemBuilder: (context, index) {
-                    final chat = c.filteredChatList[index];
+                return RefreshIndicator(
+                  onRefresh: c.refreshChatLists,
+                  color: AppColors.primaryColor,
+                  child: ListView.builder(
+                    padding: EdgeInsets.symmetric(vertical: 15),
+                    itemCount: c.filteredChatList.length,
+                    itemBuilder: (context, index) {
+                      final chat = c.filteredChatList[index];
+                      final imageUrl = chat.profileImage.startsWith('http')
+                          ? chat.profileImage
+                          : '${UrlConst.imageBaseUrl}${chat.profileImage}';
 
-                    return CommonListCard(
-                      verticalPadding: 5.h,
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        titleAlignment: ListTileTitleAlignment.top,
-                        leading: Stack(
-                          children: [
-                            CircleAvatar(
-                              radius: 25,
-                              backgroundImage: NetworkImage(chat.image),
-                            ),
-                            if (chat.isOnline)
-                              Positioned(
-                                bottom: 0,
-                                right: 0,
-                                child: Container(
-                                  width: 14,
-                                  height: 14,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.greenColor,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 2,
+                      return CommonListCard(
+                        verticalPadding: 5.h,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          titleAlignment: ListTileTitleAlignment.top,
+                          leading: Stack(
+                            children: [
+                              CircleAvatar(
+                                radius: 25,
+                                backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                child: chat.profileImage.isEmpty
+                                    ? Icon(Icons.person, size: 30, color: AppColors.greyColor)
+                                    : null,
+                                backgroundImage: chat.profileImage.isNotEmpty
+                                    ? NetworkImage(imageUrl)
+                                    : null,
+                                onBackgroundImageError: (_, __) {},
+                              ),
+                              if (chat.isOnline)
+                                Positioned(
+                                  bottom: 0,
+                                  right: 0,
+                                  child: Container(
+                                    width: 14,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.greenColor,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 2,
+                                      ),
                                     ),
                                   ),
                                 ),
+                            ],
+                          ),
+                          title: Text(
+                            chat.displayName,
+                            style: context.textTheme.headlineSmall?.copyWith(
+                              fontSize: 16,
+                            ),
+                          ),
+                          subtitle: Text(
+                            chat.lastMessage,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.titleSmall?.copyWith(
+                              color: AppColors.subtitleColor,
+                              fontSize: 12,
+                            ),
+                          ),
+                          trailing: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                chat.formattedTime,
+                                style: context.textTheme.labelSmall?.copyWith(
+                                  color: AppColors.subtitleColor,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
-                          ],
-                        ),
-                        title: Text(
-                          chat.name,
-                          style: context.textTheme.headlineSmall
-                              ?.copyWith(
-                                fontSize: 16
-                              )
-                        ),
-                        subtitle: Text(
-                          chat.lastMessage,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.titleSmall?.copyWith(
-                            color: AppColors.subtitleColor,
-                            fontSize: 12
+                              if (chat.unreadCount > 0) ...[
+                                4.h.verticalSpace,
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryColor,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    chat.unreadCount > 99
+                                        ? '99+'
+                                        : chat.unreadCount.toString(),
+                                    style: context.textTheme.labelSmall?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
+                          onTap: () {
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            Get.toNamed(AppRoutes.chatRoomScr, arguments: chat)?.then((_) {
+                              c.fetchChatLists();
+                            });
+                          },
                         ),
-                        trailing: Text(
-                          chat.time,
-                          style: context.textTheme.labelSmall?.copyWith(
-                            color: AppColors.subtitleColor,
-                            fontWeight: FontWeight.w400
-                          ),
-                        ).paddingOnly(top: 12),
-                        onTap: () {
-                          FocusManager.instance.primaryFocus?.unfocus();
-                          Get.toNamed(AppRoutes.chatRoomScr, arguments: chat,);
-                        },
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 );
               }),
             ),

@@ -36,4 +36,9 @@ class UrlConst {
   static String rejectUser = '$baseUrl/feed/reject-user';
   static String sendMessage = '$baseUrl/chat/send-message';
 
+  // chat
+   static String getChatList = '$baseUrl/chat/lists';
+   static String getChatMessages = '$baseUrl/chat/messages';
+   static String markRoomAsRead = '$baseUrl/chat/mark-read';
+
 }

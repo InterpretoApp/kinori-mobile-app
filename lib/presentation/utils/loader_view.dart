@@ -41,3 +41,21 @@ class LottieLoader extends StatelessWidget {
     );
   }
 }
+
+
+
+
+class CustomLoaderComponent {
+  static void showLoader({bool isPrimary = true}) {
+    Get.dialog(
+      LottieLoader(isPrimary: isPrimary),
+      barrierDismissible: false,
+    );
+  }
+
+  static void hideLoader() {
+    if (Get.isDialogOpen == true) {
+      Get.back();
+    }
+  }
+}
