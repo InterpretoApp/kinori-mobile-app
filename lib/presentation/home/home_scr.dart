@@ -156,7 +156,7 @@ class FilterChips extends StatelessWidget {
             label: options[index],
             isSelected: selectedIndex == index,
             onTap: () => onChanged(index),
-            verticalPadding: 4.h,
+            verticalPadding: 3.5.h,
           );
         },
       ),
@@ -183,7 +183,7 @@ class ViewTabs extends StatelessWidget {
         child: Stack(
           children: [
             AnimatedAlign(
-              duration: const Duration(milliseconds: 250),
+              duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
               alignment: c.viewType.value == 0
                   ? Alignment.centerLeft
@@ -200,42 +200,48 @@ class ViewTabs extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: GestureDetector(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(150),
                     onTap: () => c.changeView(0),
-                    child: Center(
-                      child: Text(
-                        StrConst.homeListView.tr,
-                        style: context.textTheme.headlineMedium?.copyWith(
-                          fontSize: 16,
-                          fontWeight: c.viewType.value == 0
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          color: c.viewType.value == 0
-                              ? AppColors.whiteColor
-                              : Get.isDarkMode
-                              ? AppColors.warmColor
-                              : AppColors.blackColor.withValues(alpha: 0.6),
+                    child: SizedBox.expand(
+                      child: Center(
+                        child: Text(
+                          StrConst.homeListView.tr,
+                          style: context.textTheme.headlineMedium?.copyWith(
+                            fontSize: 16,
+                            fontWeight: c.viewType.value == 0
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            color: c.viewType.value == 0
+                                ? AppColors.whiteColor
+                                : Get.isDarkMode
+                                ? AppColors.warmColor
+                                : AppColors.blackColor.withValues(alpha: 0.6),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
                 Expanded(
-                  child: GestureDetector(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(150),
                     onTap: () => c.changeView(1),
-                    child: Center(
-                      child: Text(
-                        StrConst.homeMapView.tr,
-                        style: context.textTheme.headlineMedium?.copyWith(
-                          fontSize: 16,
-                          fontWeight: c.viewType.value == 1
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          color: c.viewType.value == 1
-                              ? AppColors.whiteColor
-                              : Get.isDarkMode
-                              ? AppColors.warmColor
-                              : AppColors.blackColor.withValues(alpha: 0.6),
+                    child: SizedBox.expand(
+                      child: Center(
+                        child: Text(
+                          StrConst.homeMapView.tr,
+                          style: context.textTheme.headlineMedium?.copyWith(
+                            fontSize: 16,
+                            fontWeight: c.viewType.value == 1
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            color: c.viewType.value == 1
+                                ? AppColors.whiteColor
+                                : Get.isDarkMode
+                                ? AppColors.warmColor
+                                : AppColors.blackColor.withValues(alpha: 0.6),
+                          ),
                         ),
                       ),
                     ),

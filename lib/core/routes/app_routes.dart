@@ -29,6 +29,8 @@ class AppRoutes {
 
   //groups
   static const String groupsScr = '/groupsScr';
+  static const String groupChatRoomScr = '/groupChatRoomScr';
+  static const String createGroupScr = '/createGroupScr';
 
   //profile
   static const String profileScr = '/profileScr';

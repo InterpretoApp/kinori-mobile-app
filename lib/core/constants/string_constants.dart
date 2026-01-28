@@ -184,6 +184,20 @@ class StrConst {
   static const String communityTotalMembers = "community_total_members";
   static const String communityJoinGroup = "community_join_group";
 
+  /* -------------------- GROUPS -------------------- */
+  static const String groupsTitle = "groups_title";
+  static const String groupsCreateNewGroup = "groups_create_new_group";
+  static const String groupsSearchHint = "groups_search_hint";
+  static const String groupsNoGroupsFound = "groups_no_groups_found";
+  static const String allGroups = "all_groups";
+  static const String groupMembers = "group_members";
+  static const String groupNameLabel = "group_name";
+  static const String groupNameHint = "group_name_hint";
+  static const String groupDescriptionLabel = "group_description";
+  static const String groupDescriptionHint = "group_description_hint";
+  static const String groupApprovalLabel = "group_approval";
+  static const String groupApprovalDesc = "group_approval_desc";
+  static const String createGroup = "create_group";
 
   /* -------------------- PROFILE -------------------- */
   static const String profileTitle = "profile_title";

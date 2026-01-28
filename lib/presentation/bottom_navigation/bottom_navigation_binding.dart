@@ -26,7 +26,7 @@ class BottomNavigationBinding extends Bindings {
 
     Get.lazyPut(() => CommunityCtrl());
 
-    Get.lazyPut(() => GroupsCtrl());
+    Get.lazyPut(() => GroupsCtrl(chatRepository));
 
     Get.lazyPut(() => ProfileCtrl());
   }

@@ -190,6 +190,21 @@ class English {
     StrConst.communityTotalMembers: "Total Members",
     StrConst.communityJoinGroup: "Join Group",
 
+    /* -------------------- GROUPS -------------------- */
+    StrConst.groupsTitle: "Groups",
+    StrConst.allGroups: "All Groups",
+    StrConst.groupsSearchHint: "Search groups",
+    StrConst.groupsNoGroupsFound: "No groups found",
+    StrConst.groupMembers: "Members",
+    StrConst.groupsCreateNewGroup: "Create a New Group",
+    StrConst.groupNameLabel: "Group Name",
+    StrConst.groupNameHint: "Enter Group Name",
+    StrConst.groupDescriptionLabel: "Group Description",
+    StrConst.groupDescriptionHint: "Describe about this group",
+    StrConst.groupApprovalLabel: "Approval",
+    StrConst.groupApprovalDesc: "Does this group require approval",
+    StrConst.createGroup: "Create Group",
+
 
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "Profile",
