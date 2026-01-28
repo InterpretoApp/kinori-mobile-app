@@ -125,6 +125,8 @@ dependencies:
   core_validation: any
   core_datetime: any
   socket_io_client: ^3.1.4
+  emoji_picker_flutter: ^4.4.0
+  video_player: ^2.10.1
 
 
 #  app_boilerplate:

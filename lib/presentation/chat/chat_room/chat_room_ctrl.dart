@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/core/services/socket_service.dart';
@@ -33,11 +35,14 @@ class ChatRoomCtrl extends GetxController {
   Rx<File?> selectedFile = Rx<File?>(null);
   RxInt selectedFileType = 0.obs;
 
+  RxBool isEmojiPickerVisible = false.obs;
+
   @override
   void onInit() {
     chat = Get.arguments as ChatModel;
     _setupScrollListener();
     _setupSocketListener();
+    _setupFocusListener();
     fetchChatMessages();
 
     connectSocket.joinRoom(chat.roomId);
@@ -56,6 +61,14 @@ class ChatRoomCtrl extends GetxController {
     super.onClose();
   }
 
+  void _setupFocusListener() {
+    messageFocusNode.addListener(() {
+      if (messageFocusNode.hasFocus) {
+        isEmojiPickerVisible.value = false;
+      }
+    });
+  }
+
   Future<void> markRoomAsRead() async {
     if (messages.isEmpty) return;
 
@@ -67,7 +80,6 @@ class ChatRoomCtrl extends GetxController {
         lastMessageId: lastMessage.id,
       );
     } catch (e) {
-      // Silent fail - not critical
     }
   }
 
@@ -217,6 +229,7 @@ class ChatRoomCtrl extends GetxController {
 
   Future<void> onAttachmentTap() async {
     messageFocusNode.unfocus();
+    isEmojiPickerVisible.value = false;
 
     await Get.bottomSheet(
       Container(
@@ -242,6 +255,14 @@ class ChatRoomCtrl extends GetxController {
               onTap: () {
                 Get.back();
                 takePhoto();
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.video_library, color: Colors.purple),
+              title: Text('Choose Video'),
+              onTap: () {
+                Get.back();
+                pickVideo();
               },
             ),
           ],
@@ -288,6 +309,24 @@ class ChatRoomCtrl extends GetxController {
     }
   }
 
+  Future<void> pickVideo() async {
+    try {
+      final XFile? video = await _imagePicker.pickVideo(
+        source: ImageSource.gallery,
+      );
+
+      if (video != null) {
+        selectedFile.value = File(video.path);
+        selectedFileType.value = 2;
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        'Failed to pick video',
+        ToastType.error,
+      );
+    }
+  }
+
   void clearSelectedFile() {
     selectedFile.value = null;
     selectedFileType.value = 0;
@@ -295,19 +334,64 @@ class ChatRoomCtrl extends GetxController {
 
   void onEmojiTap() {
     messageFocusNode.unfocus();
-    CustomToastMessage.showToast(
-      'Emoji picker coming soon',
-      ToastType.info,
+    isEmojiPickerVisible.value = !isEmojiPickerVisible.value;
+  }
+
+  void hideEmojiPicker() {
+    isEmojiPickerVisible.value = false;
+  }
+
+  void onEmojiSelected(Emoji emoji) {
+    messageController.text += emoji.emoji;
+  }
+
+  Widget buildEmojiPicker() {
+    return SizedBox(
+      height: 250,
+      child: EmojiPicker(
+        onEmojiSelected: (category, emoji) {
+          onEmojiSelected(emoji);
+        },
+        config: Config(
+          height: 256,
+          checkPlatformCompatibility: true,
+          emojiViewConfig: EmojiViewConfig(
+            emojiSizeMax: 28,
+            verticalSpacing: 0,
+            horizontalSpacing: 0,
+            gridPadding: EdgeInsets.zero,
+            backgroundColor: Get.isDarkMode ? Colors.grey[900]! : Colors.white,
+            buttonMode: ButtonMode.MATERIAL,
+            columns: 7,
+            recentsLimit: 28,
+          ),
+          skinToneConfig: const SkinToneConfig(),
+          categoryViewConfig: CategoryViewConfig(
+            backgroundColor: Get.isDarkMode ? Colors.grey[900]! : Colors.white,
+            iconColor: Colors.grey,
+            iconColorSelected: AppColors.primaryColor,
+            indicatorColor: AppColors.primaryColor,
+            tabIndicatorAnimDuration: kTabScrollDuration,
+            categoryIcons: const CategoryIcons(),
+            recentTabBehavior: RecentTabBehavior.RECENT,
+          ),
+          bottomActionBarConfig: const BottomActionBarConfig(
+            showBackspaceButton: false,
+            showSearchViewButton: false,
+          ),
+          searchViewConfig: const SearchViewConfig(),
+        ),
+      ),
     );
   }
 
   Future<void> sendMessage() async {
-    final hasText = messageController.text.trim().isNotEmpty;
+    final messageText = messageController.text.trim();
+    final hasText = messageText.isNotEmpty;
     final hasFile = selectedFile.value != null;
 
     if (!hasText && !hasFile) return;
 
-    final messageContent = messageController.text.trim();
     messageController.clear();
 
     final file = selectedFile.value;
@@ -315,10 +399,15 @@ class ChatRoomCtrl extends GetxController {
     clearSelectedFile();
 
     try {
-      final messageData = {
-        'content': messageContent,
+      final Map<String, dynamic> messageData = {
         'message_type': hasFile ? fileType : 1,
       };
+
+      if (hasText) {
+        messageData['content'] = messageText;
+      } else if (!hasFile) {
+        messageData['content'] = '';
+      }
 
       if (chat.roomType == 1) {
         messageData['room_id'] = chat.roomId;
@@ -331,7 +420,7 @@ class ChatRoomCtrl extends GetxController {
         roomId: chat.roomId,
         senderId: app.userModel.value.id,
         messageType: hasFile ? fileType : 1,
-        content: messageContent,
+        content: hasText ? messageText : '',
         fileUrl: hasFile ? file!.path : null,
         edited: 0,
         status: 0,

@@ -254,23 +254,13 @@ class _InitService {
 
   Future<void> addFcmTokenApi({bool isLogout = false}) async {
     try {
-      String? fcmToken;
+      // String? fcmToken;
 
-      if (isLogout) {
-        fcmToken = await FirebaseMessaging.instance.getToken().timeout(
-          const Duration(seconds: 5),
-          onTimeout: () => null,
-        );
+    String fcmToken = '0';
+    if (!isLogout) {
+    fcmToken = await FirebaseMessaging.instance.getToken() ?? '0';
 
-        if (fcmToken == null || fcmToken.isEmpty) {
-          logger.w('FCM token not available during logout.');
-          return;
-        }
       } else {
-        fcmToken = await FirebaseMessaging.instance.getToken().timeout(
-          const Duration(seconds: 10),
-          onTimeout: () => null,
-        );
 
         if (fcmToken == null || fcmToken.isEmpty) {
           logger.w('FCM token not available. Will register via onTokenRefresh listener.');

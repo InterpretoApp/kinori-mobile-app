@@ -1,125 +1,13 @@
-/*
-import 'package:flutter/material.dart';
-import 'package:flutter_kinori/core/constants/app_assets.dart';
-import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
-
-import '../../../core/constants/app_colors.dart';
-import '../../utils/enums.dart';
-
-class ChatBubble extends StatelessWidget {
-  final String message;
-  final String time;
-  final bool isMe;
-  final MessageStatus status;
-
-  const ChatBubble({
-    super.key,
-    required this.message,
-    required this.time,
-    required this.isMe,
-    this.status = MessageStatus.sent,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment:
-      isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [
-        /// Bubble
-        Align(
-          alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 300),
-            padding: const EdgeInsets.all(10),
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            decoration: BoxDecoration(
-              color: isMe
-                  ? AppColors.primaryColor
-                  : AppColors.whiteColor.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(15),
-                topRight: const Radius.circular(15),
-                bottomLeft: Radius.circular(isMe ? 15 : 0),
-                bottomRight: Radius.circular(isMe ? 0 : 15),
-              ),
-            ),
-            child: Text(
-              message,
-              style: context.textTheme.labelLarge?.copyWith(
-                color:
-                isMe ? AppColors.whiteColor : AppColors.secondaryColor,
-              ),
-            ),
-          ),
-        ),
-
-        /// Time + Status
-        Padding(
-          padding: EdgeInsets.only(
-            left: isMe ? 0 : 6,
-            right: isMe ? 6 : 0,
-            bottom: 6,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                time,
-                style: context.textTheme.labelSmall?.copyWith(
-                  fontSize: 8.sp,
-                  color: AppColors.subtitleColor,
-                ),
-              ),
-              if (isMe) ...[
-                const SizedBox(width: 4),
-                _buildStatusIcon(),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// ✔️ Status Icon
-  Widget _buildStatusIcon() {
-    switch (status) {
-      case MessageStatus.sent:
-        return SvgIconComponent(
-          icon: AppAssets.messageDeliveredIcon,
-          height: 10,
-          width: 10,
-        );
-      case MessageStatus.delivered:
-        return SvgIconComponent(
-          icon: AppAssets.messageDeliveredIcon,
-          height: 10,
-          width: 10,
-        );
-      case MessageStatus.read:
-        return SvgIconComponent(
-          icon: AppAssets.messageReadIcon,
-          height: 10,
-          width: 10,
-        );
-    }
-  }
-}
-
-*/
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/app_assets.dart';
+import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/url_const.dart';
+import 'package:flutter_kinori/presentation/utils/enums.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get_utils/src/extensions/context_extensions.dart';
-
-import '../../../core/constants/app_colors.dart';
-import '../../utils/enums.dart';
+import 'package:video_player/video_player.dart';
 
 class ChatBubble extends StatelessWidget {
   final String message;
@@ -128,7 +16,7 @@ class ChatBubble extends StatelessWidget {
   final String time;
   final bool isMe;
   final MessageStatus status;
-  final VoidCallback? onImageTap;
+  final VoidCallback? onMediaTap;
 
   const ChatBubble({
     super.key,
@@ -138,11 +26,32 @@ class ChatBubble extends StatelessWidget {
     required this.time,
     required this.isMe,
     this.status = MessageStatus.sent,
-    this.onImageTap,
+    this.onMediaTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isVideo = fileUrl != null &&
+        (fileUrl!.toLowerCase().endsWith('.mp4') ||
+            fileUrl!.toLowerCase().endsWith('.mov') ||
+            fileUrl!.toLowerCase().endsWith('.avi') ||
+            fileUrl!.toLowerCase().endsWith('.mkv'));
+
+    final isMessageJustFilename = message.toLowerCase().endsWith('.mp4') ||
+        message.toLowerCase().endsWith('.mov') ||
+        message.toLowerCase().endsWith('.avi') ||
+        message.toLowerCase().endsWith('.mkv') ||
+        message.toLowerCase().endsWith('.jpg') ||
+        message.toLowerCase().endsWith('.jpeg') ||
+        message.toLowerCase().endsWith('.png') ||
+        message.toLowerCase().endsWith('.gif');
+
+    final shouldShowMessage = message.isNotEmpty && !isMessageJustFilename;
+
+    final isLocalFile = fileUrl != null &&
+        !fileUrl!.startsWith('http') &&
+        !fileUrl!.startsWith('/uploads');
+
     return Column(
       crossAxisAlignment:
       isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -167,9 +76,18 @@ class ChatBubble extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (messageType == 2 && fileUrl != null) ...[
+                if (isVideo && fileUrl != null) ...[
+                  VideoThumbnail(
+                    videoUrl: fileUrl!.startsWith('http')
+                        ? fileUrl!
+                        : '${UrlConst.imageBaseUrl}$fileUrl',
+                    onTap: onMediaTap,
+                    isTemporary: isLocalFile,
+                  ),
+                  if (shouldShowMessage) SizedBox(height: 8),
+                ] else if (!isVideo && fileUrl != null) ...[
                   GestureDetector(
-                    onTap: onImageTap,
+                    onTap: onMediaTap,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: CachedNetworkImage(
@@ -197,9 +115,9 @@ class ChatBubble extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (message.isNotEmpty) SizedBox(height: 8),
+                  if (shouldShowMessage) SizedBox(height: 8),
                 ],
-                if (message.isNotEmpty)
+                if (shouldShowMessage)
                   Text(
                     message,
                     style: context.textTheme.labelLarge?.copyWith(
@@ -261,5 +179,233 @@ class ChatBubble extends StatelessWidget {
           width: 10,
         );
     }
+  }
+}
+
+class VideoThumbnail extends StatefulWidget {
+  final String videoUrl;
+  final VoidCallback? onTap;
+  final bool isTemporary;
+
+  const VideoThumbnail({
+    super.key,
+    required this.videoUrl,
+    this.onTap,
+    this.isTemporary = false,
+  });
+
+  @override
+  State<VideoThumbnail> createState() => _VideoThumbnailState();
+}
+
+class _VideoThumbnailState extends State<VideoThumbnail> {
+  VideoPlayerController? _controller;
+  bool _isInitialized = false;
+  bool _hasError = false;
+  bool _isDisposed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.isTemporary) {
+      _initializeVideo();
+    }
+  }
+
+  @override
+  void didUpdateWidget(VideoThumbnail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.videoUrl != widget.videoUrl) {
+      _disposeController();
+      if (!widget.isTemporary) {
+        _initializeVideo();
+      }
+    }
+  }
+
+  Future<void> _initializeVideo() async {
+    if (_isDisposed || widget.isTemporary) return;
+
+    try {
+      _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
+      await _controller!.initialize();
+
+      if (!_isDisposed && mounted) {
+        setState(() {
+          _isInitialized = true;
+        });
+      }
+    } catch (e) {
+      if (!_isDisposed && mounted) {
+        setState(() {
+          _hasError = true;
+        });
+      }
+    }
+  }
+
+  void _disposeController() {
+    _controller?.dispose();
+    _controller = null;
+    _isInitialized = false;
+    _hasError = false;
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    _disposeController();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.isTemporary) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          width: 250,
+          height: 200,
+          color: Colors.black,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.7),
+                ),
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.videocam,
+                    color: Colors.white.withOpacity(0.7),
+                    size: 50,
+                  ),
+                  SizedBox(height: 8),
+                  CircularProgressIndicator(
+                    color: AppColors.primaryColor,
+                    strokeWidth: 2,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Uploading...',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.7),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onTap: widget.onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          width: 250,
+          height: 200,
+          color: Colors.black,
+          child: _hasError
+              ? Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.error_outline, color: Colors.white, size: 40),
+                SizedBox(height: 8),
+                Text(
+                  'Video unavailable',
+                  style: TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ],
+            ),
+          )
+              : Stack(
+            alignment: Alignment.center,
+            children: [
+              if (_isInitialized && _controller != null)
+                SizedBox(
+                  width: 250,
+                  height: 200,
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: _controller!.value.size.width,
+                      height: _controller!.value.size.height,
+                      child: VideoPlayer(_controller!),
+                    ),
+                  ),
+                )
+              else
+                Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.primaryColor,
+                    strokeWidth: 2,
+                  ),
+                ),
+              if (_isInitialized && _controller != null)
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withOpacity(0.3),
+                      ],
+                    ),
+                  ),
+                ),
+              if (_isInitialized && _controller != null)
+                Container(
+                  padding: EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.5),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.play_arrow,
+                    color: Colors.white,
+                    size: 36,
+                  ),
+                ),
+              if (_isInitialized && _controller != null)
+                Positioned(
+                  bottom: 8,
+                  right: 8,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.7),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      _formatDuration(_controller!.value.duration),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final minutes = twoDigits(duration.inMinutes.remainder(60));
+    final seconds = twoDigits(duration.inSeconds.remainder(60));
+    return '$minutes:$seconds';
   }
 }
