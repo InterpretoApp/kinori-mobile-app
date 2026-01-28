@@ -14,6 +14,7 @@ class ChatModel {
   final String? senderLName;
   final String senderProfileImg;
   final int unreadCount;
+  final bool isSocketConnected;
 
   ChatModel({
     required this.roomId,
@@ -31,9 +32,10 @@ class ChatModel {
     this.senderLName,
     required this.senderProfileImg,
     required this.unreadCount,
+    this.isSocketConnected = false,
   });
 
-  factory ChatModel.fromJson(Map<String, dynamic> json) {
+  factory ChatModel.fromJson(Map<String, dynamic> json, {bool isSocketConnected = false}) {
     return ChatModel(
       roomId: json['room_id'] ?? 0,
       roomType: json['room_type'] ?? 0,
@@ -50,6 +52,7 @@ class ChatModel {
       senderLName: json['sender_l_name'],
       senderProfileImg: json['sender_profile_img'] ?? '',
       unreadCount: json['unread_count'] ?? 0,
+      isSocketConnected: isSocketConnected,
     );
   }
 
@@ -61,29 +64,77 @@ class ChatModel {
 
   String get profileImage => groupCoverImage ?? senderProfileImg;
 
-  bool get isOnline => memberStatus == 1;
+  bool get isOnline => isSocketConnected;
 
   String get formattedTime {
     try {
-      final messageTime = DateTime.parse(lastMessageTime);
-      final now = DateTime.now();
-      final difference = now.difference(messageTime);
+      DateTime messageTime;
 
-      if (difference.inDays == 0) {
+      if (lastMessageTime.endsWith('Z') || lastMessageTime.contains('+')) {
+        messageTime = DateTime.parse(lastMessageTime).toLocal();
+      } else {
+        messageTime = DateTime.parse(lastMessageTime + 'Z').toLocal();
+      }
+
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final messageDate = DateTime(messageTime.year, messageTime.month, messageTime.day);
+
+      final difference = today.difference(messageDate).inDays;
+
+      if (difference == 0) {
         final hour = messageTime.hour;
         final minute = messageTime.minute.toString().padLeft(2, '0');
         final period = hour >= 12 ? 'PM' : 'AM';
         final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
         return '$displayHour:$minute $period';
-      } else if (difference.inDays == 1) {
+      } else if (difference == 1) {
         return 'Yesterday';
-      } else if (difference.inDays < 7) {
-        return '${difference.inDays}d ago';
+      } else if (difference < 7) {
+        return '${difference}d ago';
       } else {
-        return '${messageTime.day}/${messageTime.month}/${messageTime.year}';
+        return '${messageDate.day}/${messageDate.month}/${messageDate.year}';
       }
     } catch (e) {
       return lastMessageTime;
     }
+  }
+
+  ChatModel copyWith({
+    int? roomId,
+    int? roomType,
+    String? name,
+    String? groupCoverImage,
+    String? createdAt,
+    int? memberStatus,
+    int? lastMessageId,
+    String? lastMessage,
+    int? lastMessageType,
+    String? lastMessageTime,
+    int? lastSenderId,
+    String? senderFName,
+    String? senderLName,
+    String? senderProfileImg,
+    int? unreadCount,
+    bool? isSocketConnected,
+  }) {
+    return ChatModel(
+      roomId: roomId ?? this.roomId,
+      roomType: roomType ?? this.roomType,
+      name: name ?? this.name,
+      groupCoverImage: groupCoverImage ?? this.groupCoverImage,
+      createdAt: createdAt ?? this.createdAt,
+      memberStatus: memberStatus ?? this.memberStatus,
+      lastMessageId: lastMessageId ?? this.lastMessageId,
+      lastMessage: lastMessage ?? this.lastMessage,
+      lastMessageType: lastMessageType ?? this.lastMessageType,
+      lastMessageTime: lastMessageTime ?? this.lastMessageTime,
+      lastSenderId: lastSenderId ?? this.lastSenderId,
+      senderFName: senderFName ?? this.senderFName,
+      senderLName: senderLName ?? this.senderLName,
+      senderProfileImg: senderProfileImg ?? this.senderProfileImg,
+      unreadCount: unreadCount ?? this.unreadCount,
+      isSocketConnected: isSocketConnected ?? this.isSocketConnected,
+    );
   }
 }

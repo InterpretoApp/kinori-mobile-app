@@ -798,6 +798,7 @@ class HomeCtrl extends GetxController {
           latLng: LatLng(user.lat!, user.long!),
           hometownCity: user.hometownCity,
           currentCity: user.currentCity,
+          distanceKm: user.distanceKm,
         ));
       }
     }

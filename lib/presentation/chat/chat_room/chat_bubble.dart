@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/app_assets.dart';
@@ -5,10 +6,10 @@ import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/presentation/utils/enums.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_utils/src/extensions/context_extensions.dart';
 import 'package:video_player/video_player.dart';
+
+import '../../../core/constants/string_constants.dart';
 
 class ChatBubble extends StatelessWidget {
   final String message;
@@ -18,6 +19,8 @@ class ChatBubble extends StatelessWidget {
   final bool isMe;
   final MessageStatus status;
   final VoidCallback? onMediaTap;
+  final VoidCallback? onLongPress;
+  final bool isEdited;
 
   const ChatBubble({
     super.key,
@@ -28,6 +31,8 @@ class ChatBubble extends StatelessWidget {
     required this.isMe,
     this.status = MessageStatus.sent,
     this.onMediaTap,
+    this.onLongPress,
+    this.isEdited = false,
   });
 
   @override
@@ -53,85 +58,116 @@ class ChatBubble extends StatelessWidget {
         !fileUrl!.startsWith('http') &&
         !fileUrl!.startsWith('/uploads');
 
+    final isUploading = status == MessageStatus.sent && isLocalFile;
+
     return Column(
       crossAxisAlignment:
       isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Align(
           alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 300),
-            padding: const EdgeInsets.all(10),
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            decoration: BoxDecoration(
-              color: isMe
-                  ? AppColors.primaryColor
-                  : Get.isDarkMode?AppColors.whiteColor.withValues(alpha: 0.13) :AppColors.whiteColor.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(15),
-                topRight: const Radius.circular(15),
-                bottomLeft: Radius.circular(isMe ? 15 : 0),
-                bottomRight: Radius.circular(isMe ? 0 : 15),
+          child: GestureDetector(
+            onLongPress: isUploading ? null : onLongPress,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 300),
+              padding: const EdgeInsets.all(10),
+              margin: const EdgeInsets.symmetric(vertical: 4),
+              decoration: BoxDecoration(
+                color: isMe
+                    ? AppColors.primaryColor
+                    : Get.isDarkMode
+                    ? AppColors.whiteColor.withValues(alpha: 0.13)
+                    : AppColors.whiteColor.withValues(alpha: 0.8),
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(15),
+                  topRight: const Radius.circular(15),
+                  bottomLeft: Radius.circular(isMe ? 15 : 0),
+                  bottomRight: Radius.circular(isMe ? 0 : 15),
+                ),
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (isVideo && fileUrl != null) ...[
-                  VideoThumbnail(
-                    videoUrl: fileUrl!.startsWith('http')
-                        ? fileUrl!
-                        : '${UrlConst.imageBaseUrl}$fileUrl',
-                    onTap: onMediaTap,
-                    isTemporary: isLocalFile,
-                  ),
-                  if (shouldShowMessage) SizedBox(height: 8),
-                ] else if (!isVideo && fileUrl != null) ...[
-                  GestureDetector(
-                    onTap: onMediaTap,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: CachedNetworkImage(
-                        imageUrl: fileUrl!.startsWith('http')
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (isVideo && fileUrl != null) ...[
+                    if (isLocalFile)
+                      _LocalVideoPreview()
+                    else
+                      VideoThumbnail(
+                        videoUrl: fileUrl!.startsWith('http')
                             ? fileUrl!
                             : '${UrlConst.imageBaseUrl}$fileUrl',
-                        width: 250,
-                        fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(
+                        onTap: onMediaTap,
+                        isTemporary: false,
+                      ),
+                    if (shouldShowMessage) SizedBox(height: 8),
+                  ] else if (!isVideo && fileUrl != null) ...[
+                    GestureDetector(
+                      onTap: isLocalFile ? null : onMediaTap,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: isLocalFile
+                            ? Image.file(
+                          File(fileUrl!),
                           width: 250,
-                          height: 200,
-                          color: Colors.grey[300],
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.primaryColor,
+                          fit: BoxFit.cover,
+                        )
+                            : CachedNetworkImage(
+                          imageUrl: fileUrl!.startsWith('http')
+                              ? fileUrl!
+                              : '${UrlConst.imageBaseUrl}$fileUrl',
+                          width: 250,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => Container(
+                            width: 250,
+                            height: 200,
+                            color: Colors.grey[300],
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.primaryColor,
+                              ),
                             ),
                           ),
-                        ),
-                        errorWidget: (context, url, error) => Container(
-                          width: 250,
-                          height: 200,
-                          color: Colors.grey[300],
-                          child: Icon(Icons.error),
+                          errorWidget: (context, url, error) => Container(
+                            width: 250,
+                            height: 200,
+                            color: Colors.grey[300],
+                            child: Icon(Icons.error),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (shouldShowMessage) SizedBox(height: 8),
-                ],
-                if (shouldShowMessage)
-                  Text(
-                    message,
-                    style: context.textTheme.labelLarge?.copyWith(
-                      color: isMe
-                          ? AppColors.whiteColor
-                          : Get.isDarkMode? AppColors.warmColor:AppColors.secondaryColor,
+                    if (shouldShowMessage) SizedBox(height: 8),
+                  ],
+                  if (shouldShowMessage)
+                    Text(
+                      message,
+                      style: context.textTheme.labelLarge?.copyWith(
+                        color: isMe
+                            ? AppColors.whiteColor
+                            : Get.isDarkMode
+                            ? AppColors.warmColor
+                            : AppColors.secondaryColor,
+                      ),
                     ),
-                  ),
-              ],
+                  if (isEdited)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        StrConst.chatEdited.tr,
+                        style: context.textTheme.labelSmall?.copyWith(
+                          fontSize: 8,
+                          color: isMe
+                              ? AppColors.whiteColor.withValues(alpha: 0.7)
+                              : AppColors.subtitleColor,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
-
         Padding(
           padding: EdgeInsets.only(
             left: isMe ? 0 : 6,
@@ -144,13 +180,25 @@ class ChatBubble extends StatelessWidget {
               Text(
                 time,
                 style: context.textTheme.labelSmall?.copyWith(
-                  fontSize: 8.sp,
+                  fontSize: 8,
                   color: AppColors.subtitleColor,
                 ),
               ),
               if (isMe) ...[
                 const SizedBox(width: 4),
-                _buildStatusIcon(),
+                if (isUploading)
+                  SizedBox(
+                    width: 10,
+                    height: 10,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.5,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.subtitleColor,
+                      ),
+                    ),
+                  )
+                else
+                  _buildStatusIcon(),
               ],
             ],
           ),
@@ -180,6 +228,55 @@ class ChatBubble extends StatelessWidget {
           width: 10,
         );
     }
+  }
+}
+
+class _LocalVideoPreview extends StatelessWidget {
+  const _LocalVideoPreview();
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 250,
+        height: 200,
+        color: Colors.black,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.7),
+              ),
+            ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.videocam,
+                  color: Colors.white.withOpacity(0.7),
+                  size: 50,
+                ),
+                SizedBox(height: 8),
+                CircularProgressIndicator(
+                  color: AppColors.primaryColor,
+                  strokeWidth: 2,
+                ),
+                SizedBox(height: 8),
+                Text(
+                  StrConst.chatUploading.tr,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.7),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -228,7 +325,8 @@ class _VideoThumbnailState extends State<VideoThumbnail> {
     if (_isDisposed || widget.isTemporary) return;
 
     try {
-      _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
+      _controller =
+          VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
       await _controller!.initialize();
 
       if (!_isDisposed && mounted) {
@@ -291,7 +389,7 @@ class _VideoThumbnailState extends State<VideoThumbnail> {
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'Uploading...',
+                    StrConst.chatUploading.tr,
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.7),
                       fontSize: 12,
@@ -321,7 +419,7 @@ class _VideoThumbnailState extends State<VideoThumbnail> {
                 Icon(Icons.error_outline, color: Colors.white, size: 40),
                 SizedBox(height: 8),
                 Text(
-                  'Video unavailable',
+                  StrConst.chatVideoUnavailable.tr,
                   style: TextStyle(color: Colors.white, fontSize: 12),
                 ),
               ],
@@ -381,7 +479,8 @@ class _VideoThumbnailState extends State<VideoThumbnail> {
                   bottom: 8,
                   right: 8,
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding:
+                    EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.7),
                       borderRadius: BorderRadius.circular(4),

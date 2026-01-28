@@ -73,7 +73,7 @@ class CommunityDetailScr extends StatelessWidget {
                             ),
                             10.h.verticalSpace,
                             Text(
-                              c.community.description,
+                              c.community.description!,
                               style: context.textTheme.labelMedium?.copyWith(
                                 color: Colors.white,
                               ),

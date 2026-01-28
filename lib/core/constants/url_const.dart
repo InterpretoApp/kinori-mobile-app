@@ -1,7 +1,6 @@
 import '../app_config/app_flavors.dart';
 
 class UrlConst {
-
   static String baseUrl = flavors.isDev
       ? 'https://api.kinoriapp.com/api'
       : 'https://api.kinoriapp.com/api';
@@ -37,8 +36,16 @@ class UrlConst {
   static String sendMessage = '$baseUrl/chat/send-message';
 
   // chat
-   static String getChatList = '$baseUrl/chat/lists';
-   static String getChatMessages = '$baseUrl/chat/messages';
-   static String markRoomAsRead = '$baseUrl/chat/mark-read';
+  static String getChatList = '$baseUrl/chat/lists';
+  static String getChatMessages = '$baseUrl/chat/messages';
+  static String markRoomAsRead = '$baseUrl/chat/mark-read';
+  static  String deleteMessage = '$baseUrl/chat/delete-message';
+  static  String clearChatHistory = '$baseUrl/chat/clear-chat';
+  static  String editMessage = '$baseUrl/chat/edit-message';
+  static  String submitVerification = '$baseUrl/verification/submit';
 
+
+  // community
+
+  static  String getRecommendedCommunities = '$baseUrl/communities/recommended';
 }

@@ -8,6 +8,7 @@ class MapUser {
   final LatLng latLng;
   final String? hometownCity;
   final String? currentCity;
+  final double? distanceKm;
 
   MapUser({
     required this.id,
@@ -17,5 +18,6 @@ class MapUser {
     required this.latLng,
     this.hometownCity,
     this.currentCity,
+    this.distanceKm,
   });
 }

@@ -7,6 +7,7 @@ import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/presentation/chat/chat_ctrl.dart';
 import 'package:flutter_kinori/presentation/utils/common_appbar.dart';
 import 'package:flutter_kinori/presentation/utils/common_list_card.dart';
+import 'package:flutter_kinori/presentation/utils/loader_view.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -30,7 +31,17 @@ class ChatScr extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
-              onChanged: c.searchChat,
+              controller: c.searchController,
+              onChanged: (value) {
+                if (value.startsWith(' ')) {
+                  c.searchController.text = value.trimLeft();
+                  c.searchController.selection = TextSelection.fromPosition(
+                    TextPosition(offset: c.searchController.text.length),
+                  );
+                  return;
+                }
+                c.searchChat(value);
+              },
               decoration: InputDecoration(
                 hintText: StrConst.chatSearchHint.tr,
                 hintStyle: context.textTheme.labelSmall?.copyWith(
@@ -62,9 +73,7 @@ class ChatScr extends StatelessWidget {
               child: Obx(() {
                 if (c.isLoading.value) {
                   return Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryColor,
-                    ),
+                    child: LottieLoader(isPrimary: true)
                   );
                 }
 

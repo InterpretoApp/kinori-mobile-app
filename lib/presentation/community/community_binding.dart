@@ -1,10 +1,13 @@
+import 'package:flutter_kinori/domain/repositories/community_repo.dart';
+import 'package:flutter_kinori/presentation/community/community_ctrl.dart';
 import 'package:get/get.dart';
 
-import 'community_ctrl.dart';
+import '../../data/irepository/community_impl.dart';
 
-class CommunityBinding extends Bindings{
+class CommunityBinding extends Bindings {
   @override
   void dependencies() {
-   Get.lazyPut(() => CommunityCtrl());
+    CommunityRepo communityRepository = Get.put(CommunityImpl());
+    Get.lazyPut(() => CommunityCtrl(communityRepository));
   }
 }

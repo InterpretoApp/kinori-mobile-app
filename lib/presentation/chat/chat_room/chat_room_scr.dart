@@ -7,6 +7,7 @@ import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/presentation/utils/button_component.dart';
 import 'package:flutter_kinori/presentation/utils/common_chip.dart';
+import 'package:flutter_kinori/presentation/utils/loader_view.dart';
 import 'package:flutter_kinori/presentation/utils/main_scaffold.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -61,39 +62,75 @@ class ChatRoomScr extends StatelessWidget {
                       ],
                     ).paddingSymmetric(horizontal: 8),
                   ),
-                  Stack(
+                  Row(
                     children: [
-                      CircleAvatar(
-                        radius: 20,
-                        backgroundColor: AppColors.greyColor.withValues(
-                          alpha: 0.2,
+                      PopupMenuButton<String>(
+                        icon: Icon(
+                          Icons.more_vert,
+                          color: Get.isDarkMode
+                              ? AppColors.warmColor
+                              : AppColors.secondaryColor,
                         ),
-                        child: c.chat.profileImage.isEmpty
-                            ? Icon(
-                                Icons.person,
-                                size: 24,
-                                color: AppColors.greyColor,
-                              )
-                            : null,
-                        backgroundImage: c.chat.profileImage.isNotEmpty
-                            ? NetworkImage(imageUrl)
-                            : null,
-                        onBackgroundImageError: (_, __) {},
-                      ),
-                      if (c.chat.isOnline)
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: AppColors.greenColor,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
+                        color: Get.isDarkMode
+                            ? AppColors.secondaryColor
+                            : AppColors.whiteColor,
+                        onSelected: (value) {
+                          if (value == 'clear') {
+                            c.showClearChatDialog();
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: 'clear',
+                            child: Row(
+                              children: [
+                                Icon(Icons.delete_sweep, color: Colors.red),
+                                SizedBox(width: 8),
+                                Text('Clear Chat'),
+                              ],
                             ),
                           ),
-                        ),
+                        ],
+                      ),
+                      SizedBox(width: 8),
+                      Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundColor: AppColors.greyColor.withValues(
+                              alpha: 0.2,
+                            ),
+                            child: c.chat.profileImage.isEmpty
+                                ? Icon(
+                                    Icons.person,
+                                    size: 24,
+                                    color: AppColors.greyColor,
+                                  )
+                                : null,
+                            backgroundImage: c.chat.profileImage.isNotEmpty
+                                ? NetworkImage(imageUrl)
+                                : null,
+                            onBackgroundImageError: (_, __) {},
+                          ),
+                          if (c.chat.isOnline)
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: AppColors.greenColor,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ],
@@ -102,21 +139,18 @@ class ChatRoomScr extends StatelessWidget {
                 icon: AppAssets.dividerFullIcon,
                 color: AppColors.dividerColor,
               ),
-
               Expanded(
                 child: Obx(() {
                   if (c.isLoading.value && c.messages.isEmpty) {
                     return Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primaryColor,
-                      ),
+                      child:LottieLoader(isPrimary: true)
                     );
                   }
 
                   if (c.messages.isEmpty) {
                     return Center(
                       child: Text(
-                        'No messages yet',
+                        StrConst.noMessagesYet.tr,
                         style: context.textTheme.bodyMedium,
                       ),
                     );
@@ -136,9 +170,7 @@ class ChatRoomScr extends StatelessWidget {
                           return Center(
                             child: Padding(
                               padding: EdgeInsets.all(16),
-                              child: CircularProgressIndicator(
-                                color: AppColors.primaryColor,
-                              ),
+                              child:LottieLoader(isPrimary: true)
                             ),
                           );
                         }
@@ -164,6 +196,7 @@ class ChatRoomScr extends StatelessWidget {
                           time: msg.formattedTime,
                           isMe: isMe,
                           status: messageStatus,
+                          isEdited: msg.isEdited,
                           onMediaTap: msg.fileUrl != null
                               ? () => _showFullMedia(
                                   context,
@@ -171,13 +204,13 @@ class ChatRoomScr extends StatelessWidget {
                                   msg.messageType,
                                 )
                               : null,
+                          onLongPress: () => c.showMessageOptions(msg),
                         );
                       },
                     ),
                   );
                 }),
               ),
-
               Column(
                 children: [
                   Obx(() {
@@ -228,7 +261,7 @@ class ChatRoomScr extends StatelessWidget {
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                isVideo ? 'Video selected' : 'Image selected',
+                                isVideo ? StrConst.chatVideoSelected.tr : StrConst.chatImageSelected.tr,
                                 style: context.textTheme.bodyMedium,
                               ),
                             ),
@@ -245,7 +278,16 @@ class ChatRoomScr extends StatelessWidget {
                     }
                     return SizedBox.shrink();
                   }),
-
+                  Obx(() {
+                    if (c.showVerificationBanner.value) {
+                      return VerificationBanner(
+                        onVerify: () => c.submitVerification(1),
+                        onNotSure: () => c.submitVerification(2),
+                        onReport: () => c.submitVerification(3),
+                      );
+                    }
+                    return SizedBox.shrink();
+                  }),
                   ChatSuggestionChips(
                     suggestions: [
                       StrConst.chatHi.tr,
@@ -306,25 +348,43 @@ class ChatRoomScr extends StatelessWidget {
       Get.dialog(
         Dialog(
           backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.zero,
           child: Stack(
             children: [
-              Center(
-                child: InteractiveViewer(
-                  child: CachedNetworkImage(
-                    imageUrl: fullUrl,
-                    placeholder: (context, url) => CircularProgressIndicator(
-                      color: AppColors.primaryColor,
+              GestureDetector(
+                onTap: () => Get.back(),
+                child: Container(
+                  color: Colors.black,
+                  child: Center(
+                    child: InteractiveViewer(
+                      child: CachedNetworkImage(
+                        imageUrl: fullUrl,
+                        placeholder: (context, url) =>
+                            LottieLoader(isPrimary: true),
+                        errorWidget: (context, url, error) =>
+                            Icon(Icons.error, color: Colors.white, size: 50),
+                      ),
                     ),
-                    errorWidget: (context, url, error) => Icon(Icons.error),
                   ),
                 ),
               ),
-              Positioned(
-                top: 40,
-                right: 20,
-                child: IconButton(
-                  icon: Icon(Icons.close, color: Colors.white, size: 30),
-                  onPressed: () => Get.back(),
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: GestureDetector(
+                      onTap: () => Get.back(),
+                      child: Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.5),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.close, color: Colors.white, size: 24),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -430,7 +490,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
                     Icon(Icons.error_outline, color: Colors.white, size: 60),
                     SizedBox(height: 16),
                     Text(
-                      'Failed to load video',
+                      StrConst.chatFailedToLoadVideo.tr,
                       style: TextStyle(color: Colors.white, fontSize: 16),
                     ),
                   ],
@@ -444,9 +504,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
                             aspectRatio: _controller.value.aspectRatio,
                             child: VideoPlayer(_controller),
                           )
-                        : CircularProgressIndicator(
-                            color: AppColors.primaryColor,
-                          ),
+                        :LottieLoader(isPrimary: true)
                   ),
                   if (_isInitialized && _showControls)
                     Center(
@@ -545,17 +603,30 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
                       ),
                     ),
                   Positioned(
-                    top: 40,
-                    right: 20,
-                    child: GestureDetector(
-                      onTap: () => Get.back(),
-                      child: Container(
-                        padding: EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.5),
-                          shape: BoxShape.circle,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: SafeArea(
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: GestureDetector(
+                            onTap: () => Get.back(),
+                            child: Container(
+                              padding: EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.5),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.close,
+                                color: Colors.white,
+                                size: 24,
+                              ),
+                            ),
+                          ),
                         ),
-                        child: Icon(Icons.close, color: Colors.white, size: 30),
                       ),
                     ),
                   ),
@@ -705,6 +776,140 @@ class SendButton extends StatelessWidget {
           color: Get.isDarkMode ? AppColors.warmColor : AppColors.primaryColor,
           height: 20,
           width: 20,
+        ),
+      ),
+    );
+  }
+}
+
+class VerificationBanner extends StatelessWidget {
+  final VoidCallback onVerify;
+  final VoidCallback onNotSure;
+  final VoidCallback onReport;
+
+  const VerificationBanner({
+    super.key,
+    required this.onVerify,
+    required this.onNotSure,
+    required this.onReport,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    return Container(
+      margin: EdgeInsets.only(bottom: height * 0.02, top: height * 0.01),
+      padding: EdgeInsets.all(width * 0.04),
+      decoration: BoxDecoration(
+        color: Get.isDarkMode
+            ? AppColors.secondaryColor.withValues(alpha: 0.5)
+            : Color(0xFFFFF5F0),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            StrConst.chatVerifyOriginTitle.tr,
+            style: TextStyle(
+              fontSize: height * 0.02,
+              fontWeight: FontWeight.w600,
+              color: Get.isDarkMode ? AppColors.warmColor : Color(0xFF2D3436),
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: height * 0.02),
+          Row(
+            children: [
+              Expanded(
+                child: _VerificationChip(
+                  label: StrConst.chatVerify.tr,
+                  onTap: onVerify,
+                  isPrimary: true,
+                ),
+              ),
+              SizedBox(width: width * 0.025),
+              Expanded(
+                child: _VerificationChip(
+                  label: StrConst.chatNotSure.tr,
+                  onTap: onNotSure,
+                  isPrimary: false,
+                ),
+              ),
+              SizedBox(width: width * 0.025),
+              Expanded(
+                child: _VerificationChip(
+                  label: StrConst.chatReport.tr,
+                  onTap: onReport,
+                  isPrimary: false,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VerificationChip extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  final bool isPrimary;
+
+  const _VerificationChip({
+    required this.label,
+    required this.onTap,
+    required this.isPrimary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+
+    final bgColor = Get.isDarkMode
+        ? (isPrimary
+              ? AppColors.primaryColor.withValues(alpha: 0.2)
+              : Colors.transparent)
+        : (isPrimary ? Color(0xFFFFD7C4) : Colors.transparent);
+
+    final textColor = Get.isDarkMode
+        ? AppColors.warmColor
+        : (isPrimary ? AppColors.secondaryColor : Color(0xFF8B8B8B));
+
+    final borderColor = Get.isDarkMode
+        ? (isPrimary ? AppColors.primaryColor : AppColors.warmColor)
+        : (isPrimary
+              ? Colors.transparent
+              : AppColors.secondaryColor.withValues(alpha: 0.5));
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: width * 0.03,
+          vertical: height * 0.013,
+        ),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: borderColor, width: isPrimary ? 1 : 0.5),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: height * 0.015,
+              fontWeight: isPrimary ? FontWeight.w600 : FontWeight.w500,
+              color: textColor,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
     );

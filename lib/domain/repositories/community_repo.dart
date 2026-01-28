@@ -1,0 +1,7 @@
+import 'package:flutter_kinori/core/constants/api_response_constants.dart';
+
+abstract class CommunityRepo {
+  Future<ApiResponse> getRecommendedCommunities({
+    required Map<String, dynamic> queryParams,
+  });
+}

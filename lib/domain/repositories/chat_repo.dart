@@ -20,4 +20,25 @@ abstract class ChatRepo {
     required int roomId,
     required int lastMessageId,
   });
+
+  Future<ApiResponse> deleteMessage({
+    required int messageId,
+    required int deleteFor,
+  });
+
+  Future<ApiResponse> clearChatHistory({
+    required int roomId,
+    required int fromMessageId,
+  });
+
+  Future<ApiResponse> editMessage({
+    required int messageId,
+    required String newContent,
+  });
+
+  Future<ApiResponse> submitVerification({
+    required int userId,
+    required int action,
+    int? addressId,
+  });
 }

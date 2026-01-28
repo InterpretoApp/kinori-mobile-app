@@ -113,4 +113,117 @@ class ChatImpl extends ChatRepo {
       rethrow;
     }
   }
+
+  @override
+  Future<ApiResponse> deleteMessage({
+    required int messageId,
+    required int deleteFor,
+  }) async {
+    try {
+      final res = await apiService.delete(
+        url: UrlConst.deleteMessage,
+        queryParameters: {
+          'message_id': messageId,
+          'delete_for': deleteFor,
+        },
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Message deleted successfully");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Delete message Error: $e");
+      rethrow;
+    }
+  }
+
+
+  @override
+  Future<ApiResponse> clearChatHistory({
+    required int roomId,
+    required int fromMessageId,
+  }) async {
+    try {
+      final res = await apiService.delete(
+        url: UrlConst.clearChatHistory,
+        queryParameters: {
+          'room_id': roomId,
+          'from_message_id': fromMessageId,
+        },
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Chat history cleared successfully");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Clear chat history Error: $e");
+      rethrow;
+    }
+  }
+
+
+  @override
+  Future<ApiResponse> editMessage({
+    required int messageId,
+    required String newContent,
+  }) async {
+    try {
+      final res = await apiService.put(
+        url: UrlConst.editMessage,
+        body: {
+          'message_id': messageId,
+          'new_content': newContent,
+        },
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Message edited successfully");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Edit message Error: $e");
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ApiResponse> submitVerification({
+    required int userId,
+    required int action,
+    int? addressId,
+  }) async {
+    try {
+      final body = {
+        'user_id': userId,
+        'action': action,
+      };
+
+      if (addressId != null) {
+        body['address_id'] = addressId;
+      }
+
+      final res = await apiService.post(
+        url: UrlConst.submitVerification,
+        body: body,
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Verification submitted successfully");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Submit verification Error: $e");
+      rethrow;
+    }
+  }
 }
