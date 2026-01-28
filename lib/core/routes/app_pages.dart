@@ -21,6 +21,7 @@ import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_prof
 import 'package:flutter_kinori/presentation/profile/profile_binding.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_binding.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_scr.dart';
+import 'package:flutter_kinori/presentation/utils/no_internet_screen.dart';
 import 'package:get/get.dart';
 import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/presentation/on_boarding_scr/on_boarding_binding.dart';
@@ -142,6 +143,12 @@ class AppPages {
       name: AppRoutes.notificationSettingsScr,
       page: () => NotificationSettingsScr(),
       binding: NotificationSettingsBinding(),
+      transition: rightLeft,
+    ),
+
+    GetPage(
+      name: AppRoutes.noInternetConnectionScr,
+      page: () => NoInternetScreen(),
       transition: rightLeft,
     ),
   ];

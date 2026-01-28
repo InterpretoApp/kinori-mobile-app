@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:android_id/android_id.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/core/utils/logger.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 
@@ -55,6 +57,8 @@ class _InitService {
   int get androidVersion => _androidVersion;
 
   RxBool isDarkMode = false.obs;
+  RxBool isNetworkAvailable = true.obs;
+  bool _isShowingNoInternetScreen = false;
 
   String? mapStyle;
   String? mapStyleDark;
@@ -75,13 +79,11 @@ class _InitService {
   RxBool isStateLoading = false.obs;
   RxBool isCityLoading = false.obs;
 
-  /// Country / State / City Data
   RxList<CountryModel> countryList = <CountryModel>[].obs;
   RxList<StateModel> stateList = <StateModel>[].obs;
   RxList<CityModel> cityList = <CityModel>[].obs;
   RxList<UserInterestsModel> userInterestsList = <UserInterestsModel>[].obs;
 
-  /// Initializes the service and required dependencies
   Future<void> initialize() async {
     WidgetsFlutterBinding.ensureInitialized();
     try {
@@ -94,8 +96,6 @@ class _InitService {
       await Future.wait([
         _getPackageInfo(),
         _getDeviceInfo(),
-        // Uncomment if Bluetooth initialization is needed
-        // bluetoothService.initialize(),
       ]);
       await SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
@@ -107,8 +107,8 @@ class _InitService {
       await loadUserInterests();
       await initNotification();
 
+      _setupConnectivityMonitoring();
 
-      //await loadCountries();
       logger.i('InitService initialized successfully');
     } catch (e, stackTrace) {
       logger.e('Initialization failed: $e', stackTrace);
@@ -116,24 +116,97 @@ class _InitService {
     }
   }
 
+  void _setupConnectivityMonitoring() {
+    Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
+      _handleConnectivityChange(results);
+    });
+
+    InternetConnection().onStatusChange.listen((status) {
+      if (status == InternetStatus.connected) {
+        _onInternetConnected();
+      } else {
+        _onInternetDisconnected();
+      }
+    });
+  }
+
+  void _handleConnectivityChange(List<ConnectivityResult> results) {
+    final hasConnection = results.any((result) => result != ConnectivityResult.none);
+
+    if (!hasConnection) {
+      _onInternetDisconnected();
+    }
+  }
+
+  void _onInternetDisconnected() {
+    isNetworkAvailable.value = false;
+    logger.w('Internet connection lost');
+
+    if (!_isShowingNoInternetScreen && Get.currentRoute != AppRoutes.noInternetConnectionScr) {
+      _isShowingNoInternetScreen = true;
+      Get.toNamed(AppRoutes.noInternetConnectionScr);
+    }
+  }
+
+  void _onInternetConnected() {
+    isNetworkAvailable.value = true;
+    logger.i('Internet connection restored');
+
+    if (_isShowingNoInternetScreen && Get.currentRoute == AppRoutes.noInternetConnectionScr) {
+      _isShowingNoInternetScreen = false;
+      Get.back();
+    }
+  }
+
+  Future<bool> checkConnectivity({bool checkOnly = false}) async {
+    try {
+      final hasInternet = await InternetConnection().hasInternetAccess;
+
+      if (hasInternet) {
+        isNetworkAvailable.value = true;
+        logger.i('Internet connection available');
+
+        if (checkOnly && _isShowingNoInternetScreen) {
+          _isShowingNoInternetScreen = false;
+          Get.back();
+        }
+        return true;
+      } else {
+        isNetworkAvailable.value = false;
+        logger.w('No internet connection');
+
+        if (!checkOnly && !_isShowingNoInternetScreen) {
+          _isShowingNoInternetScreen = true;
+          Get.toNamed(AppRoutes.noInternetConnectionScr);
+        }
+        return false;
+      }
+    } catch (e) {
+      logger.e('Error checking connectivity: $e');
+      return false;
+    }
+  }
+
   Future<void> redirect() async {
     try {
+      final hasInternet = await checkConnectivity();
+
+      if (!hasInternet) {
+        logger.w('No internet during redirect, showing no internet screen');
+        return;
+      }
+
       final isFirstStart = await prefs.isFirstStart();
       userModel.value = await prefs.fetchUser();
 
       if (isFirstStart) {
-        // First install → Onboarding
         Get.offAllNamed(AppRoutes.onBoardingScr);
       } else if (userModel().id == 0) {
-        // Not logged in
         Get.offAllNamed(AppRoutes.loginScr);
       } else if (userModel().isOnboardingComplete == 0) {
-        // Logged in but profile setup incomplete
         Get.offAllNamed(AppRoutes.profileSetupFlowScr);
       } else {
-        // Logged in & completed everything
         Get.offAllNamed(AppRoutes.bottomNavigationScr);
-
         connectSocket.initialize();
       }
     } catch (e, s) {
@@ -141,15 +214,6 @@ class _InitService {
     }
   }
 
-  /*Future<void> logout() async {
-    prefs.removeUser();
-    addFcmTokenApi(isLogout: true);
-    prefs.fetchUser();
-    Get.offAllNamed(AppRoutes.loginScr);
-    CustomToastMessage.showToast(StrConst.successLogout.tr, ToastType.success);
-    logger.i('logout user: ${userModel.toJson()}');
-  }
-*/
   Future<void> getUserDetails() async {
     try {
       final response = await userRepo.getUserById(userId: userModel().id);
@@ -160,7 +224,6 @@ class _InitService {
         user.userAuth?.apikey = app.userModel().userAuth?.apikey ?? '';
         user.userAuth?.token = app.userModel().userAuth?.token ?? '';
         app.setUser = user;
-        // prefs.getNotificationPerf();
       } else {
         throw response.message;
       }
@@ -170,15 +233,14 @@ class _InitService {
     }
   }
 
-  /// Retrieves package information
   Future<void> _getPackageInfo() async {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
       _versionName = '${packageInfo.version}+${packageInfo.buildNumber}';
       logger.i(
         'Package Info - App: ${packageInfo.appName}, '
-        'Package: ${packageInfo.packageName}, '
-        'Version: $_versionName',
+            'Package: ${packageInfo.packageName}, '
+            'Version: $_versionName',
       );
     } catch (e, stackTrace) {
       logger.e('Failed to get package info: $e', stackTrace);
@@ -186,7 +248,6 @@ class _InitService {
     }
   }
 
-  /// Retrieves device information
   Future<void> _getDeviceInfo() async {
     try {
       final deviceInfoPlugin = DeviceInfoPlugin();
@@ -234,6 +295,7 @@ class _InitService {
 
     return major * 10000 + minor * 100 + patch;
   }
+
   Future<void> logout() async {
     try {
       await addFcmTokenApi(isLogout: true);
@@ -254,25 +316,22 @@ class _InitService {
 
   Future<void> addFcmTokenApi({bool isLogout = false}) async {
     try {
-      // String? fcmToken;
+      String fcmToken = '0';
+      if (!isLogout) {
+        fcmToken = await FirebaseMessaging.instance.getToken() ?? '0';
+      }
 
-    String fcmToken = '0';
-    if (!isLogout) {
-    fcmToken = await FirebaseMessaging.instance.getToken() ?? '0';
+      if (fcmToken.isEmpty || fcmToken == '0') {
+        logger.w('FCM token not available.');
+        return;
+      }
 
-      } else {
-
-        if (fcmToken == null || fcmToken.isEmpty) {
-          logger.w('FCM token not available. Will register via onTokenRefresh listener.');
-          return;
-        }
-
-        if (_lastRegisteredToken == fcmToken &&
-            _lastRegistrationTime != null &&
-            DateTime.now().difference(_lastRegistrationTime!) < const Duration(seconds: 10)) {
-          logger.i('FCM token already registered recently, skipping...');
-          return;
-        }
+      if (!isLogout &&
+          _lastRegisteredToken == fcmToken &&
+          _lastRegistrationTime != null &&
+          DateTime.now().difference(_lastRegistrationTime!) < const Duration(seconds: 10)) {
+        logger.i('FCM token already registered recently, skipping...');
+        return;
       }
 
       await registerTokenWithBackend(fcmToken, isLogout: isLogout);
@@ -281,7 +340,6 @@ class _InitService {
         _lastRegisteredToken = fcmToken;
         _lastRegistrationTime = DateTime.now();
       }
-
     } catch (e, stackTrace) {
       if (e.toString().contains('SERVICE_NOT_AVAILABLE')) {
         logger.w('Google Play Services unavailable.');
@@ -310,8 +368,6 @@ class _InitService {
         isIosNtfVrnCnt = getDifference(
           versionValue: iosDeviceInfo.systemVersion.toString(),
         );
-        logger.d('iOS version: ${iosDeviceInfo.systemVersion}');
-        logger.d('isIosNtfVrnCnt: $isIosNtfVrnCnt');
       }
 
       Map<String, dynamic> body = {
@@ -336,46 +392,6 @@ class _InitService {
       logger.e('Backend ${isLogout ? 'unregistration' : 'registration'} failed: $e', stackTrace);
     }
   }
-  Future<void> _registerTokenWithBackend(String fcmToken) async {
-    try {
-      logger.w('Registering FCM TOKEN ====> $fcmToken');
-
-      String id = '';
-      if (Platform.isAndroid) {
-        final androidInfo = await DeviceInfoPlugin().androidInfo;
-        id = androidInfo.id;
-      } else {
-        final iosDeviceInfo = await DeviceInfoPlugin().iosInfo;
-        id = iosDeviceInfo.identifierForVendor ?? '';
-        isIosNtfVrnCnt = getDifference(
-          versionValue: iosDeviceInfo.systemVersion.toString(),
-        );
-        logger.d('iOS version: ${iosDeviceInfo.systemVersion}');
-        logger.d('isIosNtfVrnCnt: $isIosNtfVrnCnt');
-      }
-
-      Map<String, dynamic> body = {
-        'device_type': Platform.operatingSystem,
-        'fcm_token': fcmToken,
-        'device_id': id,
-      };
-
-      final response = await apiService.post(
-        url: UrlConst.registerFcmToken,
-        body: body,
-      );
-
-      ApiResponse res = ApiResponse.fromJson(response.data);
-
-      if (!res.isSuccess) {
-        throw res.message;
-      }
-
-      logger.i('FCM token registered successfully');
-    } catch (e, stackTrace) {
-      logger.e('Backend registration failed: $e', stackTrace);
-    }
-  }
 
   Future<void> loadUserInterests() async {
     try {
@@ -387,9 +403,7 @@ class _InitService {
         );
 
         userInterestsList.value = interests;
-        // loadStates(countries.first.id);
-
-        logger.i('Interests list loaded: ${countryList.length}');
+        logger.i('Interests list loaded: ${userInterestsList.length}');
       }
     } catch (e, stackTrace) {
       logger.e('Error loading interests list: $e', stackTrace);
@@ -406,8 +420,6 @@ class _InitService {
         );
 
         countryList.value = countries;
-        // loadStates(countries.first.id);
-
         logger.i('Country list loaded: ${countryList.length}');
       }
     } catch (e, stackTrace) {

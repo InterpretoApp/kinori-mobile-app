@@ -127,6 +127,9 @@ dependencies:
   socket_io_client: ^3.1.4
   emoji_picker_flutter: ^4.4.0
   video_player: ^2.10.1
+  connectivity_plus: ^7.0.0
+  internet_connection_checker_plus: ^2.9.1+2
+  lottie: ^3.3.2
 
 
 #  app_boilerplate:

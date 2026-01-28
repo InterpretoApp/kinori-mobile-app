@@ -65,9 +65,15 @@ class ChatRoomScr extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 20,
-                        backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                        backgroundColor: AppColors.greyColor.withValues(
+                          alpha: 0.2,
+                        ),
                         child: c.chat.profileImage.isEmpty
-                            ? Icon(Icons.person, size: 24, color: AppColors.greyColor)
+                            ? Icon(
+                                Icons.person,
+                                size: 24,
+                                color: AppColors.greyColor,
+                              )
                             : null,
                         backgroundImage: c.chat.profileImage.isNotEmpty
                             ? NetworkImage(imageUrl)
@@ -84,15 +90,12 @@ class ChatRoomScr extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: AppColors.greenColor,
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 2,
-                              ),
+                              border: Border.all(color: Colors.white, width: 2),
                             ),
                           ),
                         ),
                     ],
-                  )
+                  ),
                 ],
               ),
               SvgIconComponent(
@@ -126,7 +129,8 @@ class ChatRoomScr extends StatelessWidget {
                       controller: c.scrollController,
                       reverse: true,
                       padding: EdgeInsets.symmetric(vertical: 10),
-                      itemCount: c.messages.length + (c.isLoading.value ? 1 : 0),
+                      itemCount:
+                          c.messages.length + (c.isLoading.value ? 1 : 0),
                       itemBuilder: (context, index) {
                         if (c.isLoading.value && index == c.messages.length) {
                           return Center(
@@ -161,7 +165,11 @@ class ChatRoomScr extends StatelessWidget {
                           isMe: isMe,
                           status: messageStatus,
                           onMediaTap: msg.fileUrl != null
-                              ? () => _showFullMedia(context, msg.fileUrl!, msg.messageType)
+                              ? () => _showFullMedia(
+                                  context,
+                                  msg.fileUrl!,
+                                  msg.messageType,
+                                )
                               : null,
                         );
                       },
@@ -174,10 +182,19 @@ class ChatRoomScr extends StatelessWidget {
                 children: [
                   Obx(() {
                     if (c.selectedFile.value != null) {
-                      final isVideo = c.selectedFile.value!.path.toLowerCase().endsWith('.mp4') ||
-                          c.selectedFile.value!.path.toLowerCase().endsWith('.mov') ||
-                          c.selectedFile.value!.path.toLowerCase().endsWith('.avi') ||
-                          c.selectedFile.value!.path.toLowerCase().endsWith('.mkv');
+                      final isVideo =
+                          c.selectedFile.value!.path.toLowerCase().endsWith(
+                            '.mp4',
+                          ) ||
+                          c.selectedFile.value!.path.toLowerCase().endsWith(
+                            '.mov',
+                          ) ||
+                          c.selectedFile.value!.path.toLowerCase().endsWith(
+                            '.avi',
+                          ) ||
+                          c.selectedFile.value!.path.toLowerCase().endsWith(
+                            '.mkv',
+                          );
 
                       return Container(
                         margin: EdgeInsets.only(bottom: 8),
@@ -192,21 +209,21 @@ class ChatRoomScr extends StatelessWidget {
                               borderRadius: BorderRadius.circular(4),
                               child: isVideo
                                   ? Container(
-                                width: 60,
-                                height: 60,
-                                color: Colors.black,
-                                child: Icon(
-                                  Icons.videocam,
-                                  color: Colors.white,
-                                  size: 30,
-                                ),
-                              )
+                                      width: 60,
+                                      height: 60,
+                                      color: Colors.black,
+                                      child: Icon(
+                                        Icons.videocam,
+                                        color: Colors.white,
+                                        size: 30,
+                                      ),
+                                    )
                                   : Image.file(
-                                c.selectedFile.value!,
-                                width: 60,
-                                height: 60,
-                                fit: BoxFit.cover,
-                              ),
+                                      c.selectedFile.value!,
+                                      width: 60,
+                                      height: 60,
+                                      fit: BoxFit.cover,
+                                    ),
                             ),
                             SizedBox(width: 8),
                             Expanded(
@@ -217,7 +234,10 @@ class ChatRoomScr extends StatelessWidget {
                             ),
                             IconButton(
                               onPressed: c.clearSelectedFile,
-                              icon: Icon(Icons.close, color: AppColors.primaryColor),
+                              icon: Icon(
+                                Icons.close,
+                                color: AppColors.primaryColor,
+                              ),
                             ),
                           ],
                         ),
@@ -226,40 +246,11 @@ class ChatRoomScr extends StatelessWidget {
                     return SizedBox.shrink();
                   }),
 
-                ChatSuggestionChips(
-                  suggestions: [
-                    StrConst.chatHi.tr,
-                    StrConst.chatWhereAreYouFrom.tr,
-                    StrConst.chatLetsConnect.tr
-                  ],
-                  onTap: c.onSuggestionTap,
-                ),
-                10.h.verticalSpace,
-                Row(
-                  children: [
-                    Expanded(
-                      child: ChatInputBar(
-                        controller: c.messageController,
-                        focusNode: c.messageFocusNode,
-                        onAdd: c.onAttachmentTap,
-                        onEmoji: c.onEmojiTap,
-                      ),
-                    ),
-                    8.w.horizontalSpace,
-                    SendButton(
-                      onTap: c.sendMessage,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ).paddingSymmetric(horizontal: 20.w, vertical: 20.h),
                   ChatSuggestionChips(
-                    suggestions: const [
-                      "Hi!",
-                      "Where are you from exactly?",
-                      "Let's connect!",
+                    suggestions: [
+                      StrConst.chatHi.tr,
+                      StrConst.chatWhereAreYouFrom.tr,
+                      StrConst.chatLetsConnect.tr,
                     ],
                     onTap: c.onSuggestionTap,
                   ),
@@ -275,9 +266,7 @@ class ChatRoomScr extends StatelessWidget {
                         ),
                       ),
                       8.w.horizontalSpace,
-                      SendButton(
-                        onTap: c.sendMessage,
-                      ),
+                      SendButton(onTap: c.sendMessage),
                     ],
                   ),
                   Obx(() {
@@ -300,7 +289,8 @@ class ChatRoomScr extends StatelessWidget {
         ? mediaUrl
         : '${UrlConst.imageBaseUrl}$mediaUrl';
 
-    final isVideo = mediaUrl.toLowerCase().endsWith('.mp4') ||
+    final isVideo =
+        mediaUrl.toLowerCase().endsWith('.mp4') ||
         mediaUrl.toLowerCase().endsWith('.mov') ||
         mediaUrl.toLowerCase().endsWith('.avi') ||
         mediaUrl.toLowerCase().endsWith('.mkv');
@@ -368,7 +358,9 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
 
   Future<void> _initializeVideo() async {
     try {
-      _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
+      _controller = VideoPlayerController.networkUrl(
+        Uri.parse(widget.videoUrl),
+      );
       await _controller.initialize();
       if (mounted) {
         setState(() {
@@ -432,127 +424,143 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
         color: Colors.black,
         child: _hasError
             ? Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.error_outline, color: Colors.white, size: 60),
-              SizedBox(height: 16),
-              Text(
-                'Failed to load video',
-                style: TextStyle(color: Colors.white, fontSize: 16),
-              ),
-            ],
-          ),
-        )
-            : Stack(
-          children: [
-            Center(
-              child: _isInitialized
-                  ? AspectRatio(
-                aspectRatio: _controller.value.aspectRatio,
-                child: VideoPlayer(_controller),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error_outline, color: Colors.white, size: 60),
+                    SizedBox(height: 16),
+                    Text(
+                      'Failed to load video',
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
+                  ],
+                ),
               )
-                  : CircularProgressIndicator(color: AppColors.primaryColor),
-            ),
-            if (_isInitialized && _showControls)
-              Center(
-                child: GestureDetector(
-                  onTap: _togglePlayPause,
-                  child: Container(
-                    padding: EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.5),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      _controller.value.isPlaying
-                          ? Icons.pause
-                          : Icons.play_arrow,
-                      color: Colors.white,
-                      size: 50,
-                    ),
+            : Stack(
+                children: [
+                  Center(
+                    child: _isInitialized
+                        ? AspectRatio(
+                            aspectRatio: _controller.value.aspectRatio,
+                            child: VideoPlayer(_controller),
+                          )
+                        : CircularProgressIndicator(
+                            color: AppColors.primaryColor,
+                          ),
                   ),
-                ),
-              ),
-            if (_isInitialized && _showControls)
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.black.withOpacity(0.8),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SliderTheme(
-                        data: SliderThemeData(
-                          trackHeight: 3,
-                          thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
-                          overlayShape: RoundSliderOverlayShape(overlayRadius: 12),
-                          activeTrackColor: AppColors.primaryColor,
-                          inactiveTrackColor: Colors.white.withOpacity(0.3),
-                          thumbColor: AppColors.primaryColor,
-                          overlayColor: AppColors.primaryColor.withOpacity(0.3),
-                        ),
-                        child: Slider(
-                          value: _controller.value.position.inSeconds.toDouble(),
-                          min: 0,
-                          max: _controller.value.duration.inSeconds.toDouble(),
-                          onChanged: (value) {
-                            _controller.seekTo(Duration(seconds: value.toInt()));
-                          },
+                  if (_isInitialized && _showControls)
+                    Center(
+                      child: GestureDetector(
+                        onTap: _togglePlayPause,
+                        child: Container(
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            _controller.value.isPlaying
+                                ? Icons.pause
+                                : Icons.play_arrow,
+                            color: Colors.white,
+                            size: 50,
+                          ),
                         ),
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            _formatDuration(_controller.value.position),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
+                    ),
+                  if (_isInitialized && _showControls)
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [
+                              Colors.black.withOpacity(0.8),
+                              Colors.transparent,
+                            ],
                           ),
-                          Text(
-                            _formatDuration(_controller.value.duration),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SliderTheme(
+                              data: SliderThemeData(
+                                trackHeight: 3,
+                                thumbShape: RoundSliderThumbShape(
+                                  enabledThumbRadius: 6,
+                                ),
+                                overlayShape: RoundSliderOverlayShape(
+                                  overlayRadius: 12,
+                                ),
+                                activeTrackColor: AppColors.primaryColor,
+                                inactiveTrackColor: Colors.white.withOpacity(
+                                  0.3,
+                                ),
+                                thumbColor: AppColors.primaryColor,
+                                overlayColor: AppColors.primaryColor
+                                    .withOpacity(0.3),
+                              ),
+                              child: Slider(
+                                value: _controller.value.position.inSeconds
+                                    .toDouble(),
+                                min: 0,
+                                max: _controller.value.duration.inSeconds
+                                    .toDouble(),
+                                onChanged: (value) {
+                                  _controller.seekTo(
+                                    Duration(seconds: value.toInt()),
+                                  );
+                                },
+                              ),
                             ),
-                          ),
-                        ],
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _formatDuration(_controller.value.position),
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                Text(
+                                  _formatDuration(_controller.value.duration),
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
+                  Positioned(
+                    top: 40,
+                    right: 20,
+                    child: GestureDetector(
+                      onTap: () => Get.back(),
+                      child: Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.5),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.close, color: Colors.white, size: 30),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            Positioned(
-              top: 40,
-              right: 20,
-              child: GestureDetector(
-                onTap: () => Get.back(),
-                child: Container(
-                  padding: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.5),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.close, color: Colors.white, size: 30),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -609,7 +617,7 @@ class ChatInputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-     padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
         color: AppColors.primaryColor.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(10),
@@ -633,14 +641,18 @@ class ChatInputBar extends StatelessWidget {
             child: Container(
               width: 18,
               height: 18,
-              decoration:  BoxDecoration(
-                color: Get.isDarkMode? AppColors.warmColor: AppColors.primaryColor,
+              decoration: BoxDecoration(
+                color: Get.isDarkMode
+                    ? AppColors.warmColor
+                    : AppColors.primaryColor,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.add,
                 size: 14,
-                color:Get.isDarkMode? AppColors.secondaryColor: AppColors.whiteColor.withValues(alpha: 0.7),
+                color: Get.isDarkMode
+                    ? AppColors.secondaryColor
+                    : AppColors.whiteColor.withValues(alpha: 0.7),
               ),
             ),
           ),
@@ -652,7 +664,9 @@ class ChatInputBar extends StatelessWidget {
             onTap: onEmoji,
             child: Icon(
               Icons.emoji_emotions,
-              color: Get.isDarkMode? AppColors.warmColor:AppColors.primaryColor,
+              color: Get.isDarkMode
+                  ? AppColors.warmColor
+                  : AppColors.primaryColor,
               size: 22,
             ),
           ),
@@ -660,10 +674,7 @@ class ChatInputBar extends StatelessWidget {
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           filled: false,
-          contentPadding: EdgeInsets.symmetric(
-            vertical: 10.h,
-            horizontal: 4.w,
-          ),
+          contentPadding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
         ),
         style: context.textTheme.labelLarge,
       ),
@@ -691,7 +702,7 @@ class SendButton extends StatelessWidget {
         ),
         child: SvgIconComponent(
           icon: AppAssets.messageSendIcon,
-          color:Get.isDarkMode? AppColors.warmColor: AppColors.primaryColor,
+          color: Get.isDarkMode ? AppColors.warmColor : AppColors.primaryColor,
           height: 20,
           width: 20,
         ),
