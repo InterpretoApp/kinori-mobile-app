@@ -205,10 +205,10 @@ class ChatRoomScr extends StatelessWidget {
                 }),
 
                 ChatSuggestionChips(
-                  suggestions: const [
-                    "Hi!",
-                    "Where are you from exactly?",
-                    "Let's connect!",
+                  suggestions: [
+                    StrConst.chatHi.tr,
+                    StrConst.chatWhereAreYouFrom.tr,
+                    StrConst.chatLetsConnect.tr
                   ],
                   onTap: c.onSuggestionTap,
                 ),
@@ -324,7 +324,7 @@ class ChatInputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+     padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
         color: AppColors.primaryColor.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(10),
@@ -348,14 +348,14 @@ class ChatInputBar extends StatelessWidget {
             child: Container(
               width: 18,
               height: 18,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryColor,
+              decoration:  BoxDecoration(
+                color: Get.isDarkMode? AppColors.warmColor: AppColors.primaryColor,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.add,
                 size: 14,
-                color: AppColors.whiteColor.withValues(alpha: 0.7),
+                color:Get.isDarkMode? AppColors.secondaryColor: AppColors.whiteColor.withValues(alpha: 0.7),
               ),
             ),
           ),
@@ -367,7 +367,7 @@ class ChatInputBar extends StatelessWidget {
             onTap: onEmoji,
             child: Icon(
               Icons.emoji_emotions,
-              color: AppColors.primaryColor,
+              color: Get.isDarkMode? AppColors.warmColor:AppColors.primaryColor,
               size: 22,
             ),
           ),
@@ -397,8 +397,8 @@ class SendButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        width: 48,
-        height: 48,
+        width: 45,
+        height: 45,
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.primaryColor.withValues(alpha: 0.15),
@@ -406,7 +406,7 @@ class SendButton extends StatelessWidget {
         ),
         child: SvgIconComponent(
           icon: AppAssets.messageSendIcon,
-          color: AppColors.primaryColor,
+          color:Get.isDarkMode? AppColors.warmColor: AppColors.primaryColor,
           height: 20,
           width: 20,
         ),

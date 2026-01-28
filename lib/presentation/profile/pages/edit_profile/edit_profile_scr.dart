@@ -68,7 +68,7 @@ class EditProfileScr extends StatelessWidget {
                               /// Placeholder
                               return CircleAvatar(
                                 radius: 80.r,
-                                backgroundColor: AppColors.subtitleColor,
+                                backgroundColor: AppColors.primaryLight.withValues(alpha: 0.4),
                                 child: Image.asset(
                                   AppAssets.profilePlaceholderImg,
                                 ),

@@ -35,13 +35,8 @@ class HomeScr extends StatelessWidget {
           final isMapView = c.viewType.value == 1;
           return Column(
             children: [
-              if (!isMapView) ...[
                 TopBar().paddingSymmetric(horizontal: 20),
                 15.h.verticalSpace,
-              ],
-
-              // FILTER CHIPS (hide in map view)
-              if (!isMapView) ...[
                 FilterChips(
                   options: c.filterOptions,
                   selectedIndex: c.selectedFilter.value,
@@ -50,7 +45,6 @@ class HomeScr extends StatelessWidget {
                   },
                 ).paddingSymmetric(horizontal: 20),
                 15.h.verticalSpace,
-              ],
 
               // TABS (ALWAYS visible)
               ViewTabs().paddingSymmetric(horizontal: 20),
@@ -90,27 +84,47 @@ class TopBar extends StatelessWidget {
               : AppAssets.appNameLogoImg,
           height: 32.h,
         ),
-        GestureDetector(
-          onTap: () {
-            Get.toNamed(AppRoutes.notificationScr);
-          },
-          child: Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: Theme
-                  .of(context)
-                  .brightness == Brightness.light
-                  ? AppColors.primaryColor
-                  : AppColors.warmColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+        Row(
+          children: [
+            GestureDetector(
+              onTap: () {
+                Get.toNamed(AppRoutes.notificationScr);
+              },
+              child: Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: Theme
+                      .of(context)
+                      .brightness == Brightness.light
+                      ? AppColors.primaryColor
+                      : AppColors.warmColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: SvgIconComponent(
+                  icon: AppAssets.notificationBellIcon,
+                  color: AppColors.svgIconForegroundColor,
+                  height: 18,
+                  width: 18,
+                ),
+              ),
             ),
-            child: SvgIconComponent(
-              icon: AppAssets.notificationBellIcon,
-              color: AppColors.svgIconForegroundColor,
-              height: 18,
-              width: 18,
+            15.w.horizontalSpace,
+            GestureDetector(
+              onTap: () {
+                Get.bottomSheet(
+                  const FilterBottomSheet(),
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                );
+              },
+              child: SvgIconComponent(
+                icon: AppAssets.filterIcon,
+                height: 25,
+                width: 25,
+                color: AppColors.svgIconColor,
+              ),
             ),
-          ),
+          ],
         ),
       ],
     );
@@ -658,6 +672,7 @@ class _ActionButtonsMap extends StatelessWidget {
     });
   }
 }
+
 class MapViewContent extends StatelessWidget {
   const MapViewContent({super.key});
 
@@ -688,21 +703,6 @@ class MapViewContent extends StatelessWidget {
                   ],
                 );
               }),
-            ),
-            GestureDetector(
-              onTap: () {
-                Get.bottomSheet(
-                  const FilterBottomSheet(),
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                );
-              },
-              child: SvgIconComponent(
-                icon: AppAssets.filterIcon,
-                height: 25,
-                width: 25,
-                color: AppColors.svgIconColor,
-              ),
             ),
           ],
         ).paddingSymmetric(horizontal: 10.w),

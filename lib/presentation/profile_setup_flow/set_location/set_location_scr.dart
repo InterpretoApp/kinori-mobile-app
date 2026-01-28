@@ -360,7 +360,7 @@ class _LocationSearchSheetState extends State<LocationSearchSheet> {
                 ),
               ),
               debounceTime: 500,
-              countries: const ["in"],
+             // countries: const ["in"],
               isLatLngRequired: true,
               getPlaceDetailWithLatLng: (Prediction prediction) {
                 debugPrint("Place selected detail: ${prediction.description}");
@@ -461,19 +461,6 @@ class RadiusSelector extends StatelessWidget {
             isSelected: selectedIndex == index,
             onTap: () => onChanged(index),
             verticalPadding: 4.h,
-          );
-        },
-      ),
-    );
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: List.generate(
-        options.length,
-            (index) {
-          return MapChip(
-            label: options[index],
-            isSelected: selectedIndex == index,
-            onTap: () => onChanged(index),
           );
         },
       ),
