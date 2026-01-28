@@ -235,23 +235,23 @@ class ChatRoomCtrl extends GetxController {
       Container(
         padding: EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Get.isDarkMode ? Colors.grey[900] : Colors.white,
+          color: AppColors.warmColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.photo_library, color: Colors.blue),
-              title: Text('Choose from Gallery'),
+              leading: Icon(Icons.photo_library, color: AppColors.secondaryColor),
+              title: Text('Choose from Gallery', style: Get.context!.textTheme.titleSmall?.copyWith(color: AppColors.secondaryColor),),
               onTap: () {
                 Get.back();
                 pickImage();
               },
             ),
             ListTile(
-              leading: Icon(Icons.camera_alt, color: Colors.green),
-              title: Text('Take Photo'),
+              leading: Icon(Icons.camera_alt, color: AppColors.secondaryColor),
+              title: Text('Take Photo',style: Get.context!.textTheme.titleSmall?.copyWith(color: AppColors.secondaryColor),),
               onTap: () {
                 Get.back();
                 takePhoto();

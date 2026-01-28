@@ -83,7 +83,7 @@ class SetupProfileScr extends StatelessWidget {
                               } else {
                                 return CircleAvatar(
                                   radius: 80.r,
-                                  backgroundColor: AppColors.subtitleColor,
+                                  backgroundColor: AppColors.primaryLight.withValues(alpha: 0.4),
                                   child: Image.asset(
                                     AppAssets.profilePlaceholderImg,
                                   ),

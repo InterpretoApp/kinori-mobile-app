@@ -68,7 +68,8 @@ class SelectCountryScr extends StatelessWidget {
                       return OriginChip(
                         title: chip,
                         isSelected: selected,
-                        onTap: () => c.switchChip(chip),
+                       // onTap: () => c.switchChip(chip),
+                        onTap: (){},
                       );
                     });
                   },

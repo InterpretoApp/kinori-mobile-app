@@ -20,7 +20,7 @@ class SetLocationCtrl extends GetxController {
 
   GoogleMapController? mapController;
 
-  final Rx<LatLng> currentLatLng = const LatLng(28.4595, 77.0266).obs;
+  final Rx<LatLng> currentLatLng = const LatLng(40.7128, -74.0060).obs;
 
   final RxSet<Marker> markers = <Marker>{}.obs;
   BitmapDescriptor? _markerIcon;
@@ -113,7 +113,7 @@ class SetLocationCtrl extends GetxController {
         queryParameters: {
           'input': query,
           'key': _placesApiKey,
-          'components': 'country:in',
+          //'components': 'country:in',
           'types': 'geocode|establishment',
         },
       );

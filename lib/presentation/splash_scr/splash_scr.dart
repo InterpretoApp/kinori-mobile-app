@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/theme/app_themes.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -36,12 +37,28 @@ class SplashScr extends StatelessWidget {
                 child: child,
               );
             },
-            child: Image.asset(
-              app.isDarkMode()
-                  ? AppAssets.appNameLogoDarkImg: AppAssets.appNameLogoImg,
-              height: 200.h,
-              width: 260.w,
-              fit: BoxFit.contain,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                /// Logo
+                Image.asset(
+                  app.isDarkMode()
+                      ? AppAssets.appNameLogoDarkImg
+                      : AppAssets.appNameLogoImg,
+                  height: 100.h,
+                  width: 260.w,
+                  fit: BoxFit.contain,
+                ),
+
+                /// Slogan
+                Text(
+                  'Connect with familiarity',
+                  style: context.textTheme.titleMedium?.copyWith(
+                    color: AppColors.subtitleColor
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
           ),
         ),
@@ -49,3 +66,4 @@ class SplashScr extends StatelessWidget {
     );
   }
 }
+

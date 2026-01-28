@@ -6,6 +6,7 @@ import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/presentation/utils/enums.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:get/get_utils/src/extensions/context_extensions.dart';
 import 'package:video_player/video_player.dart';
 
@@ -65,7 +66,7 @@ class ChatBubble extends StatelessWidget {
             decoration: BoxDecoration(
               color: isMe
                   ? AppColors.primaryColor
-                  : AppColors.whiteColor.withValues(alpha: 0.8),
+                  : Get.isDarkMode?AppColors.whiteColor.withValues(alpha: 0.13) :AppColors.whiteColor.withValues(alpha: 0.8),
               borderRadius: BorderRadius.only(
                 topLeft: const Radius.circular(15),
                 topRight: const Radius.circular(15),
@@ -123,7 +124,7 @@ class ChatBubble extends StatelessWidget {
                     style: context.textTheme.labelLarge?.copyWith(
                       color: isMe
                           ? AppColors.whiteColor
-                          : AppColors.secondaryColor,
+                          : Get.isDarkMode? AppColors.warmColor:AppColors.secondaryColor,
                     ),
                   ),
               ],
