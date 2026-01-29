@@ -48,4 +48,26 @@ class CommunityImpl extends CommunityRepo {
       rethrow;
     }
   }
+
+  @override
+  Future<ApiResponse> getCommunityMembers({
+    required int communityId,
+  }) async {
+    try {
+      final res = await apiService.get(
+        url: UrlConst.getChatRoomMembers,
+        queryParameters: {'room_id': communityId},
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Get community members success: ${apiResponse.data}");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Get community members Error: $e");
+      rethrow;
+    }
+  }
 }

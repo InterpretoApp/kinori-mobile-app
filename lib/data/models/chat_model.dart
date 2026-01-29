@@ -2,6 +2,7 @@ class ChatModel {
   final int roomId;
   final int roomType;
   final String? name;
+  final String? description;
   final String? groupCoverImage;
   final String createdAt;
   final int memberStatus;
@@ -15,11 +16,18 @@ class ChatModel {
   final String senderProfileImg;
   final int unreadCount;
   final bool isSocketConnected;
+  final int isOnlineStatus;
+  final String? lastSeen;
+  final String? hometownCity;
+  final String? birthplaceCity;
+  final String? currentCity;
+  final String? familyCity;
 
   ChatModel({
     required this.roomId,
     required this.roomType,
     this.name,
+    this.description,
     this.groupCoverImage,
     required this.createdAt,
     required this.memberStatus,
@@ -33,6 +41,12 @@ class ChatModel {
     required this.senderProfileImg,
     required this.unreadCount,
     this.isSocketConnected = false,
+    required this.isOnlineStatus,
+    this.lastSeen,
+    this.hometownCity,
+    this.birthplaceCity,
+    this.currentCity,
+    this.familyCity,
   });
 
   factory ChatModel.fromJson(Map<String, dynamic> json, {bool isSocketConnected = false}) {
@@ -40,6 +54,7 @@ class ChatModel {
       roomId: json['room_id'] ?? 0,
       roomType: json['room_type'] ?? 0,
       name: json['name'],
+      description: json['description'],
       groupCoverImage: json['group_cover_image'],
       createdAt: json['created_at'] ?? '',
       memberStatus: json['member_status'] ?? 0,
@@ -53,6 +68,12 @@ class ChatModel {
       senderProfileImg: json['sender_profile_img'] ?? '',
       unreadCount: json['unread_count'] ?? 0,
       isSocketConnected: isSocketConnected,
+      isOnlineStatus: json['is_online'] ?? 0,
+      lastSeen: json['last_seen'],
+      hometownCity: json['hometown_city'],
+      birthplaceCity: json['birthplace_city'],
+      currentCity: json['current_city'],
+      familyCity: json['family_city'],
     );
   }
 
@@ -64,7 +85,21 @@ class ChatModel {
 
   String get profileImage => groupCoverImage ?? senderProfileImg;
 
-  bool get isOnline => isSocketConnected;
+  bool get isOnline => isSocketConnected || isOnlineStatus == 1;
+
+  String get locationText {
+    final from = hometownCity ?? birthplaceCity;
+    final to = currentCity;
+
+    if (from != null && to != null) {
+      return '$from → $to';
+    } else if (from != null) {
+      return from;
+    } else if (to != null) {
+      return to;
+    }
+    return '';
+  }
 
   String get formattedTime {
     try {
@@ -104,6 +139,7 @@ class ChatModel {
     int? roomId,
     int? roomType,
     String? name,
+    String? description,
     String? groupCoverImage,
     String? createdAt,
     int? memberStatus,
@@ -117,11 +153,18 @@ class ChatModel {
     String? senderProfileImg,
     int? unreadCount,
     bool? isSocketConnected,
+    int? isOnlineStatus,
+    String? lastSeen,
+    String? hometownCity,
+    String? birthplaceCity,
+    String? currentCity,
+    String? familyCity,
   }) {
     return ChatModel(
       roomId: roomId ?? this.roomId,
       roomType: roomType ?? this.roomType,
       name: name ?? this.name,
+      description: description ?? this.description,
       groupCoverImage: groupCoverImage ?? this.groupCoverImage,
       createdAt: createdAt ?? this.createdAt,
       memberStatus: memberStatus ?? this.memberStatus,
@@ -135,6 +178,12 @@ class ChatModel {
       senderProfileImg: senderProfileImg ?? this.senderProfileImg,
       unreadCount: unreadCount ?? this.unreadCount,
       isSocketConnected: isSocketConnected ?? this.isSocketConnected,
+      isOnlineStatus: isOnlineStatus ?? this.isOnlineStatus,
+      lastSeen: lastSeen ?? this.lastSeen,
+      hometownCity: hometownCity ?? this.hometownCity,
+      birthplaceCity: birthplaceCity ?? this.birthplaceCity,
+      currentCity: currentCity ?? this.currentCity,
+      familyCity: familyCity ?? this.familyCity,
     );
   }
 }

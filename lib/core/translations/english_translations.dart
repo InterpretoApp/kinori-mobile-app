@@ -217,12 +217,15 @@ class English {
     StrConst.communityTotalMembers: "Total Members",
     StrConst.communityJoinGroup: "Join Group",
     StrConst.communityNoCommunitiesFound: "No communities found",
+    StrConst.communityOwner: "Owner",
+    StrConst.communityOwners: "Owners",
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "Groups",
     StrConst.allGroups: "All Groups",
     StrConst.groupsSearchHint: "Search groups",
     StrConst.groupsNoGroupsFound: "No groups found",
+    StrConst.groupsNoMessagesYet: "No messages yet",
     StrConst.groupMembers: "Members",
     StrConst.groupsCreateNewGroup: "Create a New Group",
     StrConst.groupNameLabel: "Group Name",

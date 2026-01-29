@@ -1,16 +1,3 @@
-/*class CommunityModel {
-  final String image;
-  final String title;
-  final String members;
-  final String description;
-
-  CommunityModel({
-    required this.image,
-    required this.title,
-    required this.members,
-    required this.description,
-  });
-}*/
 class CommunityModel {
   final int communityId;
   final String name;
@@ -19,6 +6,7 @@ class CommunityModel {
   final String autoCriteria;
   final String createdAt;
   final int memberCount;
+  final int isMember;
 
   CommunityModel({
     required this.communityId,
@@ -28,6 +16,7 @@ class CommunityModel {
     required this.autoCriteria,
     required this.createdAt,
     required this.memberCount,
+    required this.isMember,
   });
 
   factory CommunityModel.fromJson(Map<String, dynamic> json) {
@@ -39,6 +28,7 @@ class CommunityModel {
       autoCriteria: json['auto_criteria'] ?? '',
       createdAt: json['created_at'] ?? '',
       memberCount: json['member_count'] ?? 0,
+      isMember: json['is_member'] ?? 0,
     );
   }
 
@@ -49,4 +39,6 @@ class CommunityModel {
   String get members => memberCount.toString();
 
   String get communityDescription => description ?? '';
+
+  bool get isAlreadyMember => isMember == 1;
 }

@@ -211,12 +211,15 @@ class StrConst {
   static const String communityTotalMembers = "community_total_members";
   static const String communityJoinGroup = "community_join_group";
   static const String communityNoCommunitiesFound = "community_no_communities_found";
+  static const String communityOwner = "community_owner";
+  static const String communityOwners = "community_owners";
 
   /* -------------------- GROUPS -------------------- */
   static const String groupsTitle = "groups_title";
   static const String groupsCreateNewGroup = "groups_create_new_group";
   static const String groupsSearchHint = "groups_search_hint";
   static const String groupsNoGroupsFound = "groups_no_groups_found";
+  static const String groupsNoMessagesYet = "groups_no_messages_yet";
   static const String allGroups = "all_groups";
   static const String groupMembers = "group_members";
   static const String groupNameLabel = "group_name";

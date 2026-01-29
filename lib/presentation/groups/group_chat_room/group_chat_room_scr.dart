@@ -7,13 +7,17 @@ import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/presentation/utils/button_component.dart';
 import 'package:flutter_kinori/presentation/utils/common_chip.dart';
+import 'package:flutter_kinori/presentation/utils/loader_view.dart';
 import 'package:flutter_kinori/presentation/utils/main_scaffold.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:video_player/video_player.dart';
+import '../../../core/routes/app_routes.dart';
+import '../../../data/models/community_model.dart';
+import '../../chat/chat_room/chat_bubble.dart';
 import '../../utils/enums.dart';
 import 'group_chat_room_ctrl.dart';
-import 'group_chat_bubble.dart';
 
 class GroupChatRoomScr extends StatelessWidget {
   GroupChatRoomScr({super.key});
@@ -22,249 +26,616 @@ class GroupChatRoomScr extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = c.chat.profileImage.startsWith('http')
-        ? c.chat.profileImage
-        : '${UrlConst.imageBaseUrl}${c.chat.profileImage}';
+    final profileImages = c.chat.groupProfileImages;
 
     return MainScaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                CommonBackButton(),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        c.chat.displayName,
-                        style: context.textTheme.headlineMedium?.copyWith(
-                          fontSize: 18,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        "53 ${StrConst.groupMembers.tr}",
-                        style: context.textTheme.labelMedium?.copyWith(
-                          color: AppColors.subtitleColor,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ).paddingSymmetric(horizontal: 8),
-                ),
-                /*Stack(
-                  children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                      child: c.chat.profileImage.isEmpty
-                          ? Icon(Icons.person, size: 24, color: AppColors.greyColor)
-                          : null,
-                      backgroundImage: c.chat.profileImage.isNotEmpty
-                          ? NetworkImage(imageUrl)
-                          : null,
-                      onBackgroundImageError: (_, __) {},
-                    ),
-                    if (c.chat.isOnline)
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: AppColors.greenColor,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                )*/
-                SizedBox(width: 20)
-              ],
-            ),
-            SvgIconComponent(
-              icon: AppAssets.dividerFullIcon,
-              color: AppColors.dividerColor,
-            ),
+      body: GestureDetector(
+        onTap: () {
+          c.messageFocusNode.unfocus();
+          c.hideEmojiPicker();
+        },
+        child: SafeArea(
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  CommonBackButton(),
+                  SizedBox(width: context.width * 0.05),
 
-            Expanded(
-              child: Obx(() {
-                if (c.isLoading.value && c.messages.isEmpty) {
-                  return Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryColor,
-                    ),
-                  );
-                }
-
-                if (c.messages.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'No messages yet',
-                      style: context.textTheme.bodyMedium,
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: c.refreshMessages,
-                  color: AppColors.primaryColor,
-                  child: ListView.builder(
-                    controller: c.scrollController,
-                    reverse: true,
-                    padding: EdgeInsets.symmetric(vertical: 10),
-                    itemCount: c.messages.length + (c.isLoading.value ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (c.isLoading.value && index == c.messages.length) {
-                        return Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(16),
-                            child: CircularProgressIndicator(
-                              color: AppColors.primaryColor,
-                            ),
-                          ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        final communityModel = CommunityModel(
+                          communityId: c.chat.roomId,
+                          name: c.chat.name ?? '',
+                          description: c.chat.description,
+                          groupCoverImage: c.chat.groupCoverImage,
+                          autoCriteria: '',
+                          createdAt: c.chat.createdAt,
+                          memberCount: c.chat.memberCount ?? 0,
+                          isMember: 1,
                         );
-                      }
 
-                      final msg = c.messages[index];
-                      final isMe = c.isMyMessage(msg.senderId);
-
-                      MessageStatus messageStatus;
-                      if (msg.status == 1) {
-                        messageStatus = MessageStatus.sent;
-                      } else if (msg.status == 2) {
-                        messageStatus = MessageStatus.delivered;
-                      } else if (msg.status == 3) {
-                        messageStatus = MessageStatus.read;
-                      } else {
-                        messageStatus = MessageStatus.sent;
-                      }
-
-                      return GroupChatBubble(
-                        message: msg.content,
-                        fileUrl: msg.fileUrl,
-                        messageType: msg.messageType,
-                        time: msg.formattedTime,
-                        isMe: isMe,
-                        status: messageStatus,
-                        onImageTap: msg.fileUrl != null
-                            ? () => _showFullImage(context, msg.fileUrl!)
-                            : null,
-                      );
-                    },
-                  ),
-                );
-              }),
-            ),
-
-            Column(
-              children: [
-                Obx(() {
-                  if (c.selectedFile.value != null) {
-                    return Container(
-                      margin: EdgeInsets.only(bottom: 8),
-                      padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
+                        Get.toNamed(
+                          AppRoutes.communityDetailScr,
+                          arguments: communityModel,
+                        );
+                      },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: Image.file(
-                              c.selectedFile.value!,
-                              width: 60,
-                              height: 60,
-                              fit: BoxFit.cover,
+                          Text(
+                            c.chat.displayName,
+                            style: context.textTheme.headlineMedium?.copyWith(
+                              fontSize: 18,
                             ),
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Image selected',
-                              style: context.textTheme.bodyMedium,
+                          if (c.chat.membersText.isNotEmpty)
+                            Text(
+                              "${c.chat.membersText} ${StrConst.groupMembers.tr}",
+                              style: context.textTheme.labelMedium?.copyWith(
+                                color: AppColors.subtitleColor,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          IconButton(
-                            onPressed: c.clearSelectedFile,
-                            icon: Icon(Icons.close, color: AppColors.primaryColor),
-                          ),
                         ],
+                      ).paddingSymmetric(horizontal: 8),
+                    ),
+                  ),
+                  SizedBox(width: context.width * 0.05),
+
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => c.showClearChatDialog(),
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Get.isDarkMode
+                                ? AppColors.warmColor.withValues(alpha: 0.1)
+                                : AppColors.greyColor.withValues(alpha: 0.1),
+                          ),
+                          child: Icon(
+                            Icons.more_vert,
+                            color: Get.isDarkMode
+                                ? AppColors.warmColor
+                                : AppColors.secondaryColor,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                      /*SizedBox(width: 8),
+                      SizedBox(
+                        width: 50,
+                        height: 50,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            if (profileImages.isEmpty)
+                              CircleAvatar(
+                                radius: 25,
+                                backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                child: Icon(
+                                  Icons.group,
+                                  size: 30,
+                                  color: AppColors.greyColor,
+                                ),
+                              )
+                            else if (profileImages.length == 1)
+                              CircleAvatar(
+                                radius: 25,
+                                backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                backgroundImage: NetworkImage(
+                                  profileImages[0].startsWith('http')
+                                      ? profileImages[0]
+                                      : '${UrlConst.imageBaseUrl}${profileImages[0]}',
+                                ),
+                                onBackgroundImageError: (_, __) {},
+                              )
+                            else ...[
+                                Positioned(
+                                  left: 0,
+                                  top: 0,
+                                  child: CircleAvatar(
+                                    radius: 20,
+                                    backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                    backgroundImage: NetworkImage(
+                                      profileImages[0].startsWith('http')
+                                          ? profileImages[0]
+                                          : '${UrlConst.imageBaseUrl}${profileImages[0]}',
+                                    ),
+                                    onBackgroundImageError: (_, __) {},
+                                  ),
+                                ),
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: CircleAvatar(
+                                    radius: 20,
+                                    backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                    backgroundImage: NetworkImage(
+                                      profileImages[1].startsWith('http')
+                                          ? profileImages[1]
+                                          : '${UrlConst.imageBaseUrl}${profileImages[1]}',
+                                    ),
+                                    onBackgroundImageError: (_, __) {},
+                                  ),
+                                ),
+                              ],
+                          ],
+                        ),
+                      ),*/
+                    ],
+                  ),
+                ],
+              ),
+              SvgIconComponent(
+                icon: AppAssets.dividerFullIcon,
+                color: AppColors.dividerColor,
+              ),
+              Expanded(
+                child: Obx(() {
+                  if (c.isLoading.value && c.messages.isEmpty) {
+                    return Center(child: LottieLoader(isPrimary: true));
+                  }
+
+                  if (c.messages.isEmpty) {
+                    return Center(
+                      child: Text(
+                        StrConst.noMessagesYet.tr,
+                        style: context.textTheme.bodyMedium,
                       ),
                     );
                   }
-                  return SizedBox.shrink();
-                }),
 
-                ChatSuggestionChips(
-                  suggestions: [
-                    StrConst.chatHi.tr,
-                    StrConst.chatWhereAreYouFrom.tr,
-                    StrConst.chatLetsConnect.tr
-                  ],
-                  onTap: c.onSuggestionTap,
-                ),
-                10.h.verticalSpace,
-                Row(
-                  children: [
-                    Expanded(
-                      child: ChatInputBar(
-                        controller: c.messageController,
-                        focusNode: c.messageFocusNode,
-                        onAdd: c.onAttachmentTap,
-                        onEmoji: c.onEmojiTap,
+                  return RefreshIndicator(
+                    onRefresh: c.refreshMessages,
+                    color: AppColors.primaryColor,
+                    child: ListView.builder(
+                      controller: c.scrollController,
+                      reverse: true,
+                      padding: EdgeInsets.symmetric(vertical: 10),
+                      itemCount: c.messages.length + (c.isLoading.value ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (c.isLoading.value && index == c.messages.length) {
+                          return Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: LottieLoader(isPrimary: true),
+                            ),
+                          );
+                        }
+
+                        final msg = c.messages[index];
+                        final isMe = c.isMyMessage(msg.senderId);
+
+                        MessageStatus messageStatus;
+                        if (msg.status == 1) {
+                          messageStatus = MessageStatus.sent;
+                        } else if (msg.status == 2) {
+                          messageStatus = MessageStatus.delivered;
+                        } else if (msg.status == 3) {
+                          messageStatus = MessageStatus.read;
+                        } else {
+                          messageStatus = MessageStatus.sent;
+                        }
+
+                        return ChatBubble(
+                          message: msg.content,
+                          fileUrl: msg.fileUrl,
+                          messageType: msg.messageType,
+                          time: msg.formattedTime,
+                          isMe: isMe,
+                          status: messageStatus,
+                          isEdited: msg.isEdited,
+                          onMediaTap: msg.fileUrl != null
+                              ? () => _showFullMedia(
+                            context,
+                            msg.fileUrl!,
+                            msg.messageType,
+                          )
+                              : null,
+                          onLongPress: () => c.showMessageOptions(msg),
+                        );
+                      },
+                    ),
+                  );
+                }),
+              ),
+              Column(
+                children: [
+                  Obx(() {
+                    if (c.selectedFile.value != null) {
+                      final isVideo =
+                          c.selectedFile.value!.path.toLowerCase().endsWith('.mp4') ||
+                              c.selectedFile.value!.path.toLowerCase().endsWith('.mov') ||
+                              c.selectedFile.value!.path.toLowerCase().endsWith('.avi') ||
+                              c.selectedFile.value!.path.toLowerCase().endsWith('.mkv');
+
+                      return Container(
+                        margin: EdgeInsets.only(bottom: 8),
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: isVideo
+                                  ? Container(
+                                width: 60,
+                                height: 60,
+                                color: Colors.black,
+                                child: Icon(
+                                  Icons.videocam,
+                                  color: Colors.white,
+                                  size: 30,
+                                ),
+                              )
+                                  : Image.file(
+                                c.selectedFile.value!,
+                                width: 60,
+                                height: 60,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                isVideo ? StrConst.chatVideoSelected.tr : StrConst.chatImageSelected.tr,
+                                style: context.textTheme.bodyMedium,
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: c.clearSelectedFile,
+                              icon: Icon(
+                                Icons.close,
+                                color: AppColors.primaryColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    return SizedBox.shrink();
+                  }),
+                  ChatSuggestionChips(
+                    suggestions: [
+                      StrConst.chatHi.tr,
+                      StrConst.chatWhereAreYouFrom.tr,
+                      StrConst.chatLetsConnect.tr,
+                    ],
+                    onTap: c.onSuggestionTap,
+                  ),
+                  10.h.verticalSpace,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ChatInputBar(
+                          controller: c.messageController,
+                          focusNode: c.messageFocusNode,
+                          onAdd: c.onAttachmentTap,
+                          onEmoji: c.onEmojiTap,
+                        ),
                       ),
-                    ),
-                    8.w.horizontalSpace,
-                    SendButton(
-                      onTap: c.sendMessage,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ).paddingSymmetric(horizontal: 20.w, vertical: 20.h),
+                      8.w.horizontalSpace,
+                      SendButton(onTap: c.sendMessage),
+                    ],
+                  ),
+                  Obx(() {
+                    if (c.isEmojiPickerVisible.value) {
+                      return c.buildEmojiPicker();
+                    }
+                    return SizedBox.shrink();
+                  }),
+                ],
+              ),
+            ],
+          ).paddingSymmetric(horizontal: 20.w, vertical: 20.h),
+        ),
       ),
     );
   }
 
-  void _showFullImage(BuildContext context, String imageUrl) {
-    final fullUrl = imageUrl.startsWith('http')
-        ? imageUrl
-        : '${UrlConst.imageBaseUrl}$imageUrl';
+  void _showFullMedia(BuildContext context, String mediaUrl, int messageType) {
+    final fullUrl = mediaUrl.startsWith('http')
+        ? mediaUrl
+        : '${UrlConst.imageBaseUrl}$mediaUrl';
 
-    Get.dialog(
-      Dialog(
-        backgroundColor: Colors.transparent,
-        child: Stack(
-          children: [
-            Center(
-              child: InteractiveViewer(
-                child: CachedNetworkImage(
-                  imageUrl: fullUrl,
-                  placeholder: (context, url) => CircularProgressIndicator(
-                    color: AppColors.primaryColor,
+    final isVideo = mediaUrl.toLowerCase().endsWith('.mp4') ||
+        mediaUrl.toLowerCase().endsWith('.mov') ||
+        mediaUrl.toLowerCase().endsWith('.avi') ||
+        mediaUrl.toLowerCase().endsWith('.mkv');
+
+    if (isVideo) {
+      Get.dialog(
+        Dialog(
+          backgroundColor: Colors.black,
+          child: FullScreenVideoPlayer(videoUrl: fullUrl),
+        ),
+      );
+    } else {
+      Get.dialog(
+        Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.zero,
+          child: Stack(
+            children: [
+              GestureDetector(
+                onTap: () => Get.back(),
+                child: Container(
+                  color: Colors.black,
+                  child: Center(
+                    child: InteractiveViewer(
+                      child: CachedNetworkImage(
+                        imageUrl: fullUrl,
+                        placeholder: (context, url) => LottieLoader(isPrimary: true),
+                        errorWidget: (context, url, error) =>
+                            Icon(Icons.error, color: Colors.white, size: 50),
+                      ),
+                    ),
                   ),
-                  errorWidget: (context, url, error) => Icon(Icons.error),
                 ),
               ),
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: GestureDetector(
+                      onTap: () => Get.back(),
+                      child: Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.5),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.close, color: Colors.white, size: 24),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+  }
+}
+
+class FullScreenVideoPlayer extends StatefulWidget {
+  final String videoUrl;
+
+  const FullScreenVideoPlayer({super.key, required this.videoUrl});
+
+  @override
+  State<FullScreenVideoPlayer> createState() => _FullScreenVideoPlayerState();
+}
+
+class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
+  late VideoPlayerController _controller;
+  bool _isInitialized = false;
+  bool _showControls = true;
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeVideo();
+  }
+
+  Future<void> _initializeVideo() async {
+    try {
+      _controller = VideoPlayerController.networkUrl(
+        Uri.parse(widget.videoUrl),
+      );
+      await _controller.initialize();
+      if (mounted) {
+        setState(() {
+          _isInitialized = true;
+        });
+        _controller.play();
+        _controller.addListener(() {
+          if (mounted) {
+            setState(() {});
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _hasError = true;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _togglePlayPause() {
+    setState(() {
+      if (_controller.value.isPlaying) {
+        _controller.pause();
+      } else {
+        _controller.play();
+      }
+    });
+  }
+
+  void _toggleControls() {
+    setState(() {
+      _showControls = !_showControls;
+    });
+  }
+
+  String _formatDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final hours = duration.inHours;
+    final minutes = twoDigits(duration.inMinutes.remainder(60));
+    final seconds = twoDigits(duration.inSeconds.remainder(60));
+
+    if (hours > 0) {
+      return '$hours:$minutes:$seconds';
+    }
+    return '$minutes:$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _toggleControls,
+      child: Container(
+        color: Colors.black,
+        child: _hasError
+            ? Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.error_outline, color: Colors.white, size: 60),
+              SizedBox(height: 16),
+              Text(
+                StrConst.chatFailedToLoadVideo.tr,
+                style: TextStyle(color: Colors.white, fontSize: 16),
+              ),
+            ],
+          ),
+        )
+            : Stack(
+          children: [
+            Center(
+              child: _isInitialized
+                  ? AspectRatio(
+                aspectRatio: _controller.value.aspectRatio,
+                child: VideoPlayer(_controller),
+              )
+                  : LottieLoader(isPrimary: true),
             ),
+            if (_isInitialized && _showControls)
+              Center(
+                child: GestureDetector(
+                  onTap: _togglePlayPause,
+                  child: Container(
+                    padding: EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.5),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                      color: Colors.white,
+                      size: 50,
+                    ),
+                  ),
+                ),
+              ),
+            if (_isInitialized && _showControls)
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.8),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SliderTheme(
+                        data: SliderThemeData(
+                          trackHeight: 3,
+                          thumbShape: RoundSliderThumbShape(
+                            enabledThumbRadius: 6,
+                          ),
+                          overlayShape: RoundSliderOverlayShape(
+                            overlayRadius: 12,
+                          ),
+                          activeTrackColor: AppColors.primaryColor,
+                          inactiveTrackColor: Colors.white.withOpacity(0.3),
+                          thumbColor: AppColors.primaryColor,
+                          overlayColor: AppColors.primaryColor.withOpacity(0.3),
+                        ),
+                        child: Slider(
+                          value: _controller.value.position.inSeconds.toDouble(),
+                          min: 0,
+                          max: _controller.value.duration.inSeconds.toDouble(),
+                          onChanged: (value) {
+                            _controller.seekTo(
+                              Duration(seconds: value.toInt()),
+                            );
+                          },
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            _formatDuration(_controller.value.position),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            _formatDuration(_controller.value.duration),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             Positioned(
-              top: 40,
-              right: 20,
-              child: IconButton(
-                icon: Icon(Icons.close, color: Colors.white, size: 30),
-                onPressed: () => Get.back(),
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: GestureDetector(
+                      onTap: () => Get.back(),
+                      child: Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.5),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.close,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
@@ -325,7 +696,7 @@ class ChatInputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-     padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
         color: AppColors.primaryColor.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(10),
@@ -349,14 +720,16 @@ class ChatInputBar extends StatelessWidget {
             child: Container(
               width: 18,
               height: 18,
-              decoration:  BoxDecoration(
-                color: Get.isDarkMode? AppColors.warmColor: AppColors.primaryColor,
+              decoration: BoxDecoration(
+                color: Get.isDarkMode ? AppColors.warmColor : AppColors.primaryColor,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.add,
                 size: 14,
-                color:Get.isDarkMode? AppColors.secondaryColor: AppColors.whiteColor.withValues(alpha: 0.7),
+                color: Get.isDarkMode
+                    ? AppColors.secondaryColor
+                    : AppColors.whiteColor.withValues(alpha: 0.7),
               ),
             ),
           ),
@@ -368,7 +741,7 @@ class ChatInputBar extends StatelessWidget {
             onTap: onEmoji,
             child: Icon(
               Icons.emoji_emotions,
-              color: Get.isDarkMode? AppColors.warmColor:AppColors.primaryColor,
+              color: Get.isDarkMode ? AppColors.warmColor : AppColors.primaryColor,
               size: 22,
             ),
           ),
@@ -376,10 +749,7 @@ class ChatInputBar extends StatelessWidget {
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           filled: false,
-          contentPadding: EdgeInsets.symmetric(
-            vertical: 10.h,
-            horizontal: 4.w,
-          ),
+          contentPadding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
         ),
         style: context.textTheme.labelLarge,
       ),
@@ -407,7 +777,7 @@ class SendButton extends StatelessWidget {
         ),
         child: SvgIconComponent(
           icon: AppAssets.messageSendIcon,
-          color:Get.isDarkMode? AppColors.warmColor: AppColors.primaryColor,
+          color: Get.isDarkMode ? AppColors.warmColor : AppColors.primaryColor,
           height: 20,
           width: 20,
         ),

@@ -58,7 +58,9 @@ class ChatCtrl extends GetxController {
 
         if (messageData is List && messageData.isNotEmpty) {
           final firstMessage = messageData[0];
-          print('📨 Processing new message for room: ${firstMessage['room_id']}');
+          print(
+            '📨 Processing new message for room: ${firstMessage['room_id']}',
+          );
           _handleNewMessage(firstMessage);
         }
       }
@@ -69,7 +71,9 @@ class ChatCtrl extends GetxController {
 
         if (updateData is Map) {
           final castedUpdate = Map<String, dynamic>.from(updateData);
-          print('📖 Processing read update for room: ${castedUpdate['room_id']}');
+          print(
+            '📖 Processing read update for room: ${castedUpdate['room_id']}',
+          );
           _handleRoomReadUpdate(castedUpdate);
         }
       }
@@ -119,7 +123,9 @@ class ChatCtrl extends GetxController {
             ? chat.unreadCount + 1
             : chat.unreadCount;
 
-        print('📊 Old unread: ${chat.unreadCount}, New unread: $newUnreadCount');
+        print(
+          '📊 Old unread: ${chat.unreadCount}, New unread: $newUnreadCount',
+        );
 
         final messageBody = payload['body'] ?? '';
         final isConnected = connectedUserIds.contains(senderId);
@@ -128,6 +134,7 @@ class ChatCtrl extends GetxController {
           roomId: chat.roomId,
           roomType: chat.roomType,
           name: chat.name,
+          description: chat.description,
           groupCoverImage: chat.groupCoverImage,
           createdAt: chat.createdAt,
           memberStatus: chat.memberStatus,
@@ -141,6 +148,12 @@ class ChatCtrl extends GetxController {
           senderProfileImg: payload['sender_profile_img'],
           unreadCount: newUnreadCount,
           isSocketConnected: isConnected,
+          isOnlineStatus: chat.isOnlineStatus,
+          lastSeen: chat.lastSeen,
+          hometownCity: chat.hometownCity,
+          birthplaceCity: chat.birthplaceCity,
+          currentCity: chat.currentCity,
+          familyCity: chat.familyCity,
         );
 
         chatList.removeAt(chatIndex);
@@ -183,6 +196,7 @@ class ChatCtrl extends GetxController {
           roomId: chat.roomId,
           roomType: chat.roomType,
           name: chat.name,
+          description: chat.description,
           groupCoverImage: chat.groupCoverImage,
           createdAt: chat.createdAt,
           memberStatus: chat.memberStatus,
@@ -196,6 +210,12 @@ class ChatCtrl extends GetxController {
           senderProfileImg: messageData['profile_img'],
           unreadCount: newUnreadCount,
           isSocketConnected: isConnected,
+          isOnlineStatus: chat.isOnlineStatus,
+          lastSeen: chat.lastSeen,
+          hometownCity: chat.hometownCity,
+          birthplaceCity: chat.birthplaceCity,
+          currentCity: chat.currentCity,
+          familyCity: chat.familyCity,
         );
 
         chatList.removeAt(chatIndex);
@@ -209,8 +229,7 @@ class ChatCtrl extends GetxController {
       } else {
         fetchChatLists();
       }
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   void _handleRoomReadUpdate(Map<String, dynamic> updateData) {
@@ -231,6 +250,7 @@ class ChatCtrl extends GetxController {
           roomId: chat.roomId,
           roomType: chat.roomType,
           name: chat.name,
+          description: chat.description,
           groupCoverImage: chat.groupCoverImage,
           createdAt: chat.createdAt,
           memberStatus: chat.memberStatus,
@@ -244,6 +264,12 @@ class ChatCtrl extends GetxController {
           senderProfileImg: chat.senderProfileImg,
           unreadCount: 0,
           isSocketConnected: isConnected,
+          isOnlineStatus: chat.isOnlineStatus,
+          lastSeen: chat.lastSeen,
+          hometownCity: chat.hometownCity,
+          birthplaceCity: chat.birthplaceCity,
+          currentCity: chat.currentCity,
+          familyCity: chat.familyCity,
         );
 
         chatList[chatIndex] = updatedChat;
@@ -254,18 +280,14 @@ class ChatCtrl extends GetxController {
 
         filteredChatList.refresh();
       }
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   Future<void> fetchChatLists() async {
     try {
       isLoading.value = true;
 
-      final queryParams = {
-        'skip': 0,
-        'limit': 100,
-      };
+      final queryParams = {'room_type': 1, 'skip': 0, 'limit': 100};
 
       final response = await chatRepo.getChatLists(queryParams: queryParams);
 
@@ -280,10 +302,7 @@ class ChatCtrl extends GetxController {
           filteredChatList.value = chatList;
         }
       } else {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.error,
-        );
+        CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
       CustomToastMessage.showToast(
@@ -300,9 +319,11 @@ class ChatCtrl extends GetxController {
       filteredChatList.value = chatList;
     } else {
       filteredChatList.value = chatList
-          .where((chat) =>
-      chat.displayName.toLowerCase().contains(query.toLowerCase()) ||
-          chat.lastMessage.toLowerCase().contains(query.toLowerCase()))
+          .where(
+            (chat) =>
+                chat.displayName.toLowerCase().contains(query.toLowerCase()) ||
+                chat.lastMessage.toLowerCase().contains(query.toLowerCase()),
+          )
           .toList();
     }
   }

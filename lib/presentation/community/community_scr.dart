@@ -8,6 +8,7 @@ import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/presentation/utils/common_appbar.dart';
 import 'package:get/get.dart';
 
+import '../../core/routes/app_routes.dart';
 import '../../data/models/community_model.dart';
 import '../utils/main_scaffold.dart';
 import '../utils/button_component.dart';
@@ -183,23 +184,29 @@ class CommunityCard extends StatelessWidget {
                 10.h.verticalSpace,
                 Row(
                   children: [
-                    Expanded(
-                      child: GetBuilder<CommunityCtrl>(
-                        builder: (ctrl) => ButtonComponent(
-                          StrConst.communityJoin.tr,
-                          onBtnPressed:
-                              ctrl.joiningCommunityId.value == item.communityId
-                              ? null
-                              : () => ctrl.joinCommunity(item.communityId),
+                    if (!item.isAlreadyMember) ...[
+                      Expanded(
+                        child: GetBuilder<CommunityCtrl>(
+                          builder: (ctrl) => ButtonComponent(
+                            StrConst.communityJoin.tr,
+                            onBtnPressed:
+                            ctrl.joiningCommunityId.value == item.communityId
+                                ? null
+                                : () => ctrl.joinCommunity(item.communityId),
+                          ),
                         ),
                       ),
-                    ),
-                    15.w.horizontalSpace,
+                      15.w.horizontalSpace,
+                    ],
                     Expanded(
                       child: OutlineButtonComponent(
                         btnText: StrConst.communityView.tr,
                         onBtnPressed: () {
-                          Get.to(() => CommunityDetailScr(), arguments: item);
+                          Get.toNamed(
+                            AppRoutes.communityDetailScr,
+                            arguments: item,
+                          );
+
                         },
                       ),
                     ),

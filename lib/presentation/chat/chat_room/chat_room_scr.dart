@@ -52,13 +52,14 @@ class ChatRoomScr extends StatelessWidget {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
-                        Text(
-                          "${StrConst.homeFromLocation.tr} Lagos → ${StrConst.homeNowInLocation.tr} Orlando",
-                          style: context.textTheme.labelMedium?.copyWith(
-                            color: AppColors.subtitleColor,
+                        if (c.chat.locationText.isNotEmpty)
+                          Text(
+                            c.chat.locationText,
+                            style: context.textTheme.labelMedium?.copyWith(
+                              color: AppColors.subtitleColor,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
                       ],
                     ).paddingSymmetric(horizontal: 8),
                   ),

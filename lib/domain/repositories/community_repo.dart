@@ -8,4 +8,8 @@ abstract class CommunityRepo {
   Future<ApiResponse> joinCommunity({
     required int communityId,
   });
+
+  Future<ApiResponse> getCommunityMembers({
+    required int communityId,
+  });
 }

@@ -911,7 +911,7 @@ class ChatRoomCtrl extends GetxController {
                 ),
                 child: Icon(
                   Icons.delete_sweep,
-                  color: Colors.red,
+                  color:AppColors.primaryColor,
                   size: 32,
                 ),
               ),
@@ -972,7 +972,7 @@ class ChatRoomCtrl extends GetxController {
                         clearChatHistory();
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
+                        backgroundColor: AppColors.primaryColor,
                         foregroundColor: AppColors.whiteColor,
                         padding: EdgeInsets.symmetric(vertical: height * 0.015),
                         shape: RoundedRectangleBorder(

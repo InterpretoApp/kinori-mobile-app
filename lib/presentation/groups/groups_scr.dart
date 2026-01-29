@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/presentation/utils/loader_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../core/constants/app_assets.dart';
@@ -30,7 +31,17 @@ class GroupsScr extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
-              onChanged: c.searchChat,
+              controller: c.searchController,
+              onChanged: (value) {
+                if (value.startsWith(' ')) {
+                  c.searchController.text = value.trimLeft();
+                  c.searchController.selection = TextSelection.fromPosition(
+                    TextPosition(offset: c.searchController.text.length),
+                  );
+                  return;
+                }
+                c.searchChat(value);
+              },
               decoration: InputDecoration(
                 hintText: StrConst.groupsSearchHint.tr,
                 hintStyle: context.textTheme.labelSmall?.copyWith(
@@ -65,9 +76,7 @@ class GroupsScr extends StatelessWidget {
               child: Obx(() {
                 if (c.isLoading.value) {
                   return Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryColor,
-                    ),
+                      child: LottieLoader(isPrimary: true)
                   );
                 }
 
@@ -83,56 +92,72 @@ class GroupsScr extends StatelessWidget {
                     itemCount: c.filteredChatList.length,
                     itemBuilder: (context, index) {
                       final chat = c.filteredChatList[index];
-                      final imageUrl = chat.profileImage.startsWith('http')
-                          ? chat.profileImage
-                          : '${UrlConst.imageBaseUrl}${chat.profileImage}';
+                      final profileImages = chat.groupProfileImages;
 
                       return CommonListCard(
                         verticalPadding: 5.h,
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
                           titleAlignment: ListTileTitleAlignment.top,
-                          leading: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              CircleAvatar(
-                                radius: 20,
-                                backgroundColor: AppColors.greyColor.withValues(
-                                  alpha: 0.2,
-                                ),
-                                child: chat.profileImage.isEmpty
-                                    ? Icon(
-                                        Icons.person,
-                                        size: 30,
-                                        color: AppColors.greyColor,
-                                      )
-                                    : null,
-                                backgroundImage: chat.profileImage.isNotEmpty
-                                    ? NetworkImage(imageUrl)
-                                    : null,
-                                onBackgroundImageError: (_, __) {},
-                              ),
-                              Positioned(
-                                bottom: -15,
-                                right: -15,
-                                child: CircleAvatar(
-                                  radius: 20,
-                                  backgroundColor: AppColors.greyColor
-                                      .withValues(alpha: 0.2),
-                                  child: chat.profileImage.isEmpty
-                                      ? Icon(
-                                          Icons.person,
-                                          size: 30,
-                                          color: AppColors.greyColor,
-                                        )
-                                      : null,
-                                  backgroundImage: chat.profileImage.isNotEmpty
-                                      ? NetworkImage(imageUrl)
-                                      : null,
-                                  onBackgroundImageError: (_, __) {},
-                                ),
-                              ),
-                            ],
+                          leading: SizedBox(
+                            width: 50,
+                            height: 50,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                if (profileImages.isEmpty)
+                                  CircleAvatar(
+                                    radius: 25,
+                                    backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                    child: Icon(
+                                      Icons.group,
+                                      size: 30,
+                                      color: AppColors.greyColor,
+                                    ),
+                                  )
+                                else if (profileImages.length == 1)
+                                  CircleAvatar(
+                                    radius: 25,
+                                    backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                    backgroundImage: NetworkImage(
+                                      profileImages[0].startsWith('http')
+                                          ? profileImages[0]
+                                          : '${UrlConst.imageBaseUrl}${profileImages[0]}',
+                                    ),
+                                    onBackgroundImageError: (_, __) {},
+                                  )
+                                else ...[
+                                    Positioned(
+                                      left: 0,
+                                      top: 0,
+                                      child: CircleAvatar(
+                                        radius: 20,
+                                        backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                        backgroundImage: NetworkImage(
+                                          profileImages[0].startsWith('http')
+                                              ? profileImages[0]
+                                              : '${UrlConst.imageBaseUrl}${profileImages[0]}',
+                                        ),
+                                        onBackgroundImageError: (_, __) {},
+                                      ),
+                                    ),
+                                    Positioned(
+                                      right: 0,
+                                      bottom: 0,
+                                      child: CircleAvatar(
+                                        radius: 20,
+                                        backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                        backgroundImage: NetworkImage(
+                                          profileImages[1].startsWith('http')
+                                              ? profileImages[1]
+                                              : '${UrlConst.imageBaseUrl}${profileImages[1]}',
+                                        ),
+                                        onBackgroundImageError: (_, __) {},
+                                      ),
+                                    ),
+                                  ],
+                              ],
+                            ),
                           ),
                           title: Text(
                             chat.displayName,
@@ -141,7 +166,7 @@ class GroupsScr extends StatelessWidget {
                             ),
                           ).paddingOnly(left: 8),
                           subtitle: Text(
-                            chat.lastMessage,
+                            chat.lastMessage ?? StrConst.groupsNoMessagesYet.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.textTheme.titleSmall?.copyWith(
@@ -153,13 +178,14 @@ class GroupsScr extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text(
-                                chat.formattedTime,
-                                style: context.textTheme.labelSmall?.copyWith(
-                                  color: AppColors.subtitleColor,
-                                  fontWeight: FontWeight.w400,
+                              if (chat.formattedTime.isNotEmpty)
+                                Text(
+                                  chat.formattedTime,
+                                  style: context.textTheme.labelSmall?.copyWith(
+                                    color: AppColors.subtitleColor,
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
-                              ),
                               if (chat.unreadCount > 0) ...[
                                 4.h.verticalSpace,
                                 Container(
@@ -177,10 +203,10 @@ class GroupsScr extends StatelessWidget {
                                         : chat.unreadCount.toString(),
                                     style: context.textTheme.labelSmall
                                         ?.copyWith(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 10,
-                                        ),
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 10,
+                                    ),
                                   ),
                                 ),
                               ],
