@@ -37,6 +37,7 @@ class AppAssets {
   static const String verifiedLogoIcon = "$baseIcnPath/verified_logo_icon.svg";
   static const String verifiedProfileIcon = "$baseIcnPath/verified_profile_icon.svg";
   static const String messageSendIcon = "$baseIcnPath/message_send_icon.svg";
+  static const String groupIcon = "$baseIcnPath/group_icon.svg";
 
 
   // Icons Here

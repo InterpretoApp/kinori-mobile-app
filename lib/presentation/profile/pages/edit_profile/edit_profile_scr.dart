@@ -12,6 +12,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/string_constants.dart';
 import '../../../../core/services/init_service.dart';
 import '../../../utils/button_component.dart';
+import '../../../utils/common_appbar.dart';
 import '../../../utils/main_scaffold.dart';
 import '../../../utils/common_chip.dart';
 import '../../../utils/svg_icon_component.dart';
@@ -25,7 +26,7 @@ class EditProfileScr extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MainScaffold(
-      appBar: AppBar(title: const Text('Edit Profile')),
+      appBar: CommonScreenAppBar(title: StrConst.profileEditProfile.tr),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () {

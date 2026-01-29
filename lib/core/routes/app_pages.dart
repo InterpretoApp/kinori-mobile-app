@@ -10,6 +10,10 @@ import 'package:flutter_kinori/presentation/chat/chat_binding.dart';
 import 'package:flutter_kinori/presentation/chat/chat_scr.dart';
 import 'package:flutter_kinori/presentation/community/community_binding.dart';
 import 'package:flutter_kinori/presentation/community/community_detail/community_detail_scr.dart';
+import 'package:flutter_kinori/presentation/groups/create_group/create_group_binding.dart';
+import 'package:flutter_kinori/presentation/groups/create_group/create_group_scr.dart';
+import 'package:flutter_kinori/presentation/groups/group_chat_room/group_chat_room_binding.dart';
+import 'package:flutter_kinori/presentation/groups/group_chat_room/group_chat_room_scr.dart';
 import 'package:flutter_kinori/presentation/groups/groups_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_scr.dart';
@@ -121,6 +125,18 @@ class AppPages {
       page: () => CommunityDetailScr(),
       binding: CommunityBinding(),
       transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.groupChatRoomScr,
+      page: () => GroupChatRoomScr(),
+      binding: GroupChatRoomBinding(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.createGroupScr,
+      page: () => CreateGroupScr(),
+      binding: CreateGroupBinding(),
+      transition: downUp,
     ),
     GetPage(
       name: AppRoutes.editProfileScr,

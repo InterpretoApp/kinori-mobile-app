@@ -1,0 +1,397 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/constants/app_colors.dart';
+import 'package:flutter_kinori/core/constants/string_constants.dart';
+import 'package:flutter_kinori/core/services/init_service.dart';
+import 'package:flutter_kinori/core/services/socket_service.dart';
+import 'package:flutter_kinori/data/models/chat_message_model.dart';
+import 'package:flutter_kinori/data/models/chat_model.dart';
+import 'package:flutter_kinori/domain/repositories/chat_repo.dart';
+import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
+import 'package:flutter_kinori/presentation/utils/toast_view.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+
+class GroupChatRoomCtrl extends GetxController {
+  final ChatRepo chatRepo;
+
+  GroupChatRoomCtrl(this.chatRepo);
+
+  late ChatModel chat;
+
+  RxList<ChatMessageModel> messages = <ChatMessageModel>[].obs;
+  RxBool isLoading = false.obs;
+  RxBool hasMoreMessages = true.obs;
+  RxInt currentSkip = 0.obs;
+  final int pageLimit = 50;
+
+  final TextEditingController messageController = TextEditingController();
+  final ScrollController scrollController = ScrollController();
+  final FocusNode messageFocusNode = FocusNode();
+
+  final ImagePicker _imagePicker = ImagePicker();
+
+  Rx<File?> selectedFile = Rx<File?>(null);
+  RxInt selectedFileType = 0.obs;
+
+  @override
+  void onInit() {
+    chat = Get.arguments as ChatModel;
+    _setupScrollListener();
+    _setupSocketListener();
+    fetchChatMessages();
+
+    connectSocket.joinRoom(chat.roomId);
+
+    super.onInit();
+  }
+
+  @override
+  void onClose() {
+    markRoomAsRead();
+    connectSocket.leaveRoom(chat.roomId);
+
+    messageController.dispose();
+    scrollController.dispose();
+    messageFocusNode.dispose();
+    super.onClose();
+  }
+
+  Future<void> markRoomAsRead() async {
+    if (messages.isEmpty) return;
+
+    try {
+      final lastMessage = messages.first;
+
+      await chatRepo.markRoomAsRead(
+        roomId: chat.roomId,
+        lastMessageId: lastMessage.id,
+      );
+    } catch (e) {
+      // Silent fail - not critical
+    }
+  }
+
+  void _setupScrollListener() {
+    scrollController.addListener(() {
+      if (scrollController.position.pixels >=
+          scrollController.position.maxScrollExtent - 200) {
+        if (!isLoading.value && hasMoreMessages.value) {
+          fetchChatMessages(isPagination: true);
+        }
+      }
+    });
+  }
+
+  void _setupSocketListener() {
+    ever(connectSocket.socketData, (data) {
+      if (data.containsKey('new_message')) {
+        final messageData = data['new_message'];
+
+        if (messageData is List && messageData.isNotEmpty) {
+          final firstMessage = messageData[0];
+
+          if (firstMessage['room_id'] == chat.roomId) {
+            final newMessage = ChatMessageModel.fromJson(firstMessage);
+
+            final exists = messages.any((msg) => msg.id == newMessage.id);
+            if (!exists) {
+              messages.insert(0, newMessage);
+              _scrollToBottom();
+
+              if (!newMessage.isMyMessage(app.userModel.value.id)) {
+                markRoomAsRead();
+              }
+            }
+          }
+        }
+      }
+
+      if (data.containsKey('room_read_update')) {
+        final updateData = data['room_read_update'];
+
+        if (updateData is Map) {
+          final Map<String, dynamic> castedUpdate = Map<String, dynamic>.from(updateData);
+
+          if (castedUpdate['room_id'] == chat.roomId) {
+            _updateMessageStatus(castedUpdate);
+          }
+        }
+      }
+    });
+  }
+
+  void _updateMessageStatus(Map<String, dynamic> updateData) {
+    for (var msg in messages) {
+      if (msg.senderId == app.userModel.value.id) {
+        final index = messages.indexOf(msg);
+        messages[index] = ChatMessageModel(
+          id: msg.id,
+          roomId: msg.roomId,
+          senderId: msg.senderId,
+          messageType: msg.messageType,
+          content: msg.content,
+          fileUrl: msg.fileUrl,
+          replyTo: msg.replyTo,
+          edited: msg.edited,
+          status: 3,
+          createdAt: msg.createdAt,
+          updatedAt: msg.updatedAt,
+          fName: msg.fName,
+          lName: msg.lName,
+          profileImg: msg.profileImg,
+        );
+      }
+    }
+    messages.refresh();
+  }
+
+  Future<void> fetchChatMessages({bool isPagination = false}) async {
+    if (isLoading.value || (!hasMoreMessages.value && isPagination)) return;
+
+    try {
+      isLoading.value = true;
+
+      final queryParams = {
+        'room_id': chat.roomId,
+        'skip': currentSkip.value,
+        'limit': pageLimit,
+      };
+
+      final response = await chatRepo.getChatMessages(queryParams: queryParams);
+
+      if (response.isSuccess && response.data != null) {
+        if (response.data is List) {
+          final List<ChatMessageModel> newMessages = (response.data as List)
+              .map((json) => ChatMessageModel.fromJson(json))
+              .toList();
+
+          if (isPagination) {
+            if (newMessages.isEmpty) {
+              hasMoreMessages.value = false;
+            } else {
+              messages.addAll(newMessages);
+              currentSkip.value += newMessages.length;
+
+              if (newMessages.length < pageLimit) {
+                hasMoreMessages.value = false;
+              }
+            }
+          } else {
+            if (newMessages.isEmpty) {
+              hasMoreMessages.value = false;
+              messages.clear();
+            } else {
+              messages.value = newMessages;
+              currentSkip.value = newMessages.length;
+
+              if (newMessages.length < pageLimit) {
+                hasMoreMessages.value = false;
+              }
+
+              Future.delayed(const Duration(milliseconds: 100), () {
+                _scrollToBottom();
+              });
+            }
+          }
+        }
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  void onSuggestionTap(String text) {
+    messageController.text = text;
+    messageFocusNode.requestFocus();
+  }
+
+  Future<void> onAttachmentTap() async {
+    messageFocusNode.unfocus();
+
+    await Get.bottomSheet(
+      Container(
+        padding: EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppColors.warmColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.photo_library, color: AppColors.secondaryColor),
+              title: Text('Choose from Gallery', style: Get.context!.textTheme.titleSmall?.copyWith(color: AppColors.secondaryColor),),
+              onTap: () {
+                Get.back();
+                pickImage();
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.camera_alt, color: AppColors.secondaryColor),
+              title: Text('Take Photo',style: Get.context!.textTheme.titleSmall?.copyWith(color: AppColors.secondaryColor),),
+              onTap: () {
+                Get.back();
+                takePhoto();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> pickImage() async {
+    try {
+      final XFile? image = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+      );
+
+      if (image != null) {
+        selectedFile.value = File(image.path);
+        selectedFileType.value = 2;
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        'Failed to pick image',
+        ToastType.error,
+      );
+    }
+  }
+
+  Future<void> takePhoto() async {
+    try {
+      final XFile? photo = await _imagePicker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 80,
+      );
+
+      if (photo != null) {
+        selectedFile.value = File(photo.path);
+        selectedFileType.value = 2;
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        'Failed to take photo',
+        ToastType.error,
+      );
+    }
+  }
+
+  void clearSelectedFile() {
+    selectedFile.value = null;
+    selectedFileType.value = 0;
+  }
+
+  void onEmojiTap() {
+    messageFocusNode.unfocus();
+    CustomToastMessage.showToast(
+      'Emoji picker coming soon',
+      ToastType.info,
+    );
+  }
+
+  Future<void> sendMessage() async {
+    final hasText = messageController.text.trim().isNotEmpty;
+    final hasFile = selectedFile.value != null;
+
+    if (!hasText && !hasFile) return;
+
+    final messageContent = messageController.text.trim();
+    messageController.clear();
+
+    final file = selectedFile.value;
+    final fileType = selectedFileType.value;
+    clearSelectedFile();
+
+    try {
+      final messageData = {
+        'content': messageContent,
+        'message_type': hasFile ? fileType : 1,
+      };
+
+      if (chat.roomType == 1) {
+        messageData['room_id'] = chat.roomId;
+      } else {
+        messageData['receiver_id'] = chat.lastSenderId;
+      }
+
+      final tempMessage = ChatMessageModel(
+        id: DateTime.now().millisecondsSinceEpoch,
+        roomId: chat.roomId,
+        senderId: app.userModel.value.id,
+        messageType: hasFile ? fileType : 1,
+        content: messageContent,
+        fileUrl: hasFile ? file!.path : null,
+        edited: 0,
+        status: 0,
+        createdAt: DateTime.now().toIso8601String(),
+        updatedAt: DateTime.now().toIso8601String(),
+        fName: app.userModel.value.fName,
+        lName: app.userModel.value.lName,
+        profileImg: app.userModel.value.profileImg,
+      );
+
+      messages.insert(0, tempMessage);
+      _scrollToBottom();
+
+      final response = await chatRepo.sendMessage(
+        data: messageData,
+        file: file,
+      );
+
+      if (response.isSuccess) {
+        messages.removeWhere((msg) => msg.id == tempMessage.id);
+      } else {
+        messages.removeWhere((msg) => msg.id == tempMessage.id);
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    }
+  }
+
+  Future<void> refreshMessages() async {
+    currentSkip.value = 0;
+    hasMoreMessages.value = true;
+    messages.clear();
+    await fetchChatMessages();
+  }
+
+  void _scrollToBottom() {
+    if (scrollController.hasClients) {
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  bool isMyMessage(int senderId) {
+    return senderId == app.userModel.value.id;
+  }
+}
+
+extension on ChatMessageModel {
+  bool isMyMessage(int userId) {
+    return senderId == userId;
+  }
+}
