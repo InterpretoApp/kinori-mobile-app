@@ -3,6 +3,7 @@ import 'package:flutter_kinori/core/constants/app_assets.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/presentation/chat/chat_ctrl.dart';
 import 'package:flutter_kinori/presentation/chat/chat_scr.dart';
+import 'package:flutter_kinori/presentation/community/community_ctrl.dart';
 import 'package:flutter_kinori/presentation/community/community_scr.dart';
 import 'package:flutter_kinori/presentation/groups/groups_scr.dart';
 import 'package:flutter_kinori/presentation/home/home_scr.dart';
@@ -63,6 +64,10 @@ class BottomNavigationCtrl extends GetxController{
 
     if(bottomIndex.value==1){
       Get.find<ChatCtrl>().fetchChatLists();
+    }
+
+    if(bottomIndex.value==2){
+      Get.find<CommunityCtrl>().fetchRecommendedCommunities();
     }
   }
 }

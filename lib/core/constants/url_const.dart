@@ -48,4 +48,5 @@ class UrlConst {
   // community
 
   static  String getRecommendedCommunities = '$baseUrl/communities/recommended';
+  static  String joinCommunity = '$baseUrl/group/join-request';
 }

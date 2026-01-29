@@ -103,13 +103,15 @@ class ChatScr extends StatelessWidget {
                               CircleAvatar(
                                 radius: 25,
                                 backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                child: chat.profileImage.isEmpty
-                                    ? Icon(Icons.person, size: 30, color: AppColors.greyColor)
-                                    : null,
                                 backgroundImage: chat.profileImage.isNotEmpty
                                     ? NetworkImage(imageUrl)
                                     : null,
-                                onBackgroundImageError: (_, __) {},
+                                onBackgroundImageError: chat.profileImage.isNotEmpty
+                                    ? (_, __) {}
+                                    : null,
+                                child: chat.profileImage.isEmpty
+                                    ? Icon(Icons.person, size: 30, color: AppColors.greyColor)
+                                    : null,
                               ),
                               if (chat.isOnline)
                                 Positioned(
@@ -122,7 +124,7 @@ class ChatScr extends StatelessWidget {
                                       color: AppColors.greenColor,
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: Colors.white,
+                                        color: AppColors.whiteColor,
                                         width: 2,
                                       ),
                                     ),

@@ -1,29 +1,3 @@
-/*import 'package:get/get.dart';
-
-import '../../data/models/community_model.dart';
-
-class CommunityCtrl extends GetxController {
-  final communities = <CommunityModel>[
-    CommunityModel(
-      image:
-      'https://images.unsplash.com/photo-1508057198894-247b23fe5ade',
-      title: 'People from Lagos in Orlando',
-      members: '12,450',
-      description:
-      'Connecting the Indian diaspora across the five boroughs. Share culture, food, and stories.',
-    ),
-    CommunityModel(
-      image:
-      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e',
-      title: 'Brazilians in California',
-      members: '8,900',
-      description:
-      'A community for Brazilians living the California dream, from samba to surfing.',
-    ),
-  ];
-}*/
-
-
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/data/models/community_model.dart';
 import 'package:flutter_kinori/domain/repositories/community_repo.dart';
@@ -40,6 +14,7 @@ class CommunityCtrl extends GetxController {
   RxBool isLoading = false.obs;
   RxInt currentSkip = 0.obs;
   RxBool hasMoreCommunities = true.obs;
+  RxInt joiningCommunityId = 0.obs;
   final int pageLimit = 20;
 
   @override
@@ -64,37 +39,62 @@ class CommunityCtrl extends GetxController {
       );
 
       if (response.isSuccess && response.data != null) {
-        final data = response.data;
+        final List communitiesData = response.data as List;
 
-        if (data is Map && data.containsKey('r')) {
-          final List communitiesData = data['r'] as List;
+        final List<CommunityModel> newCommunities = communitiesData
+            .map((json) => CommunityModel.fromJson(json))
+            .toList();
 
-          final List<CommunityModel> newCommunities = communitiesData
-              .map((json) => CommunityModel.fromJson(json))
-              .toList();
-
-          if (isPagination) {
-            if (newCommunities.isEmpty) {
-              hasMoreCommunities.value = false;
-            } else {
-              communities.addAll(newCommunities);
-              currentSkip.value += newCommunities.length;
-
-              if (newCommunities.length < pageLimit) {
-                hasMoreCommunities.value = false;
-              }
-            }
+        if (isPagination) {
+          if (newCommunities.isEmpty) {
+            hasMoreCommunities.value = false;
           } else {
-            communities.value = newCommunities;
-            currentSkip.value = newCommunities.length;
+            communities.addAll(newCommunities);
+            currentSkip.value += newCommunities.length;
 
-            if (newCommunities.isEmpty) {
-              hasMoreCommunities.value = false;
-            } else if (newCommunities.length < pageLimit) {
+            if (newCommunities.length < pageLimit) {
               hasMoreCommunities.value = false;
             }
           }
+        } else {
+          communities.value = newCommunities;
+          currentSkip.value = newCommunities.length;
+
+          if (newCommunities.isEmpty) {
+            hasMoreCommunities.value = false;
+          } else if (newCommunities.length < pageLimit) {
+            hasMoreCommunities.value = false;
+          }
         }
+      } else {
+        CustomToastMessage.showToast(response.message, ToastType.error);
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> joinCommunity(int communityId) async {
+    if (joiningCommunityId.value == communityId) return;
+
+    try {
+      joiningCommunityId.value = communityId;
+
+      final response = await communityRepo.joinCommunity(
+        communityId: communityId,
+      );
+
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.success,
+        );
+        await refreshCommunities();
       } else {
         CustomToastMessage.showToast(
           response.message,
@@ -107,7 +107,7 @@ class CommunityCtrl extends GetxController {
         ToastType.error,
       );
     } finally {
-      isLoading.value = false;
+      joiningCommunityId.value = 0;
     }
   }
 
@@ -124,9 +124,3 @@ class CommunityCtrl extends GetxController {
     }
   }
 }
-
-
-
-
-
-

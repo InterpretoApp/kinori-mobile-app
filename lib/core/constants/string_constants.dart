@@ -210,6 +210,7 @@ class StrConst {
   static const String communityAdmins = "community_admins";
   static const String communityTotalMembers = "community_total_members";
   static const String communityJoinGroup = "community_join_group";
+  static const String communityNoCommunitiesFound = "community_no_communities_found";
 
 
   /* -------------------- PROFILE -------------------- */

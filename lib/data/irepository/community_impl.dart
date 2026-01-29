@@ -26,4 +26,26 @@ class CommunityImpl extends CommunityRepo {
       rethrow;
     }
   }
+
+  @override
+  Future<ApiResponse> joinCommunity({
+    required int communityId,
+  }) async {
+    try {
+      final res = await apiService.post(
+        url: UrlConst.joinCommunity,
+        body: {'group_id': communityId},
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Join community success: ${apiResponse.data}");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Join community Error: $e");
+      rethrow;
+    }
+  }
 }

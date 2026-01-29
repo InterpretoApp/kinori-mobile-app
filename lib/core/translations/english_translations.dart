@@ -216,6 +216,7 @@ class English {
     StrConst.communityAdmins: "Admins",
     StrConst.communityTotalMembers: "Total Members",
     StrConst.communityJoinGroup: "Join Group",
+    StrConst.communityNoCommunitiesFound: "No communities found",
 
 
     /* -------------------- PROFILE -------------------- */

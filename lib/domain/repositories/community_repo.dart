@@ -4,4 +4,8 @@ abstract class CommunityRepo {
   Future<ApiResponse> getRecommendedCommunities({
     required Map<String, dynamic> queryParams,
   });
+
+  Future<ApiResponse> joinCommunity({
+    required int communityId,
+  });
 }

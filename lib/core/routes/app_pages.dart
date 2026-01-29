@@ -119,6 +119,7 @@ class AppPages {
     GetPage(
       name: AppRoutes.communityDetailScr,
       page: () => CommunityDetailScr(),
+      binding: CommunityBinding(),
       transition: rightLeft,
     ),
     GetPage(
