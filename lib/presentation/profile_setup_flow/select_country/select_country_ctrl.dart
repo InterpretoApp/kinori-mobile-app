@@ -63,6 +63,14 @@ class SelectCountryCtrl extends GetxController {
     }
   }
 
+  void goToPreviousChip() {
+    final index = currentChipIndex;
+
+    if (index > 0) {
+      switchChip(chips[index - 1]);
+    }
+  }
+
   void switchChip(String chip) {
     activeChip.value = chip;
 

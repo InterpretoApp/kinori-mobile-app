@@ -54,6 +54,7 @@ class StrConst {
 
   static const String next = "next";
   static const String back = "back";
+  static const String previous = "previous";
   static const String continueTxt = "continue_txt";
 
   /* -------------------- SET LOCATION -------------------- */
@@ -245,14 +246,10 @@ class StrConst {
   static const String profileMutualConnectionsMore =
       "profile_mutual_connections_more";
 
-  /* -------------------- PROFILE LOCATIONS -------------------- */
-  static const String profileLocationLagos = "profile_location_lagos";
-  static const String profileLocationTampa = "profile_location_tampa";
-  static const String profileLocationSaoPaulo =
-      "profile_location_sao_paulo";
-
   /* -------------------- PROFILE ACTIONS -------------------- */
   static const String profileEditProfile = "profile_edit_profile";
+  static const String profileEditLocation = "profile_edit_location";
+  static const String profileEditLanguage = "profile_edit_language";
   static const String profileSafetyMode = "profile_safety_mode";
   static const String profileChangePassword =
       "profile_change_password";
@@ -318,6 +315,7 @@ class StrConst {
   static const String successLogout = "success_logout";
   static const String successProfileUpdate = "success_profile_update";
   static const String successChangePassword = "success_change_password";
+  static const String successAddress = "success_address";
 
 
 

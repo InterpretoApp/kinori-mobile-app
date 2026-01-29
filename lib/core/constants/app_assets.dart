@@ -63,6 +63,8 @@ class AppAssets {
   static const String notificationBellIcon = "$baseIcnPath/notification_bell_icon.svg";
   static const String profileVerifiedLogoIcon = "$baseIcnPath/profile_verified_logo_icon.svg";
   static const String editProfileIcon = "$baseIcnPath/edit_profile_icon.svg";
+  static const String editProfileLocationIcon = "$baseIcnPath/edit_profile_location_icon.svg";
+  static const String editLanguageIcon = "$baseIcnPath/edit_language_icon.svg";
   static const String safetyModeIcon = "$baseIcnPath/safety_mode_icon.svg";
   static const String changePwLockIcon = "$baseIcnPath/change_pw_lock_icon.svg";
   static const String notificationSettingIcon = "$baseIcnPath/notification_setting_icon.svg";

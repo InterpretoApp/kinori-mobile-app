@@ -29,7 +29,7 @@ class ProfileScr extends StatelessWidget {
         title: StrConst.profileTitle.tr,
         actionIcon: AppAssets.notificationBellIcon,
         onActionPressed: () {
-          // handle bell tap
+          Get.toNamed(AppRoutes.notificationScr);
         },
       ),
       body: SafeArea(
@@ -63,17 +63,19 @@ class ProfileScr extends StatelessWidget {
               const SizedBox(height: 20),
 
               /// Origin Section
-              OriginInfoCard(
-                bornIn: "Lagos",
-                grewUpIn: "Ibadan",
-                movedTo: "Orlando",
-                mutualCount: 3,
-                avatarImages: [
-                  AppAssets.tempProfileImg,
-                  AppAssets.tempProfileImg,
-                  AppAssets.tempProfileImg,
-                ],
-              ),
+              Obx(() {
+                return OriginInfoCard(
+                  bornIn: app.userModel().birthplaceCity,
+                  grewUpIn: app.userModel().hometownCity,
+                  movedTo: app.userModel().currentCity,
+                  mutualCount: 3,
+                  avatarImages: [
+                    AppAssets.tempProfileImg,
+                    AppAssets.tempProfileImg,
+                    AppAssets.tempProfileImg,
+                  ],
+                );
+              }),
               15.h.verticalSpace,
 
               /// Menu Items
@@ -92,6 +94,22 @@ class ProfileScr extends StatelessWidget {
                       title: StrConst.profileEditProfile.tr,
                       onTap: () {
                         Get.toNamed(AppRoutes.editProfileScr);
+                      },
+                    ),
+                    ProfileDivider(),
+                    ProfileMenuItem(
+                      icon: AppAssets.editProfileLocationIcon,
+                      title: StrConst.profileEditLocation.tr,
+                      onTap: () {
+                        Get.toNamed(AppRoutes.editLocationAndAddressScr);
+                      },
+                    ),
+                    ProfileDivider(),
+                    ProfileMenuItem(
+                      icon: AppAssets.editLanguageIcon,
+                      title: StrConst.profileEditLanguage.tr,
+                      onTap: () {
+                        Get.toNamed(AppRoutes.editLanguageScr);
                       },
                     ),
                     ProfileDivider(),
@@ -177,7 +195,7 @@ class ProfileScr extends StatelessWidget {
                   icon: AppAssets.logoutIcon,
                   title: StrConst.profileLogout.tr,
                   isLogout: true,
-                  
+
                   onTap: () async {
                     await LogoutDialog.show();
                   },
@@ -234,33 +252,33 @@ class LocationChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locations = [
-      app.userModel.value.birthplaceCity,
-      app.userModel.value.currentCity,
-      app.userModel.value.hometownCity,
-    ].where((location) => location != null && location.isNotEmpty).toList();
-
-    if (locations.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Center(
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: locations.map((location) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ProfileChip(
-                title: location,
-                isSelected: false,
-                onTap: () {},
-              ),
-            );
-          }).toList(),
+    return Obx(() {
+      final locations = [
+        app.userModel.value.birthplaceCity,
+        app.userModel.value.currentCity,
+        app.userModel.value.hometownCity,
+      ].where((location) => location.isNotEmpty).toList();
+      if (locations.isEmpty) {
+        return const SizedBox.shrink();
+      }
+      return Center(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: locations.map((location) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ProfileChip(
+                  title: location,
+                  isSelected: false,
+                  onTap: () {},
+                ),
+              );
+            }).toList(),
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 }
 
@@ -497,9 +515,10 @@ class LogoutDialog extends StatelessWidget {
                   onBtnPressed: () {
                     Get.showOverlay(
                       loadingWidget: LottieLoader(isPrimary: true),
-                        asyncFunction: () async {
-                      await app.logout();
-                    });
+                      asyncFunction: () async {
+                        await app.logout();
+                      },
+                    );
                   },
                 ),
               ),

@@ -31,6 +31,11 @@ class UserModel {
   String dob;
   int age;
   int preferredRadius;
+  int isVerified;
+  String hometownCity;
+  String birthplaceCity;
+  String currentCity;
+  String familyCity;
   List<Addresses> addresses;
   UserAuth? userAuth;
 
@@ -54,6 +59,11 @@ class UserModel {
     this.dob = '',
     this.age = 0,
     this.preferredRadius = 0,
+    this.isVerified = 0,
+    this.hometownCity = '',
+    this.birthplaceCity = '',
+    this.currentCity = '',
+    this.familyCity = '',
     this.addresses = const [],
     this.userAuth,
   });
@@ -68,7 +78,7 @@ class UserModel {
   }
 
   // Get country tag for hometown (address_type: 1)
-  String get hometownCity {
+  String get hometownCityCountryTag {
     try {
       final address = addresses.firstWhere((addr) => addr.addressType == 1);
       return address.countryTag;
@@ -78,7 +88,7 @@ class UserModel {
   }
 
   // Get country tag for birthplace (address_type: 2)
-  String get birthplaceCity {
+  String get birthplaceCityCountryTag {
     try {
       final address = addresses.firstWhere((addr) => addr.addressType == 2);
       return address.countryTag;
@@ -88,7 +98,7 @@ class UserModel {
   }
 
   // Get country tag for current/family city (address_type: 3)
-  String get currentCity {
+  String get currentCityCountryTag {
     try {
       final address = addresses.firstWhere((addr) => addr.addressType == 3);
       return address.countryTag;
@@ -117,6 +127,11 @@ class UserModel {
     dob: json["dob"] ?? '',
     age: json["age"] ?? 0,
     preferredRadius: json["preferred_radius"] ?? 0,
+    isVerified: json["is_verified"] ?? 0,
+    hometownCity: json["hometown_city"] ?? '',
+    birthplaceCity: json["birthplace_city"] ?? '',
+    currentCity: json["current_city"] ?? '',
+    familyCity: json["family_city"] ?? '',
     addresses: List<Addresses>.from(
       (json["addresses"] ?? []).map((x) => Addresses.fromJson(x)),
     ),
@@ -143,6 +158,11 @@ class UserModel {
     "dob": dob,
     "age": age,
     "preferred_radius": preferredRadius,
+    "is_verified": isVerified,
+    "hometown_city": hometownCity,
+    "birthplace_city": birthplaceCity,
+    "current_city": currentCity,
+    "family_city": familyCity,
     "addresses": List<dynamic>.from(addresses.map((x) => x.toJson())),
     "user_auth": userAuth?.toJson(),
   };

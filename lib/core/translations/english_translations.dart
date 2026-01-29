@@ -61,6 +61,7 @@ class English {
 
     StrConst.next: "Next",
     StrConst.back: "Back",
+    StrConst.previous: "Previous",
     StrConst.continueTxt: "Continue",
 
     /* -------------------- SET LOCATION -------------------- */
@@ -250,13 +251,10 @@ class English {
     StrConst.profileMutualConnectionsMore:
     " more mutual connections share your origin",
 
-    /* -------------------- PROFILE LOCATIONS -------------------- */
-    StrConst.profileLocationLagos: "Lagos",
-    StrConst.profileLocationTampa: "Tampa",
-    StrConst.profileLocationSaoPaulo: "São Paulo",
-
     /* -------------------- PROFILE ACTIONS -------------------- */
     StrConst.profileEditProfile: "Edit Profile",
+    StrConst.profileEditLocation: "Manage Location & Address",
+    StrConst.profileEditLanguage: "Language Preferences",
     StrConst.profileSafetyMode: "Safety Mode",
     StrConst.profileChangePassword: "Change Password",
     StrConst.profileNotificationSettings: "Notifications Settings",
@@ -309,6 +307,7 @@ class English {
     StrConst.successLogout: "Logout Successful",
     StrConst.successProfileUpdate: "Profile Updated Successfully",
     StrConst.successChangePassword: "Password Changed Successfully",
+    StrConst.successAddress: "Address updated successfully",
 
 
 
