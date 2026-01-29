@@ -244,7 +244,7 @@ class SelectCountryScr extends StatelessWidget {
               15.h.verticalSpace,
 
               /// Next Button (disabled until valid)
-              Obx(() {
+ /*             Obx(() {
                 return ButtonComponent(
                   c.isLastChip ? StrConst.next.tr : StrConst.continueTxt.tr,
                   onBtnPressed: c.isNextEnabled
@@ -263,6 +263,57 @@ class SelectCountryScr extends StatelessWidget {
                           }
                         }
                       : null,
+                );
+              }),*/
+
+              Obx(() {
+                final isFirst = c.currentChipIndex == 0;
+                final isLast = c.isLastChip;
+
+                // FIRST CHIP → only Continue
+                if (isFirst) {
+                  return ButtonComponent(
+                    StrConst.continueTxt.tr,
+                    onBtnPressed: c.isNextEnabled
+                        ? c.goToNextChip
+                        : null,
+                  );
+                }
+
+                // OTHER CHIPS → Previous + Continue / Save
+                return Row(
+                  children: [
+                    /// PREVIOUS
+                    Expanded(
+                      child: ButtonComponent(
+                        StrConst.previous.tr,
+                        onBtnPressed: c.goToPreviousChip,
+                      ),
+                    ),
+
+                    12.w.horizontalSpace,
+
+                    /// CONTINUE / SAVE
+                    Expanded(
+                      child: ButtonComponent(
+                        isLast
+                            ? StrConst.next.tr
+                            : StrConst.continueTxt.tr,
+                        onBtnPressed: c.isNextEnabled
+                            ? () async {
+                          if (!isLast) {
+                            c.goToNextChip();
+                          } else {
+                            await c.submitAddresses();
+                            if (app.userModel().addresses.isNotEmpty) {
+                              setupCtrl.next();
+                            }
+                          }
+                        }
+                            : null,
+                      ),
+                    ),
+                  ],
                 );
               }),
 

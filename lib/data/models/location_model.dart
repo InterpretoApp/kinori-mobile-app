@@ -8,6 +8,12 @@ class LocationModel {
   StateModel? stateModel;
   CityModel? cityModel;
 
+  LocationModel({
+    this.countryModel,
+    this.stateModel,
+    this.cityModel,
+  });
+
   bool get isValid =>
       countryModel != null && stateModel != null && cityModel != null;
 

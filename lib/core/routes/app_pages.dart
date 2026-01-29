@@ -22,6 +22,10 @@ import 'package:flutter_kinori/presentation/profile/pages/change_password/change
 import 'package:flutter_kinori/presentation/profile/pages/change_password/change_password_scr.dart';
 import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_profile_binding.dart';
 import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_profile_scr.dart';
+import 'package:flutter_kinori/presentation/profile/pages/language_preferences/edit_language_binding.dart';
+import 'package:flutter_kinori/presentation/profile/pages/language_preferences/edit_language_scr.dart';
+import 'package:flutter_kinori/presentation/profile/pages/location_and_address/edit_location_and_address_binding.dart';
+import 'package:flutter_kinori/presentation/profile/pages/location_and_address/edit_location_and_address_scr.dart';
 import 'package:flutter_kinori/presentation/profile/profile_binding.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_binding.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_scr.dart';
@@ -140,6 +144,18 @@ class AppPages {
       name: AppRoutes.editProfileScr,
       page: () => EditProfileScr(),
       binding: EditProfileBinding(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.editLocationAndAddressScr,
+      page: () => EditLocationAndAddressScr(),
+      binding: EditLocationAndAddressBinding(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.editLanguageScr,
+      page: () => EditLanguageScr(),
+      binding: EditLanguageBinding(),
       transition: rightLeft,
     ),
     GetPage(

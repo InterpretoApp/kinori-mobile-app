@@ -102,8 +102,10 @@ class MapChip extends StatelessWidget {
       child: Stack(
         children: [
           AnimatedContainer(
+            height: 26.h,
             duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: verticalPadding),
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
@@ -168,7 +170,9 @@ class OriginChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        height: 26.h,
        padding: EdgeInsets.only( left: 12.w, right: 12.w),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primaryColor.withValues(alpha: 0.2)
@@ -193,6 +197,7 @@ class OriginChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.sp,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              height: 1,
               color: isSelected
                   ? Get.isDarkMode
                   ? AppColors.warmColor
