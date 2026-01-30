@@ -214,6 +214,22 @@ class StrConst {
   static const String communityNoCommunitiesFound = "community_no_communities_found";
   static const String communityOwner = "community_owner";
   static const String communityOwners = "community_owners";
+  static const String communityLeaveGroup = "community_Leave_Group";
+  static const String communitySelectMembers = "community_select_members";
+  static const String communityMembersSelected = "community_members_selected";
+  static const String communityAddMembers = "community_add_members";
+  static const String communitySearchMembers = "community_search_members";
+  static const String communityAddSelected = "community_add_selected";
+  static const String communityNoFriendsFound = "community_no_friends_found";
+  static const String communitySkip = "community_skip";
+  static const String communityTapToEdit = "community_tap_to_edit";
+  static const String communitySelectedMembers = "community_selected_members";
+  static const String groupNameRequired = "group_name_required";
+  static const String groupDescriptionRequired = "group_description_required";
+  static const String groupCreatedSuccessfully = "group_created_successfully";
+  static const String creating = "creating";
+  static const String communitySelectAtLeastOneMember = "community_select_at_least_one_member";
+
 
   /* -------------------- GROUPS -------------------- */
   static const String groupsTitle = "groups_title";
@@ -305,7 +321,8 @@ class StrConst {
   /* -------------------- ERRORS -------------------- */
   static const String errorAcceptTermsAndConditions =
       "error_accept_terms_and_conditions";
-
+  static const String error =
+      "error";
 
   /* -------------------- SUCCESS -------------------- */
   static const String successLogin = "success_login";

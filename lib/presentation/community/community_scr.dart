@@ -91,6 +91,7 @@ class CommunityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final CommunityCtrl ctrl = Get.find<CommunityCtrl>();
     final imageUrl = item.image.startsWith('http')
         ? item.image
         : item.image.isNotEmpty
@@ -186,11 +187,12 @@ class CommunityCard extends StatelessWidget {
                   children: [
                     if (!item.isAlreadyMember) ...[
                       Expanded(
-                        child: GetBuilder<CommunityCtrl>(
-                          builder: (ctrl) => ButtonComponent(
+                        child: Obx(
+                          () => ButtonComponent(
                             StrConst.communityJoin.tr,
                             onBtnPressed:
-                            ctrl.joiningCommunityId.value == item.communityId
+                                ctrl.joiningCommunityId.value ==
+                                    item.communityId
                                 ? null
                                 : () => ctrl.joinCommunity(item.communityId),
                           ),
@@ -205,8 +207,9 @@ class CommunityCard extends StatelessWidget {
                           Get.toNamed(
                             AppRoutes.communityDetailScr,
                             arguments: item,
-                          );
-
+                          )?.then((value) {
+                            ctrl.refreshCommunities();
+                          });
                         },
                       ),
                     ),
