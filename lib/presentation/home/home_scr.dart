@@ -371,7 +371,7 @@ class _UserImageSection extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: SizedBox(
-            height: context.height * 0.5,
+            height: context.height * 0.54,
             child: CachedNetworkImage(
               imageUrl: imageUrl,
               width: double.infinity,
@@ -384,7 +384,7 @@ class _UserImageSection extends StatelessWidget {
                   ),
               errorWidget: (context, url, error) =>
                   Container(
-                    height: 400.h,
+                   height: 400.h,
                     color: AppColors.borderColor.withValues(alpha: 0.3),
                     child: Image.asset(
                       AppAssets.profilePlaceholderImg,
@@ -405,7 +405,7 @@ class _UserImageSection extends StatelessWidget {
                 end: Alignment.topCenter,
                 colors: [
                   Colors.black,
-                  Colors.black.withValues(alpha: 0.2),
+                 Colors.black.withValues(alpha: 0.2),
                   Colors.transparent,
                 ],
               ),

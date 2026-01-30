@@ -38,15 +38,66 @@ class SelectCountryCtrl extends GetxController {
     StrConst.selectCountryTabFamilyCity.tr: 4,
   };
 
+  late final Map<int, String> typeToChipMap;
+
 
   @override
   Future<void> onInit() async {
     super.onInit();
+    typeToChipMap = {
+      for (final e in addressTypeMap.entries) e.value: e.key,
+    };
+
     for (final chip in chips) {
       chipLocations[chip] = LocationModel();
     }
     activeChip.value = chips.first;
     await app.loadCountries();
+
+    _hydrateAddressesFromUser();
+  }
+
+  void _hydrateAddressesFromUser() {
+    final userAddresses = app.userModel().addresses;
+    if (userAddresses.isEmpty) return;
+
+    for (final addr in userAddresses) {
+      final chip = typeToChipMap[addr.addressType];
+      if (chip == null) continue;
+
+      chipLocations[chip] = LocationModel(
+        countryModel: CountryModel(
+          id: addr.countryId,
+          name: addr.countryName,
+        ),
+        stateModel: StateModel(
+          id: addr.stateId,
+          name: addr.stateName,
+        ),
+        cityModel: addr.cityId != null
+            ? CityModel(
+          id: addr.cityId,
+          name: addr.cityName,
+        )
+            : null,
+      );
+    }
+
+    /// restore active chip values
+    final model = chipLocations[activeChip.value]!;
+    selectedCountry.value = model.countryModel;
+    selectedState.value = model.stateModel;
+    selectedCity.value = model.cityModel;
+
+    chipLocations.refresh();
+
+    if (model.countryModel != null) {
+      app.loadStates(model.countryModel!.id).then((_) {
+        if (model.stateModel != null) {
+          app.loadCities(model.stateModel!.id);
+        }
+      });
+    }
   }
 
   int get currentChipIndex =>

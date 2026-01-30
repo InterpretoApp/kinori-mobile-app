@@ -41,7 +41,8 @@ class SetupProfileCtrl extends GetxController {
 
   @override
   Future<void> onInit() async {
-    await app.loadUserInterests();
+    // await app.loadUserInterests();
+    init();
     super.onInit();
   }
 
@@ -51,6 +52,38 @@ class SetupProfileCtrl extends GetxController {
     introCtrl.dispose();
     dobCtrl.dispose();
     super.onClose();
+  }
+
+  Future<void> init() async {
+    if(app.userModel().status ==2){
+      CustomToastMessage.showToast('Your account is deactivated. You cannot edit profile.', ToastType.error);
+      app.logout();
+      return;
+    }
+    await app.loadUserInterests();
+    _prefillUserData();
+
+  }
+
+  void _prefillUserData() {
+    final user = app.userModel();
+
+    fullNameCtrl.text = user.fName;
+    introCtrl.text = user.shortIntro;
+
+    if (user.dob.isNotEmpty) {
+      selectedDob.value = DateTime.parse(user.dob);
+      dobCtrl.text = DateFormat('dd/MM/yyyy').format(selectedDob.value!);
+    }
+
+    profileImagePath.value = user.profileImageUrl;
+
+    /// map interests ids to model
+    selectedInterests.assignAll(
+      app.userInterestsList.where(
+            (e) => user.interestsId.split(',').contains(e.id.toString()),
+      ),
+    );
   }
 
   Future<void> selectProfileImage() async {
@@ -113,8 +146,9 @@ class SetupProfileCtrl extends GetxController {
         'interests_id': selectedInterests.map((e) => e.id).join(','),
       };
 
-      /// Add image only if selected
-      if (profileImagePath.value.isNotEmpty) {
+      /// Upload image ONLY if it's a local file
+      if (profileImagePath.value.isNotEmpty &&
+          !profileImagePath.value.startsWith('http')) {
         payload['profile_img'] = await MultipartFile.fromFile(
           profileImagePath.value,
           filename: profileImagePath.value.split('/').last,
@@ -144,9 +178,4 @@ class SetupProfileCtrl extends GetxController {
       rethrow;
     }
   }
-
-
-
-
-
 }

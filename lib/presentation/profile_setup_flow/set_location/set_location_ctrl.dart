@@ -36,8 +36,71 @@ class SetLocationCtrl extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _loadMarkerIcon();
-    _initLocation();
+    // _loadMarkerIcon();
+    // _initLocation();
+    _initializeController();
+  }
+
+  Future<void> _initializeController() async {
+    // Load marker icon FIRST
+    await _loadMarkerIcon();
+
+    // Prefill from user if available
+    if (app.userModel.value.address.isNotEmpty &&
+        app.userModel.value.lat != 0 &&
+        app.userModel.value.long != 0) {
+      _hydrateFromUserModel();
+    } else {
+      _initLocation(); // fallback to GPS
+    }
+  }
+
+  void _hydrateFromUserModel() {
+    final user = app.userModel.value;
+
+    if (user.address.isEmpty || user.lat == 0 || user.long == 0) {
+      return;
+    }
+
+    // Set address text
+    addressController.text = user.address;
+    addressText.value = user.address;
+
+    logger.w('Hydrating location from user model: ${user.address}, (${user.lat}, ${user.long})');
+
+    // Set LatLng
+    currentLatLng.value = LatLng(user.lat, user.long);
+
+    // Set radius
+    selectedRadius.value = _radiusIndexFromValue(user.preferredRadius);
+
+    // Update marker
+    updateMarker();
+
+    // Move camera
+    if (mapController != null) {
+      mapController!.animateCamera(
+        CameraUpdate.newLatLngZoom(currentLatLng.value, 14),
+      );
+    }
+
+    // Map loading done
+    isMapLoading.value = false;
+  }
+
+  int _radiusIndexFromValue(int? radius) {
+    switch (radius) {
+      case 1:
+        return 0; // 5 miles
+      case 2:
+        return 1; // 10 miles
+      case 3:
+        return 2; // 15 miles
+      case 4:
+        return 3; // city wide
+      default:
+        return 0;
+    }
   }
 
   void selectRadius(int index) {

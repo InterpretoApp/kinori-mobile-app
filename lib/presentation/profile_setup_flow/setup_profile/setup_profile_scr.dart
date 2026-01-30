@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:core_validation/core_validation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/app_assets.dart';
@@ -71,24 +72,26 @@ class SetupProfileScr extends StatelessWidget {
                           alignment: Alignment.bottomRight,
                           children: [
                             Obx(() {
-                              // Show selected image if available, else fallback to placeholder
-                              if (c.profileImagePath.value.isNotEmpty) {
-                                return CircleAvatar(
-                                  radius: 80.r,
-                                  backgroundImage: FileImage(
-                                    File(c.profileImagePath.value),
-                                  ),
-                                  backgroundColor: Colors.transparent,
-                                );
-                              } else {
+                              final imagePath = c.profileImagePath.value;
+
+                              if (imagePath.isNotEmpty) {
                                 return CircleAvatar(
                                   radius: 80.r,
                                   backgroundColor: AppColors.primaryLight.withValues(alpha: 0.4),
-                                  child: Image.asset(
-                                    AppAssets.profilePlaceholderImg,
-                                  ),
+                                  backgroundImage: imagePath.startsWith('http')
+                                      ? CachedNetworkImageProvider(imagePath)
+                                      : FileImage(File(imagePath)) as ImageProvider,
                                 );
                               }
+
+                              /// Placeholder
+                              return CircleAvatar(
+                                radius: 80.r,
+                                backgroundColor: AppColors.primaryLight.withValues(alpha: 0.4),
+                                child: Image.asset(
+                                  AppAssets.profilePlaceholderImg,
+                                ),
+                              );
                             }),
                             // Camera icon overlay
                             Positioned(
@@ -235,11 +238,11 @@ class SetupProfileScr extends StatelessWidget {
                               if (c.formKey.currentState!.validate()) {
                                 await c.submitProfile();
 
-                                if (app.userModel().profileImg.isNotEmpty &&
+                                if (c.profileImagePath.isNotEmpty &&
                                     app.userModel().fName.isNotEmpty &&
                                     app.userModel().dob.isNotEmpty &&
                                     app.userModel().shortIntro.isNotEmpty &&
-                                    app.userModel().interestsId.isNotEmpty) {
+                                    c.selectedInterests.isNotEmpty) {
                                   setupCtrl.next();
                                 }
                               }
