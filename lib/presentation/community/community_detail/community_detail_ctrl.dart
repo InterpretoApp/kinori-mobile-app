@@ -13,7 +13,9 @@ class CommunityDetailCtrl extends GetxController {
 
   late CommunityModel community;
   RxBool isJoining = false.obs;
+  RxBool isLeaving = false.obs;
   RxBool isLoadingMembers = false.obs;
+  RxBool isAlreadyMember = false.obs;
 
   RxList<CommunityMemberModel> owners = <CommunityMemberModel>[].obs;
   RxList<CommunityMemberModel> admins = <CommunityMemberModel>[].obs;
@@ -22,6 +24,7 @@ class CommunityDetailCtrl extends GetxController {
   @override
   void onInit() {
     community = Get.arguments as CommunityModel;
+    isAlreadyMember.value = community.isAlreadyMember;
     fetchCommunityMembers();
     super.onInit();
   }
@@ -75,7 +78,9 @@ class CommunityDetailCtrl extends GetxController {
           response.message,
           ToastType.success,
         );
-        Get.back();
+        isAlreadyMember.value = true;
+        // Refresh members list to include the new member
+        await fetchCommunityMembers();
       } else {
         CustomToastMessage.showToast(
           response.message,
@@ -89,6 +94,38 @@ class CommunityDetailCtrl extends GetxController {
       );
     } finally {
       isJoining.value = false;
+    }
+  }
+
+  Future<void> leaveCommunity() async {
+    if (isLeaving.value) return;
+
+    try {
+      isLeaving.value = true;
+
+      final response = await communityRepo.leaveCommunity(
+        communityId: community.communityId,
+      );
+
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.success,
+        );
+        Get.back();
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    } finally {
+      isLeaving.value = false;
     }
   }
 }

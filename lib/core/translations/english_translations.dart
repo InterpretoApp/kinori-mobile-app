@@ -220,6 +220,7 @@ class English {
     StrConst.communityNoCommunitiesFound: "No communities found",
     StrConst.communityOwner: "Owner",
     StrConst.communityOwners: "Owners",
+    StrConst.communityLeaveGroup: "Leave Group",
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "Groups",

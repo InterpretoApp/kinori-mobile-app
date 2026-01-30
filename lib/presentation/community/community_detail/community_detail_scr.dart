@@ -274,12 +274,19 @@ class CommunityDetailScr extends StatelessWidget {
               );
             }),
           ),
-          Obx(
-                () => ButtonComponent(
-              StrConst.communityJoinGroup.tr,
-              onBtnPressed: c.isJoining.value ? null : c.joinCommunity,
-            ).paddingAll(20),
-          ),
+          Obx(() {
+            if (!c.isAlreadyMember.value) {
+              return ButtonComponent(
+                StrConst.communityJoinGroup.tr,
+                onBtnPressed: c.isJoining.value ? null : c.joinCommunity,
+              ).paddingAll(20);
+            } else {
+              return OutlineButtonComponent(
+                btnText: StrConst.communityLeaveGroup.tr,
+                onBtnPressed: c.isLeaving.value ? null : c.leaveCommunity,
+              ).paddingAll(20);
+            }
+          }),
         ],
       ),
     );

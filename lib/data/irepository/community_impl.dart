@@ -70,4 +70,28 @@ class CommunityImpl extends CommunityRepo {
       rethrow;
     }
   }
+
+
+  @override
+  Future<ApiResponse> leaveCommunity({
+    required int communityId,
+  }) async {
+    try {
+      final res = await apiService.post(
+        url: UrlConst.leaveCommunity,
+        body: {'group_id': communityId},
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Leave community success: ${apiResponse.data}");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Leave community Error: $e");
+      rethrow;
+    }
+  }
+
 }

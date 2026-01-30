@@ -13,9 +13,10 @@ import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
+import 'package:html_unescape/html_unescape.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../data/models/community_model.dart';
-import '../../chat/chat_room/chat_bubble.dart';
+import 'group_chat_bubble.dart';
 import '../../utils/enums.dart';
 import 'group_chat_room_ctrl.dart';
 
@@ -23,6 +24,7 @@ class GroupChatRoomScr extends StatelessWidget {
   GroupChatRoomScr({super.key});
 
   final GroupChatRoomCtrl c = Get.find<GroupChatRoomCtrl>();
+  final _unescape = HtmlUnescape();
 
   @override
   Widget build(BuildContext context) {
@@ -90,85 +92,12 @@ class GroupChatRoomScr extends StatelessWidget {
                     children: [
                       GestureDetector(
                         onTap: () => c.showClearChatDialog(),
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Get.isDarkMode
-                                ? AppColors.warmColor.withValues(alpha: 0.1)
-                                : AppColors.greyColor.withValues(alpha: 0.1),
-                          ),
-                          child: Icon(
-                            Icons.more_vert,
-                            color: Get.isDarkMode
-                                ? AppColors.warmColor
-                                : AppColors.secondaryColor,
-                            size: 22,
-                          ),
+                        child: Image.asset(
+                          AppAssets.moreIcon,
+                          width: 20,
+                          height: 20,
                         ),
                       ),
-                      /*SizedBox(width: 8),
-                      SizedBox(
-                        width: 50,
-                        height: 50,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            if (profileImages.isEmpty)
-                              CircleAvatar(
-                                radius: 25,
-                                backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                child: Icon(
-                                  Icons.group,
-                                  size: 30,
-                                  color: AppColors.greyColor,
-                                ),
-                              )
-                            else if (profileImages.length == 1)
-                              CircleAvatar(
-                                radius: 25,
-                                backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                backgroundImage: NetworkImage(
-                                  profileImages[0].startsWith('http')
-                                      ? profileImages[0]
-                                      : '${UrlConst.imageBaseUrl}${profileImages[0]}',
-                                ),
-                                onBackgroundImageError: (_, __) {},
-                              )
-                            else ...[
-                                Positioned(
-                                  left: 0,
-                                  top: 0,
-                                  child: CircleAvatar(
-                                    radius: 20,
-                                    backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                    backgroundImage: NetworkImage(
-                                      profileImages[0].startsWith('http')
-                                          ? profileImages[0]
-                                          : '${UrlConst.imageBaseUrl}${profileImages[0]}',
-                                    ),
-                                    onBackgroundImageError: (_, __) {},
-                                  ),
-                                ),
-                                Positioned(
-                                  right: 0,
-                                  bottom: 0,
-                                  child: CircleAvatar(
-                                    radius: 20,
-                                    backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                    backgroundImage: NetworkImage(
-                                      profileImages[1].startsWith('http')
-                                          ? profileImages[1]
-                                          : '${UrlConst.imageBaseUrl}${profileImages[1]}',
-                                    ),
-                                    onBackgroundImageError: (_, __) {},
-                                  ),
-                                ),
-                              ],
-                          ],
-                        ),
-                      ),*/
                     ],
                   ),
                 ],
@@ -224,14 +153,16 @@ class GroupChatRoomScr extends StatelessWidget {
                           messageStatus = MessageStatus.sent;
                         }
 
-                        return ChatBubble(
-                          message: msg.content,
+                        return GroupChatBubble(
+                          message: _unescape.convert(msg.content),
                           fileUrl: msg.fileUrl,
                           messageType: msg.messageType,
                           time: msg.formattedTime,
                           isMe: isMe,
                           status: messageStatus,
                           isEdited: msg.isEdited,
+                          senderName: msg.senderName,
+                          senderProfileImg: msg.profileImg,
                           onMediaTap: msg.fileUrl != null
                               ? () => _showFullMedia(
                             context,
@@ -307,9 +238,9 @@ class GroupChatRoomScr extends StatelessWidget {
                   }),
                   ChatSuggestionChips(
                     suggestions: [
-                      StrConst.chatHi.tr,
-                      StrConst.chatWhereAreYouFrom.tr,
-                      StrConst.chatLetsConnect.tr,
+                      _unescape.convert(StrConst.chatHi.tr),
+                      _unescape.convert(StrConst.chatWhereAreYouFrom.tr),
+                      _unescape.convert(StrConst.chatLetsConnect.tr),
                     ],
                     onTap: c.onSuggestionTap,
                   ),

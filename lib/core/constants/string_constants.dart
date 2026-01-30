@@ -214,6 +214,7 @@ class StrConst {
   static const String communityNoCommunitiesFound = "community_no_communities_found";
   static const String communityOwner = "community_owner";
   static const String communityOwners = "community_owners";
+  static const String communityLeaveGroup = "community_Leave_Group";
 
   /* -------------------- GROUPS -------------------- */
   static const String groupsTitle = "groups_title";

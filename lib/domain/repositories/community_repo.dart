@@ -12,4 +12,8 @@ abstract class CommunityRepo {
   Future<ApiResponse> getCommunityMembers({
     required int communityId,
   });
+
+  Future<ApiResponse> leaveCommunity({
+    required int communityId,
+  });
 }
