@@ -16,4 +16,13 @@ abstract class CommunityRepo {
   Future<ApiResponse> leaveCommunity({
     required int communityId,
   });
+
+  Future<ApiResponse> getAvailableFriends({
+    required Map<String, dynamic> queryParams,
+  });
+
+  Future<ApiResponse> createGroup({
+    required Map<String, dynamic> data,
+    dynamic file,
+  });
 }

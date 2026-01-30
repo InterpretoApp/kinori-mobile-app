@@ -75,9 +75,7 @@ class GroupsScr extends StatelessWidget {
             Expanded(
               child: Obx(() {
                 if (c.isLoading.value) {
-                  return Center(
-                      child: LottieLoader(isPrimary: true)
-                  );
+                  return Center(child: LottieLoader(isPrimary: true));
                 }
 
                 if (c.filteredChatList.isEmpty) {
@@ -92,73 +90,12 @@ class GroupsScr extends StatelessWidget {
                     itemCount: c.filteredChatList.length,
                     itemBuilder: (context, index) {
                       final chat = c.filteredChatList[index];
-                      final profileImages = chat.groupProfileImages;
-
                       return CommonListCard(
                         verticalPadding: 5.h,
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
                           titleAlignment: ListTileTitleAlignment.top,
-                          leading: SizedBox(
-                            width: 50,
-                            height: 50,
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                if (profileImages.isEmpty)
-                                  CircleAvatar(
-                                    radius: 25,
-                                    backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                    child: Icon(
-                                      Icons.group,
-                                      size: 30,
-                                      color: AppColors.greyColor,
-                                    ),
-                                  )
-                                else if (profileImages.length == 1)
-                                  CircleAvatar(
-                                    radius: 25,
-                                    backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                    backgroundImage: NetworkImage(
-                                      profileImages[0].startsWith('http')
-                                          ? profileImages[0]
-                                          : '${UrlConst.imageBaseUrl}${profileImages[0]}',
-                                    ),
-                                    onBackgroundImageError: (_, __) {},
-                                  )
-                                else ...[
-                                    Positioned(
-                                      left: 0,
-                                      top: 0,
-                                      child: CircleAvatar(
-                                        radius: 20,
-                                        backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                        backgroundImage: NetworkImage(
-                                          profileImages[0].startsWith('http')
-                                              ? profileImages[0]
-                                              : '${UrlConst.imageBaseUrl}${profileImages[0]}',
-                                        ),
-                                        onBackgroundImageError: (_, __) {},
-                                      ),
-                                    ),
-                                    Positioned(
-                                      right: 0,
-                                      bottom: 0,
-                                      child: CircleAvatar(
-                                        radius: 20,
-                                        backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                        backgroundImage: NetworkImage(
-                                          profileImages[1].startsWith('http')
-                                              ? profileImages[1]
-                                              : '${UrlConst.imageBaseUrl}${profileImages[1]}',
-                                        ),
-                                        onBackgroundImageError: (_, __) {},
-                                      ),
-                                    ),
-                                  ],
-                              ],
-                            ),
-                          ),
+                          leading: _buildGroupAvatar(chat),
                           title: Text(
                             chat.displayName,
                             style: context.textTheme.headlineSmall?.copyWith(
@@ -201,8 +138,8 @@ class GroupsScr extends StatelessWidget {
                                     chat.unreadCount > 99
                                         ? '99+'
                                         : chat.unreadCount.toString(),
-                                    style: context.textTheme.labelSmall
-                                        ?.copyWith(
+                                    style:
+                                    context.textTheme.labelSmall?.copyWith(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 10,
@@ -239,6 +176,92 @@ class GroupsScr extends StatelessWidget {
         },
         child: Icon(Icons.add, color: AppColors.warmColor),
       ),
+    );
+  }
+
+  Widget _buildGroupAvatar(chat) {
+    final profileImages = chat.groupProfileImages;
+    final groupCoverImage = chat.groupCoverImage;
+
+    return SizedBox(
+      width: 50,
+      height: 50,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          if (profileImages.isEmpty)
+            _buildEmptyAvatar()
+          else if (profileImages.length == 1)
+            _buildSingleAvatar(groupCoverImage)
+          else
+            _buildMultipleAvatars(profileImages),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyAvatar() {
+    return CircleAvatar(
+      radius: 25,
+      backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+      child: Icon(
+        Icons.group,
+        size: 30,
+        color: AppColors.greyColor,
+      ),
+    );
+  }
+
+  Widget _buildSingleAvatar(String? groupCoverImage) {
+    if (groupCoverImage == null || groupCoverImage.isEmpty) {
+      return _buildEmptyAvatar();
+    }
+
+    return CircleAvatar(
+      radius: 25,
+      backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+      backgroundImage: NetworkImage(
+        groupCoverImage.startsWith('http')
+            ? groupCoverImage
+            : '${UrlConst.imageBaseUrl}$groupCoverImage',
+      ),
+      onBackgroundImageError: (_, __) {},
+    );
+  }
+
+  Widget _buildMultipleAvatars(List<String> profileImages) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: 0,
+          top: 0,
+          child: CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+            backgroundImage: NetworkImage(
+              profileImages[0].startsWith('http')
+                  ? profileImages[0]
+                  : '${UrlConst.imageBaseUrl}${profileImages[0]}',
+            ),
+            onBackgroundImageError: (_, __) {},
+          ),
+        ),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+            backgroundImage: NetworkImage(
+              profileImages[1].startsWith('http')
+                  ? profileImages[1]
+                  : '${UrlConst.imageBaseUrl}${profileImages[1]}',
+            ),
+            onBackgroundImageError: (_, __) {},
+          ),
+        ),
+      ],
     );
   }
 }

@@ -14,24 +14,63 @@ import 'package:get/get.dart';
 import '../../core/services/init_service.dart';
 import '../home/home_ctrl.dart';
 
-class BottomNavigationCtrl extends GetxController{
+class BottomNavigationCtrl extends GetxController {
   final int index;
   BottomNavigationCtrl({this.index = 0});
   RxInt bottomIndex = 0.obs;
 
+  final RxInt chatUnreadCount = 0.obs;
+  final RxInt groupsUnreadCount = 0.obs;
+
   @override
   void onInit() {
     init();
+    _setupUnreadCountListeners();
     super.onInit();
   }
 
   init() async {
     bottomIndex.value = index;
     app.addFcmTokenApi();
-   await app.getUserDetails();
+    await app.getUserDetails();
   }
 
-  // Screens for each tab
+  void _setupUnreadCountListeners() {
+    ever(Get.find<ChatCtrl>().chatList, (_) {
+      _updateChatUnreadCount();
+    });
+
+    ever(Get.find<GroupsCtrl>().chatList, (_) {
+      _updateGroupsUnreadCount();
+    });
+  }
+
+  void _updateChatUnreadCount() {
+    try {
+      final chatCtrl = Get.find<ChatCtrl>();
+      int total = 0;
+      for (var chat in chatCtrl.chatList) {
+        total += chat.unreadCount;
+      }
+      chatUnreadCount.value = total;
+    } catch (e) {
+      chatUnreadCount.value = 0;
+    }
+  }
+
+  void _updateGroupsUnreadCount() {
+    try {
+      final groupsCtrl = Get.find<GroupsCtrl>();
+      int total = 0;
+      for (var group in groupsCtrl.chatList) {
+        total += group.unreadCount;
+      }
+      groupsUnreadCount.value = total;
+    } catch (e) {
+      groupsUnreadCount.value = 0;
+    }
+  }
+
   final List<Widget> screens = [
     HomeScr(),
     ChatScr(),
@@ -40,7 +79,7 @@ class BottomNavigationCtrl extends GetxController{
     ProfileScr(),
   ];
 
-  final List <String> titles = [
+  final List<String> titles = [
     StrConst.tabHome.tr,
     StrConst.tabChat.tr,
     StrConst.tabCommunity.tr,
@@ -56,22 +95,28 @@ class BottomNavigationCtrl extends GetxController{
     AppAssets.profileTabIcon,
   ];
 
+  int getUnreadCount(int index) {
+    if (index == 1) return chatUnreadCount.value;
+    if (index == 3) return groupsUnreadCount.value;
+    return 0;
+  }
+
   void changeBottomIndex(int index) {
     bottomIndex.value = index;
 
-    if(bottomIndex.value==0){
+    if (bottomIndex.value == 0) {
       Get.find<HomeCtrl>().resetToListView();
     }
 
-    if(bottomIndex.value==1){
+    if (bottomIndex.value == 1) {
       Get.find<ChatCtrl>().fetchChatLists();
     }
 
-    if(bottomIndex.value==2){
+    if (bottomIndex.value == 2) {
       Get.find<CommunityCtrl>().fetchRecommendedCommunities();
     }
 
-    if(bottomIndex.value==3){
+    if (bottomIndex.value == 3) {
       Get.find<GroupsCtrl>().fetchChatLists();
     }
   }

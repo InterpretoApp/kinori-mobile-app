@@ -51,4 +51,8 @@ class UrlConst {
   static  String joinCommunity = '$baseUrl/group/join-request';
   static  String getChatRoomMembers = '$baseUrl/chat/members';
   static  String leaveCommunity = '$baseUrl/group/leave';
+
+  // group chat
+  static String getAvailableFriends = '$baseUrl/user/get-available-friends';
+  static String createGroup = '$baseUrl/group/create';
 }
