@@ -13,7 +13,6 @@ import 'package:flutter_kinori/presentation/utils/toast_view.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:html_unescape/html_unescape.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ChatRoomCtrl extends GetxController {
   final ChatRepo chatRepo;
@@ -47,13 +46,16 @@ class ChatRoomCtrl extends GetxController {
   @override
   void onInit() {
     chat = Get.arguments as ChatModel;
+
+    if (chat.roomId != null) {
+      app.setActiveRoom(chat.roomId);
+      connectSocket.joinRoom(chat.roomId!);
+    }
+
     _setupScrollListener();
     _setupSocketListener();
     _setupFocusListener();
-    _checkVerificationStatus();
     fetchChatMessages();
-
-    connectSocket.joinRoom(chat.roomId);
 
     super.onInit();
   }
@@ -61,29 +63,14 @@ class ChatRoomCtrl extends GetxController {
   @override
   void onClose() {
     markRoomAsRead();
-    connectSocket.leaveRoom(chat.roomId);
-
+    if (chat.roomId != null) {
+      connectSocket.leaveRoom(chat.roomId!);
+    }
+    app.setActiveRoom(null);
     messageController.dispose();
     scrollController.dispose();
     messageFocusNode.dispose();
     super.onClose();
-  }
-
-  Future<void> _checkVerificationStatus() async {
-    final prefs = await SharedPreferences.getInstance();
-    final verificationKey = 'verification_dismissed_${chat.lastSenderId}';
-    final isDismissed = prefs.getBool(verificationKey) ?? false;
-
-    if (!isDismissed) {
-      showVerificationBanner.value = false;
-    }
-  }
-
-  Future<void> _saveVerificationDismissal() async {
-    final prefs = await SharedPreferences.getInstance();
-    final verificationKey = 'verification_dismissed_${chat.lastSenderId}';
-    await prefs.setBool(verificationKey, true);
-    showVerificationBanner.value = false;
   }
 
   void _setupFocusListener() {
@@ -95,13 +82,13 @@ class ChatRoomCtrl extends GetxController {
   }
 
   Future<void> markRoomAsRead() async {
-    if (messages.isEmpty) return;
+    if (messages.isEmpty || chat.roomId == null) return;
 
     try {
       final lastMessage = messages.first;
 
       await chatRepo.markRoomAsRead(
-        roomId: chat.roomId,
+        roomId: chat.roomId!,
         lastMessageId: lastMessage.id,
       );
     } catch (e) {}
@@ -129,14 +116,11 @@ class ChatRoomCtrl extends GetxController {
           if (firstMessage['room_id'] == chat.roomId) {
             final newMessage = ChatMessageModel.fromJson(firstMessage);
 
-            // Remove all temp messages from current user in this room
-            // Temp messages have IDs > 1000000000000 (13 digits from millisecondsSinceEpoch)
             messages.removeWhere((msg) =>
             msg.senderId == app.userModel.value.id &&
                 msg.id > 1000000000000
             );
 
-            // Check if real message already exists
             final exists = messages.any((msg) => msg.id == newMessage.id);
             if (!exists) {
               messages.insert(0, newMessage);
@@ -169,7 +153,6 @@ class ChatRoomCtrl extends GetxController {
         if (deleteData is Map) {
           final messageId = deleteData['message_id'];
           final deleteFor = deleteData['delete_for'] ?? 0;
-          final currentUserId = app.userModel.value.id;
 
           final index = messages.indexWhere((msg) => msg.id == messageId);
           if (index != -1) {
@@ -270,7 +253,7 @@ class ChatRoomCtrl extends GetxController {
       isLoading.value = true;
 
       final queryParams = {
-        'room_id': chat.roomId,
+        'chat_user_id': chat.lastSenderId,
         'skip': currentSkip.value,
         'limit': pageLimit,
       };
@@ -503,22 +486,8 @@ class ChatRoomCtrl extends GetxController {
     );
   }
 
-  void _checkAndShowVerificationBanner() async {
-    if (messagesSentCount.value >= verificationMessageThreshold) {
-      final prefs = await SharedPreferences.getInstance();
-      final verificationKey = 'verification_dismissed_${chat.lastSenderId}';
-      final isDismissed = prefs.getBool(verificationKey) ?? false;
-
-      if (!isDismissed) {
-        showVerificationBanner.value = true;
-      }
-    }
-  }
-
   Future<void> submitVerification(int action) async {
     try {
-      await _saveVerificationDismissal();
-
       final response = await chatRepo.submitVerification(
         userId: chat.lastSenderId,
         action: action,
@@ -575,7 +544,7 @@ class ChatRoomCtrl extends GetxController {
         messageData['content'] = '';
       }
 
-      if (chat.roomType == 1) {
+      if (chat.roomType == 1 && chat.roomId != null) {
         messageData['room_id'] = chat.roomId;
       } else {
         messageData['receiver_id'] = chat.lastSenderId;
@@ -583,7 +552,7 @@ class ChatRoomCtrl extends GetxController {
 
       final tempMessage = ChatMessageModel(
         id: DateTime.now().millisecondsSinceEpoch,
-        roomId: chat.roomId,
+        roomId: chat.roomId ?? 0,
         senderId: app.userModel.value.id,
         messageType: hasFile ? fileType : 1,
         content: hasText ? messageText : '',
@@ -607,10 +576,6 @@ class ChatRoomCtrl extends GetxController {
 
       if (response.isSuccess) {
         messagesSentCount.value++;
-
-        if (messagesSentCount.value >= verificationMessageThreshold) {
-          _checkAndShowVerificationBanner();
-        }
       } else {
         messages.removeWhere((msg) => msg.id == tempMessage.id);
         CustomToastMessage.showToast(
@@ -679,13 +644,13 @@ class ChatRoomCtrl extends GetxController {
   }
 
   Future<void> clearChatHistory() async {
-    if (messages.isEmpty) return;
+    if (messages.isEmpty || chat.roomId == null) return;
 
     try {
       final lastMessage = messages.first;
 
       final response = await chatRepo.clearChatHistory(
-        roomId: chat.roomId,
+        roomId: chat.roomId!,
         fromMessageId: lastMessage.id,
       );
 

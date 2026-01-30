@@ -45,6 +45,9 @@ class _InitService {
 
   _InitService._internal();
 
+  int? currentActiveRoomId;
+
+
   String? _versionName;
   String? _deviceId;
   int _androidVersion = 0;
@@ -114,6 +117,11 @@ class _InitService {
       logger.e('Initialization failed: $e', stackTrace);
       rethrow;
     }
+  }
+
+  void setActiveRoom(int? roomId) {
+    currentActiveRoomId = roomId;
+    logger.i('Active room set to: $roomId');
   }
 
   void _setupConnectivityMonitoring() {

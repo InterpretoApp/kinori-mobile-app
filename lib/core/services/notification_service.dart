@@ -113,6 +113,13 @@ Future<void> onForegroundMessage(RemoteMessage message) async {
 
   if (notification == null) return;
 
+  // CHANGE THIS - Parse as int and compare
+  final messageRoomId = int.tryParse(message.data['room_id']?.toString() ?? '');
+  if (messageRoomId != null && messageRoomId == app.currentActiveRoomId) {
+    logger.i('Suppressing notification - user is viewing this chat room');
+    return;
+  }
+
   if (Platform.isIOS) {
     if (app.isIosNtfVrnCnt) {
       await _notification.show(

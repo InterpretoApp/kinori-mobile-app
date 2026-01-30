@@ -226,4 +226,30 @@ class ChatImpl extends ChatRepo {
       rethrow;
     }
   }
+
+  @override
+  Future<ApiResponse> respondToRequest({
+    required int requestId,
+    required int status,
+  }) async {
+    try {
+      final res = await apiService.post(
+        url: UrlConst.respondToChatRequest,
+        body: {
+          'requested_id': requestId,
+          'status': status,
+        },
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Request responded successfully: ${status == 1 ? 'Accepted' : 'Rejected'}");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Respond to request Error: $e");
+      rethrow;
+    }
+  }
 }

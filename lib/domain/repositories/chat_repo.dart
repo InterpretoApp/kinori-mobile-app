@@ -41,4 +41,9 @@ abstract class ChatRepo {
     required int action,
     int? addressId,
   });
+
+  Future<ApiResponse> respondToRequest({
+    required int requestId,
+    required int status,
+  });
 }
