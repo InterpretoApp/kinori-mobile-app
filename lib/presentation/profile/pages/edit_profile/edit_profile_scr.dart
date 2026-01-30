@@ -59,17 +59,20 @@ class EditProfileScr extends StatelessWidget {
                               if (imagePath.isNotEmpty) {
                                 return CircleAvatar(
                                   radius: 80.r,
-                                  backgroundColor: Colors.transparent,
+                                  backgroundColor: AppColors.primaryLight
+                                      .withValues(alpha: 0.4),
                                   backgroundImage: imagePath.startsWith('http')
                                       ? CachedNetworkImageProvider(imagePath)
-                                      : FileImage(File(imagePath)) as ImageProvider,
+                                      : FileImage(File(imagePath))
+                                            as ImageProvider,
                                 );
                               }
 
                               /// Placeholder
                               return CircleAvatar(
                                 radius: 80.r,
-                                backgroundColor: AppColors.primaryLight.withValues(alpha: 0.4),
+                                backgroundColor: AppColors.primaryLight
+                                    .withValues(alpha: 0.4),
                                 child: Image.asset(
                                   AppAssets.profilePlaceholderImg,
                                 ),
@@ -83,7 +86,9 @@ class EditProfileScr extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.all(7),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryColor.withOpacity(0.8),
+                                  color: AppColors.primaryColor.withOpacity(
+                                    0.8,
+                                  ),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
@@ -97,7 +102,6 @@ class EditProfileScr extends StatelessWidget {
                         ),
                       ),
                     ),
-
 
                     24.h.verticalSpace,
 
@@ -117,6 +121,28 @@ class EditProfileScr extends StatelessWidget {
                         width: 18,
                         color: AppColors.svgIconColor,
                       ).paddingOnly(left: 18.w, right: 10.w),
+                    ),
+
+                    15.h.verticalSpace,
+
+                    /// user email
+                    TextFieldComponent(
+                      TextEditingController(text: app.userModel().email),
+                      labelText: StrConst.emailLabel.tr,
+                      hintText: StrConst.emailHint.tr,
+                      keyboardType: TextInputType.emailAddress,
+                      textStyle: context.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.subtitleColor,
+                      ),
+                      readOnly: true,
+                      prefixWidget: SvgIconComponent(
+                        icon: AppAssets.emailIcon,
+                        height: 18,
+                        width: 18,
+                        color: AppColors.svgIconColor,
+                      ).paddingOnly(left: 18.w, right: 10.w),
+                      currentFocus: FocusNode(),
                     ),
 
                     15.h.verticalSpace,
@@ -159,16 +185,22 @@ class EditProfileScr extends StatelessWidget {
                           fieldName: 'Short introduction',
                         );
                       },
-                      prefixWidget: SvgIconComponent(
-                        icon: AppAssets.textDescriptionIcon,
-                        height: 18,
-                        width: 18,
-                        color: AppColors.svgIconColor,
-                      ).paddingOnly(left: 18.w, right: 10.w, bottom:ScreenUtil().deviceType(context) ==
-                          DeviceType.tablet
-                          ? 140.h: 90.h),
+                      prefixWidget:
+                          SvgIconComponent(
+                            icon: AppAssets.textDescriptionIcon,
+                            height: 18,
+                            width: 18,
+                            color: AppColors.svgIconColor,
+                          ).paddingOnly(
+                            left: 18.w,
+                            right: 10.w,
+                            bottom:
+                                ScreenUtil().deviceType(context) ==
+                                    DeviceType.tablet
+                                ? 140.h
+                                : 90.h,
+                          ),
                     ),
-
 
                     20.h.verticalSpace,
 
@@ -214,4 +246,3 @@ class EditProfileScr extends StatelessWidget {
     );
   }
 }
-

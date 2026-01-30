@@ -95,6 +95,7 @@ class LoginCtrl extends GetxController {
       if (response.isSuccess) {
         UserModel user = UserModel.fromJson(response.data);
         app.setUser = user;
+        await app.getUserDetails();
 
         if (user.role == 2) {
           logger.i('This is admin login');
@@ -147,6 +148,7 @@ class LoginCtrl extends GetxController {
 
       if (response.isSuccess) {
         app.setUser = UserModel.fromJson(response.data);
+        await app.getUserDetails();
         CustomToastMessage.showToast(
           StrConst.successGoogleSignIn.tr,
           ToastType.success,
@@ -196,6 +198,7 @@ class LoginCtrl extends GetxController {
 
       if (response.isSuccess) {
         app.setUser = UserModel.fromJson(response.data);
+        await app.getUserDetails();
         CustomToastMessage.showToast(
           StrConst.successAppleSignIn.tr,
           ToastType.success,
