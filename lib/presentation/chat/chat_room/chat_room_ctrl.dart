@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
@@ -34,11 +35,18 @@ class ChatRoomCtrl extends GetxController {
   Rx<File?> selectedFile = Rx<File?>(null);
   RxInt selectedFileType = 0.obs;
 
+  RxBool isEmojiPickerVisible = false.obs;
+
+  RxInt messagesSentCount = 0.obs;
+  RxBool showVerificationBanner = false.obs;
+  final int verificationMessageThreshold = 5;
+
   @override
   void onInit() {
     chat = Get.arguments as ChatModel;
     _setupScrollListener();
     _setupSocketListener();
+    _setupFocusListener();
     fetchChatMessages();
 
     connectSocket.joinRoom(chat.roomId);
@@ -57,6 +65,14 @@ class ChatRoomCtrl extends GetxController {
     super.onClose();
   }
 
+  void _setupFocusListener() {
+    messageFocusNode.addListener(() {
+      if (messageFocusNode.hasFocus) {
+        isEmojiPickerVisible.value = false;
+      }
+    });
+  }
+
   Future<void> markRoomAsRead() async {
     if (messages.isEmpty) return;
 
@@ -67,9 +83,7 @@ class ChatRoomCtrl extends GetxController {
         roomId: chat.roomId,
         lastMessageId: lastMessage.id,
       );
-    } catch (e) {
-      // Silent fail - not critical
-    }
+    } catch (e) {}
   }
 
   void _setupScrollListener() {
@@ -111,11 +125,55 @@ class ChatRoomCtrl extends GetxController {
         final updateData = data['room_read_update'];
 
         if (updateData is Map) {
-          final Map<String, dynamic> castedUpdate = Map<String, dynamic>.from(updateData);
+          final Map<String, dynamic> castedUpdate =
+          Map<String, dynamic>.from(updateData);
 
           if (castedUpdate['room_id'] == chat.roomId) {
             _updateMessageStatus(castedUpdate);
           }
+        }
+      }
+
+      if (data.containsKey('message_deleted')) {
+        final deleteData = data['message_deleted'];
+        if (deleteData is Map) {
+          final messageId = deleteData['message_id'];
+          messages.removeWhere((msg) => msg.id == messageId);
+        }
+      }
+
+      if (data.containsKey('message_edited')) {
+        final editData = data['message_edited'];
+        if (editData is Map) {
+          final messageId = editData['message_id'];
+          final newContent = editData['content'];
+          final index = messages.indexWhere((msg) => msg.id == messageId);
+          if (index != -1) {
+            final msg = messages[index];
+            messages[index] = ChatMessageModel(
+              id: msg.id,
+              roomId: msg.roomId,
+              senderId: msg.senderId,
+              messageType: msg.messageType,
+              content: newContent,
+              fileUrl: msg.fileUrl,
+              replyTo: msg.replyTo,
+              edited: 1,
+              status: msg.status,
+              createdAt: msg.createdAt,
+              updatedAt: msg.updatedAt,
+              fName: msg.fName,
+              lName: msg.lName,
+              profileImg: msg.profileImg,
+            );
+          }
+        }
+      }
+
+      if (data.containsKey('chat_cleared')) {
+        final clearData = data['chat_cleared'];
+        if (clearData is Map && clearData['room_id'] == chat.roomId) {
+          messages.clear();
         }
       }
     });
@@ -158,7 +216,8 @@ class ChatRoomCtrl extends GetxController {
         'limit': pageLimit,
       };
 
-      final response = await chatRepo.getChatMessages(queryParams: queryParams);
+      final response =
+      await chatRepo.getChatMessages(queryParams: queryParams);
 
       if (response.isSuccess && response.data != null) {
         if (response.data is List) {
@@ -218,6 +277,7 @@ class ChatRoomCtrl extends GetxController {
 
   Future<void> onAttachmentTap() async {
     messageFocusNode.unfocus();
+    isEmojiPickerVisible.value = false;
 
     await Get.bottomSheet(
       Container(
@@ -230,8 +290,13 @@ class ChatRoomCtrl extends GetxController {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.photo_library, color: AppColors.secondaryColor),
-              title: Text('Choose from Gallery', style: Get.context!.textTheme.titleSmall?.copyWith(color: AppColors.secondaryColor),),
+              leading:
+              Icon(Icons.photo_library, color: AppColors.secondaryColor),
+              title: Text(
+                StrConst.chatChooseFromGallery.tr,
+                style: Get.context!.textTheme.titleSmall
+                    ?.copyWith(color: AppColors.secondaryColor),
+              ),
               onTap: () {
                 Get.back();
                 pickImage();
@@ -239,10 +304,22 @@ class ChatRoomCtrl extends GetxController {
             ),
             ListTile(
               leading: Icon(Icons.camera_alt, color: AppColors.secondaryColor),
-              title: Text('Take Photo',style: Get.context!.textTheme.titleSmall?.copyWith(color: AppColors.secondaryColor),),
+              title: Text(
+                StrConst.chatTakePhoto.tr,
+                style: Get.context!.textTheme.titleSmall
+                    ?.copyWith(color: AppColors.secondaryColor),
+              ),
               onTap: () {
                 Get.back();
                 takePhoto();
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.video_library, color: Colors.purple),
+              title: Text(StrConst.chatChooseVideo.tr),
+              onTap: () {
+                Get.back();
+                pickVideo();
               },
             ),
           ],
@@ -264,7 +341,7 @@ class ChatRoomCtrl extends GetxController {
       }
     } catch (e) {
       CustomToastMessage.showToast(
-        'Failed to pick image',
+        StrConst.chatFailedToPickImage.tr,
         ToastType.error,
       );
     }
@@ -283,7 +360,25 @@ class ChatRoomCtrl extends GetxController {
       }
     } catch (e) {
       CustomToastMessage.showToast(
-        'Failed to take photo',
+        StrConst.chatFailedToTakePhoto.tr,
+        ToastType.error,
+      );
+    }
+  }
+
+  Future<void> pickVideo() async {
+    try {
+      final XFile? video = await _imagePicker.pickVideo(
+        source: ImageSource.gallery,
+      );
+
+      if (video != null) {
+        selectedFile.value = File(video.path);
+        selectedFileType.value = 2;
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.chatFailedToPickVideo.tr,
         ToastType.error,
       );
     }
@@ -296,19 +391,108 @@ class ChatRoomCtrl extends GetxController {
 
   void onEmojiTap() {
     messageFocusNode.unfocus();
-    CustomToastMessage.showToast(
-      'Emoji picker coming soon',
-      ToastType.info,
+    isEmojiPickerVisible.value = !isEmojiPickerVisible.value;
+  }
+
+  void hideEmojiPicker() {
+    isEmojiPickerVisible.value = false;
+  }
+
+  void onEmojiSelected(Emoji emoji) {
+    messageController.text += emoji.emoji;
+  }
+
+  Widget buildEmojiPicker() {
+    return SizedBox(
+      height: 250,
+      child: EmojiPicker(
+        onEmojiSelected: (category, emoji) {
+          onEmojiSelected(emoji);
+        },
+        config: Config(
+          height: 256,
+          checkPlatformCompatibility: true,
+          emojiViewConfig: EmojiViewConfig(
+            emojiSizeMax: 28,
+            verticalSpacing: 0,
+            horizontalSpacing: 0,
+            gridPadding: EdgeInsets.zero,
+            backgroundColor:
+            Get.isDarkMode ? Colors.grey[900]! : Colors.white,
+            buttonMode: ButtonMode.MATERIAL,
+            columns: 7,
+            recentsLimit: 28,
+          ),
+          skinToneConfig: const SkinToneConfig(),
+          categoryViewConfig: CategoryViewConfig(
+            backgroundColor:
+            Get.isDarkMode ? Colors.grey[900]! : Colors.white,
+            iconColor: Colors.grey,
+            iconColorSelected: AppColors.primaryColor,
+            indicatorColor: AppColors.primaryColor,
+            tabIndicatorAnimDuration: kTabScrollDuration,
+            categoryIcons: const CategoryIcons(),
+            recentTabBehavior: RecentTabBehavior.RECENT,
+          ),
+          bottomActionBarConfig: const BottomActionBarConfig(
+            showBackspaceButton: false,
+            showSearchViewButton: false,
+          ),
+          searchViewConfig: const SearchViewConfig(),
+        ),
+      ),
     );
   }
 
+  void _checkAndShowVerificationBanner() {
+    if (messagesSentCount.value >= verificationMessageThreshold &&
+        !showVerificationBanner.value) {
+      showVerificationBanner.value = true;
+    }
+  }
+
+  Future<void> submitVerification(int action) async {
+    try {
+      showVerificationBanner.value = false;
+
+      final response = await chatRepo.submitVerification(
+        userId: chat.lastSenderId,
+        action: action,
+      );
+
+      if (response.isSuccess) {
+        if (action == 1) {
+          CustomToastMessage.showToast(
+            StrConst.chatVerificationSubmitted.tr,
+            ToastType.success,
+          );
+        } else if (action == 3) {
+          CustomToastMessage.showToast(
+            StrConst.chatReportSubmitted.tr,
+            ToastType.success,
+          );
+        }
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    }
+  }
+
   Future<void> sendMessage() async {
-    final hasText = messageController.text.trim().isNotEmpty;
+    final messageText = messageController.text.trim();
+    final hasText = messageText.isNotEmpty;
     final hasFile = selectedFile.value != null;
 
     if (!hasText && !hasFile) return;
 
-    final messageContent = messageController.text.trim();
     messageController.clear();
 
     final file = selectedFile.value;
@@ -316,10 +500,15 @@ class ChatRoomCtrl extends GetxController {
     clearSelectedFile();
 
     try {
-      final messageData = {
-        'content': messageContent,
+      final Map<String, dynamic> messageData = {
         'message_type': hasFile ? fileType : 1,
       };
+
+      if (hasText) {
+        messageData['content'] = messageText;
+      } else if (!hasFile) {
+        messageData['content'] = '';
+      }
 
       if (chat.roomType == 1) {
         messageData['room_id'] = chat.roomId;
@@ -332,7 +521,7 @@ class ChatRoomCtrl extends GetxController {
         roomId: chat.roomId,
         senderId: app.userModel.value.id,
         messageType: hasFile ? fileType : 1,
-        content: messageContent,
+        content: hasText ? messageText : '',
         fileUrl: hasFile ? file!.path : null,
         edited: 0,
         status: 0,
@@ -353,6 +542,13 @@ class ChatRoomCtrl extends GetxController {
 
       if (response.isSuccess) {
         messages.removeWhere((msg) => msg.id == tempMessage.id);
+
+        messagesSentCount.value++;
+
+        if (messagesSentCount.value >= verificationMessageThreshold &&
+            !showVerificationBanner.value) {
+          _checkAndShowVerificationBanner();
+        }
       } else {
         messages.removeWhere((msg) => msg.id == tempMessage.id);
         CustomToastMessage.showToast(
@@ -366,6 +562,440 @@ class ChatRoomCtrl extends GetxController {
         ToastType.error,
       );
     }
+  }
+
+  Future<void> deleteMessage(int messageId, int deleteFor) async {
+    try {
+      final response = await chatRepo.deleteMessage(
+        messageId: messageId,
+        deleteFor: deleteFor,
+      );
+
+      if (response.isSuccess) {
+        messages.removeWhere((msg) => msg.id == messageId);
+        CustomToastMessage.showToast(
+          StrConst.chatMessageDeleted.tr,
+          ToastType.success,
+        );
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    }
+  }
+
+  Future<void> clearChatHistory() async {
+    if (messages.isEmpty) return;
+
+    try {
+      final lastMessage = messages.first;
+
+      final response = await chatRepo.clearChatHistory(
+        roomId: chat.roomId,
+        fromMessageId: lastMessage.id,
+      );
+
+      if (response.isSuccess) {
+        messages.clear();
+        currentSkip.value = 0;
+        hasMoreMessages.value = true;
+        CustomToastMessage.showToast(
+          StrConst.chatHistoryCleared.tr,
+          ToastType.success,
+        );
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    }
+  }
+
+  Future<void> editMessage(int messageId, String newContent) async {
+    try {
+      final response = await chatRepo.editMessage(
+        messageId: messageId,
+        newContent: newContent,
+      );
+
+      if (response.isSuccess) {
+        final index = messages.indexWhere((msg) => msg.id == messageId);
+        if (index != -1) {
+          final msg = messages[index];
+          messages[index] = ChatMessageModel(
+            id: msg.id,
+            roomId: msg.roomId,
+            senderId: msg.senderId,
+            messageType: msg.messageType,
+            content: newContent,
+            fileUrl: msg.fileUrl,
+            replyTo: msg.replyTo,
+            edited: 1,
+            status: msg.status,
+            createdAt: msg.createdAt,
+            updatedAt: msg.updatedAt,
+            fName: msg.fName,
+            lName: msg.lName,
+            profileImg: msg.profileImg,
+          );
+        }
+        CustomToastMessage.showToast(
+          StrConst.chatMessageEdited.tr,
+          ToastType.success,
+        );
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    }
+  }
+
+  void showMessageOptions(ChatMessageModel message) {
+    final context = Get.context!;
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    Get.bottomSheet(
+      Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: width * 0.05,
+          vertical: height * 0.02,
+        ),
+        decoration: BoxDecoration(
+          color: Get.isDarkMode
+              ? AppColors.secondaryColor
+              : AppColors.whiteColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: width * 0.1,
+              height: height * 0.005,
+              margin: EdgeInsets.only(bottom: height * 0.02),
+              decoration: BoxDecoration(
+                color: Get.isDarkMode
+                    ? AppColors.greyColor.withValues(alpha: 0.3)
+                    : AppColors.greyColor.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            if (isMyMessage(message.senderId) && message.messageType == 1)
+              _OptionTile(
+                icon: Icons.edit_outlined,
+                iconColor: Get.isDarkMode
+                    ? AppColors.primaryColor
+                    : AppColors.primaryColor,
+                title: StrConst.chatEditMessage.tr,
+                onTap: () {
+                  Get.back();
+                  _showEditDialog(message);
+                },
+              ),
+            _OptionTile(
+              icon: Icons.delete_outline,
+              iconColor: Get.isDarkMode
+                  ? Colors.red.withValues(alpha: 0.8)
+                  : Colors.red.withValues(alpha: 0.7),
+              title: StrConst.chatDeleteForMe.tr,
+              onTap: () {
+                Get.back();
+                deleteMessage(message.id, 0);
+              },
+            ),
+            if (isMyMessage(message.senderId))
+              _OptionTile(
+                icon: Icons.delete_forever_outlined,
+                iconColor: Colors.red,
+                title: StrConst.chatDeleteForEveryone.tr,
+                onTap: () {
+                  Get.back();
+                  deleteMessage(message.id, 1);
+                },
+              ),
+            SizedBox(height: height * 0.02),
+          ],
+        ),
+      ),
+      backgroundColor: Colors.transparent,
+    );
+  }
+
+  void _showEditDialog(ChatMessageModel message) {
+    final editController = TextEditingController(text: message.content);
+    final context = Get.context!;
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: EdgeInsets.all(width * 0.05),
+          decoration: BoxDecoration(
+            color: Get.isDarkMode
+                ? AppColors.secondaryColor
+                : AppColors.whiteColor,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.edit,
+                    color: Get.isDarkMode
+                        ? AppColors.primaryColor
+                        : AppColors.primaryColor,
+                    size: 24,
+                  ),
+                  SizedBox(width: width * 0.03),
+                  Text(
+                    'Edit Message',
+                    style: context.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: Get.isDarkMode
+                          ? AppColors.warmColor
+                          : AppColors.secondaryColor,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: height * 0.02),
+              Container(
+                decoration: BoxDecoration(
+                  color: Get.isDarkMode
+                      ? AppColors.warmColor.withValues(alpha: 0.05)
+                      : AppColors.greyColor.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Get.isDarkMode
+                        ? AppColors.warmColor.withValues(alpha: 0.2)
+                        : AppColors.greyColor.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: TextField(
+                  controller: editController,
+                  maxLines: 5,
+                  minLines: 3,
+                  autofocus: true,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: Get.isDarkMode
+                        ? AppColors.warmColor
+                        : AppColors.secondaryColor,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: StrConst.chatEnterMessage.tr,
+                    hintStyle: context.textTheme.bodyMedium?.copyWith(
+                      color: Get.isDarkMode
+                          ? AppColors.warmColor.withValues(alpha: 0.5)
+                          : AppColors.greyColor.withValues(alpha: 0.6),
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.all(width * 0.04),
+                  ),
+                ),
+              ),
+              SizedBox(height: height * 0.025),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Get.back(),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: height * 0.015),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(
+                            color: Get.isDarkMode
+                                ? AppColors.warmColor.withValues(alpha: 0.3)
+                                : AppColors.greyColor.withValues(alpha: 0.3),
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        StrConst.chatCancel.tr,
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: Get.isDarkMode
+                              ? AppColors.warmColor
+                              : AppColors.greyColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: width * 0.03),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        final newContent = editController.text.trim();
+                        if (newContent.isNotEmpty && newContent != message.content) {
+                          Get.back();
+                          editMessage(message.id, newContent);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryColor,
+                        foregroundColor: AppColors.whiteColor,
+                        padding: EdgeInsets.symmetric(vertical: height * 0.015),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        StrConst.chatSave.tr,
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: AppColors.whiteColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void showClearChatDialog() {
+    final context = Get.context!;
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: EdgeInsets.all(width * 0.05),
+          decoration: BoxDecoration(
+            color: Get.isDarkMode
+                ? AppColors.secondaryColor
+                : AppColors.whiteColor,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.all(width * 0.04),
+                decoration: BoxDecoration(
+                  color: Colors.red.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.delete_sweep,
+                  color:AppColors.primaryColor,
+                  size: 32,
+                ),
+              ),
+              SizedBox(height: height * 0.02),
+              Text(
+                StrConst.chatClearHistoryTitle.tr,
+                style: context.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Get.isDarkMode
+                      ? AppColors.warmColor
+                      : AppColors.secondaryColor,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: height * 0.015),
+              Text(
+                StrConst.chatClearHistoryMessage.tr,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: Get.isDarkMode
+                      ? AppColors.warmColor.withValues(alpha: 0.7)
+                      : AppColors.greyColor,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: height * 0.025),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Get.back(),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: height * 0.015),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(
+                            color: Get.isDarkMode
+                                ? AppColors.warmColor.withValues(alpha: 0.3)
+                                : AppColors.greyColor.withValues(alpha: 0.3),
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        'Cancel',
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: Get.isDarkMode
+                              ? AppColors.warmColor
+                              : AppColors.greyColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: width * 0.03),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Get.back();
+                        clearChatHistory();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryColor,
+                        foregroundColor: AppColors.whiteColor,
+                        padding: EdgeInsets.symmetric(vertical: height * 0.015),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        StrConst.chatClear.tr,
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: AppColors.whiteColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> refreshMessages() async {
@@ -387,6 +1017,72 @@ class ChatRoomCtrl extends GetxController {
 
   bool isMyMessage(int senderId) {
     return senderId == app.userModel.value.id;
+  }
+}
+
+class _OptionTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final VoidCallback onTap;
+
+  const _OptionTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: width * 0.04,
+          vertical: height * 0.017,
+        ),
+        margin: EdgeInsets.only(bottom: height * 0.01),
+        decoration: BoxDecoration(
+          color: Get.isDarkMode
+              ? AppColors.warmColor.withValues(alpha: 0.05)
+              : AppColors.greyColor.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(width * 0.02),
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                icon,
+                color: iconColor,
+                size: width * 0.05,
+              ),
+            ),
+            SizedBox(width: width * 0.04),
+            Expanded(
+              child: Text(
+                title,
+                style: Get.context!.textTheme.titleSmall?.copyWith(
+                  color: Get.isDarkMode
+                      ? AppColors.warmColor
+                      : AppColors.secondaryColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

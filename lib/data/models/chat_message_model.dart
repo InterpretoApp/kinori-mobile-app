@@ -1,17 +1,3 @@
-/*class ChatMessageModel {
-  final String message;
-  final String time;
-  final bool isMe;
-
-  ChatMessageModel({
-    required this.message,
-    required this.time,
-    required this.isMe,
-  });
-}*/
-
-
-
 class ChatMessageModel {
   final int id;
   final int roomId;
@@ -70,7 +56,14 @@ class ChatMessageModel {
 
   String get formattedTime {
     try {
-      final messageTime = DateTime.parse(createdAt);
+      DateTime messageTime;
+
+      if (createdAt.endsWith('Z') || createdAt.contains('+')) {
+        messageTime = DateTime.parse(createdAt).toLocal();
+      } else {
+        messageTime = DateTime.parse(createdAt + 'Z').toLocal();
+      }
+
       final hour = messageTime.hour;
       final minute = messageTime.minute.toString().padLeft(2, '0');
       final period = hour >= 12 ? 'PM' : 'AM';
@@ -83,7 +76,7 @@ class ChatMessageModel {
 
   String get formattedDate {
     try {
-      final messageTime = DateTime.parse(createdAt);
+      final messageTime = DateTime.parse(createdAt).toLocal();
       final now = DateTime.now();
       final difference = now.difference(messageTime);
 

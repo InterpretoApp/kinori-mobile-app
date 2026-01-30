@@ -5,8 +5,6 @@ import 'package:flutter_kinori/core/constants/api_error_constants.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/core/utils/logger.dart';
 
-// Global Api Service instance
-
 final apiService = _ApiService();
 
 class _ApiService {
@@ -19,9 +17,6 @@ class _ApiService {
 
   static Dio _createDio() {
     final dio = Dio(BaseOptions(
-      // connectTimeout: const Duration(seconds: 60),
-      // receiveTimeout: const Duration(seconds: 60),
-      // sendTimeout: const Duration(seconds: 60),
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -32,7 +27,6 @@ class _ApiService {
     return dio;
   }
 
-  /// POST request with enhanced error handling
   Future<Response> post({
     required String url,
     required Map<String, dynamic> body,
@@ -54,7 +48,6 @@ class _ApiService {
     }
   }
 
-  /// PUT request with enhanced error handling
   Future<Response> put({
     required String url,
     required Map<String, dynamic> body,
@@ -76,7 +69,6 @@ class _ApiService {
     }
   }
 
-  /// GET request with query parameters
   Future<Response> get({
     required String url,
     Map<String, dynamic>? queryParameters,
@@ -98,7 +90,29 @@ class _ApiService {
     }
   }
 
-  /// Upload file with progress callback
+  Future<Response> delete({
+    required String url,
+    Map<String, dynamic>? queryParameters,
+    Map<String, dynamic>? body,
+    Options? options,
+    CancelToken? cancelToken,
+  }) async {
+    logger.i('DELETE Request - URL: $url, Query: $queryParameters, Body: $body');
+    try {
+      final response = await _dio.delete(
+        url,
+        queryParameters: queryParameters,
+        data: body,
+        options: options,
+        cancelToken: cancelToken,
+      );
+      return response;
+    } catch (e) {
+      logger.e('DELETE Error: $e');
+      rethrow;
+    }
+  }
+
   Future<Response> uploadFile({
     required String url,
     required File file,
@@ -126,13 +140,11 @@ class _ApiService {
     }
   }
 
-  /// Cancel ongoing requests
   void cancelRequests(CancelToken cancelToken) {
     cancelToken.cancel('Request cancelled');
   }
 }
 
-/// API Interceptor for request/response handling
 class ApiInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -179,7 +191,6 @@ class ApiInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     DioException error = err;
 
-    // First check if this is a network connectivity issue
     if (err.error is SocketException) {
       error = NoInternetConnectionException(err.requestOptions);
       return handler.next(error);

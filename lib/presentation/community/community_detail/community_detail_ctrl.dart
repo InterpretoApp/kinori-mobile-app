@@ -1,48 +1,94 @@
+import 'package:flutter_kinori/core/constants/string_constants.dart';
+import 'package:flutter_kinori/data/models/community_model.dart';
+import 'package:flutter_kinori/data/models/community_member_model.dart';
+import 'package:flutter_kinori/domain/repositories/community_repo.dart';
+import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
+import 'package:flutter_kinori/presentation/utils/toast_view.dart';
 import 'package:get/get.dart';
 
-import '../../../data/models/community_model.dart';
-
 class CommunityDetailCtrl extends GetxController {
+  final CommunityRepo communityRepo;
+
+  CommunityDetailCtrl(this.communityRepo);
+
   late CommunityModel community;
+  RxBool isJoining = false.obs;
+  RxBool isLoadingMembers = false.obs;
 
-  final admins = [
-    'https://i.pravatar.cc/150?img=1',
-    'https://i.pravatar.cc/150?img=2',
-  ];
-
-  final members = [
-    MemberModel(
-      name: 'Alina Rose',
-      location: 'San Francisco, CA',
-      image: 'https://i.pravatar.cc/150?img=5',
-    ),
-    MemberModel(
-      name: 'David Chen',
-      location: 'Austin, TX',
-      image: 'https://i.pravatar.cc/150?img=6',
-    ),
-    MemberModel(
-      name: 'Maria Garcia',
-      location: 'Miami, FL',
-      image: 'https://i.pravatar.cc/150?img=7',
-    ),
-  ];
+  RxList<CommunityMemberModel> owners = <CommunityMemberModel>[].obs;
+  RxList<CommunityMemberModel> admins = <CommunityMemberModel>[].obs;
+  RxList<CommunityMemberModel> members = <CommunityMemberModel>[].obs;
 
   @override
   void onInit() {
     community = Get.arguments as CommunityModel;
+    fetchCommunityMembers();
     super.onInit();
   }
-}
 
-class MemberModel {
-  final String name;
-  final String location;
-  final String image;
+  Future<void> fetchCommunityMembers() async {
+    try {
+      isLoadingMembers.value = true;
 
-  MemberModel({
-    required this.name,
-    required this.location,
-    required this.image,
-  });
+      final response = await communityRepo.getCommunityMembers(
+        communityId: community.communityId,
+      );
+
+      if (response.isSuccess && response.data != null) {
+        final List membersData = response.data as List;
+
+        final List<CommunityMemberModel> allMembers = membersData
+            .map((json) => CommunityMemberModel.fromJson(json))
+            .toList();
+
+        owners.value = allMembers.where((m) => m.isOwner).toList();
+        admins.value = allMembers.where((m) => m.isAdmin).toList();
+        members.value = allMembers.where((m) => m.isMember).toList();
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    } finally {
+      isLoadingMembers.value = false;
+    }
+  }
+
+  Future<void> joinCommunity() async {
+    if (isJoining.value) return;
+
+    try {
+      isJoining.value = true;
+
+      final response = await communityRepo.joinCommunity(
+        communityId: community.communityId,
+      );
+
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.success,
+        );
+        Get.back();
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    } finally {
+      isJoining.value = false;
+    }
+  }
 }

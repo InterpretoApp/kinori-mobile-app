@@ -74,5 +74,8 @@ class AppAssets {
   static const String logoutIcon = "$baseIcnPath/logout_icon.svg";
   static const String closeIcon = "$baseIcnPath/close_icon.svg";
 
+//no internet
+static const String noInternetIcon = "$baseIcnPath/no-internet_icon.png";
+
 
 }

@@ -160,6 +160,33 @@ class StrConst {
   static const String chatProfileOrigin = "chat_profile_origin";
   static const String somethingWentWrong = "Something_went_wrong";
   static const String noMessagesYet = "No_messages_yet";
+  static const String chatEditMessage = "chat_edit_message";
+  static const String chatDeleteForMe = "chat_delete_for_me";
+  static const String chatDeleteForEveryone = "chat_delete_for_everyone";
+  static const String chatClearHistory = "chat_clear_history";
+  static const String chatClearHistoryTitle = "chat_clear_history_title";
+  static const String chatClearHistoryMessage = "chat_clear_history_message";
+  static const String chatMessageDeleted = "chat_message_deleted";
+  static const String chatMessageEdited = "chat_message_edited";
+  static const String chatHistoryCleared = "chat_history_cleared";
+  static const String chatVerificationSubmitted = "chat_verification_submitted";
+  static const String chatReportSubmitted = "chat_report_submitted";
+  static const String chatEnterMessage = "chat_enter_message";
+  static const String chatCancel = "chat_cancel";
+  static const String chatSave = "chat_save";
+  static const String chatClear = "chat_clear";
+  static const String chatEdited = "chat_edited";
+  static const String chatVideoSelected = "chat_video_selected";
+  static const String chatImageSelected = "chat_image_selected";
+  static const String chatChooseFromGallery = "chat_choose_from_gallery";
+  static const String chatTakePhoto = "chat_take_photo";
+  static const String chatChooseVideo = "chat_choose_video";
+  static const String chatFailedToPickImage = "chat_failed_to_pick_image";
+  static const String chatFailedToTakePhoto = "chat_failed_to_take_photo";
+  static const String chatFailedToPickVideo = "chat_failed_to_pick_video";
+  static const String chatUploading = "chat_uploading";
+  static const String chatVideoUnavailable = "chat_video_unavailable";
+  static const String chatFailedToLoadVideo = "chat_failed_to_load_video";
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";
@@ -184,12 +211,16 @@ class StrConst {
   static const String communityAdmins = "community_admins";
   static const String communityTotalMembers = "community_total_members";
   static const String communityJoinGroup = "community_join_group";
+  static const String communityNoCommunitiesFound = "community_no_communities_found";
+  static const String communityOwner = "community_owner";
+  static const String communityOwners = "community_owners";
 
   /* -------------------- GROUPS -------------------- */
   static const String groupsTitle = "groups_title";
   static const String groupsCreateNewGroup = "groups_create_new_group";
   static const String groupsSearchHint = "groups_search_hint";
   static const String groupsNoGroupsFound = "groups_no_groups_found";
+  static const String groupsNoMessagesYet = "groups_no_messages_yet";
   static const String allGroups = "all_groups";
   static const String groupMembers = "group_members";
   static const String groupNameLabel = "group_name";

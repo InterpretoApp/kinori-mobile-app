@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/core/services/socket_service.dart';
-import 'package:flutter_kinori/data/models/chat_model.dart';
+import 'package:flutter_kinori/data/models/group_chat_model.dart';
 import 'package:flutter_kinori/domain/repositories/chat_repo.dart';
 import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
 import 'package:flutter_kinori/presentation/utils/toast_view.dart';
@@ -15,8 +15,8 @@ class GroupsCtrl extends GetxController {
 
   GroupsCtrl(this.chatRepo);
 
-  RxList<ChatModel> chatList = <ChatModel>[].obs;
-  RxList<ChatModel> filteredChatList = <ChatModel>[].obs;
+  RxList<GroupChatModel> chatList = <GroupChatModel>[].obs;
+  RxList<GroupChatModel> filteredChatList = <GroupChatModel>[].obs;
   RxBool isLoading = false.obs;
 
   final TextEditingController searchController = TextEditingController();
@@ -37,9 +37,8 @@ class GroupsCtrl extends GetxController {
 
   void _setupSocketListener() {
     ever(connectSocket.socketData, (data) {
-      print('📩 Socket data received in ChatCtrl: ${data.keys}');
+      print('📩 Socket data received in GroupsCtrl: ${data.keys}');
 
-      // Handle new message event
       if (data.containsKey('new_message')) {
         print('✉️ New message event detected');
         final messageData = data['new_message'];
@@ -51,7 +50,6 @@ class GroupsCtrl extends GetxController {
         }
       }
 
-      // Handle room read update event
       if (data.containsKey('room_read_update')) {
         print('👁️ Room read update event detected');
         final updateData = data['room_read_update'];
@@ -66,9 +64,8 @@ class GroupsCtrl extends GetxController {
   }
 
   void _setupFCMListener() {
-    // Listen to foreground messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print('🔔 FCM message received in ChatCtrl: ${message.data}');
+      print('🔔 FCM message received in GroupsCtrl: ${message.data}');
 
       if (message.data['type'] == 'new_message') {
         try {
@@ -92,27 +89,24 @@ class GroupsCtrl extends GetxController {
 
       print('🔄 Updating chat list for room: $roomId');
 
-      // Find the chat in the list
       final chatIndex = chatList.indexWhere((chat) => chat.roomId == roomId);
 
       if (chatIndex != -1) {
         final chat = chatList[chatIndex];
 
-        // Only increment unread count if message is from other user
         final newUnreadCount = senderId != currentUserId
             ? chat.unreadCount + 1
             : chat.unreadCount;
 
         print('📊 Old unread: ${chat.unreadCount}, New unread: $newUnreadCount');
 
-        // Get message body from notification
         final messageBody = payload['body'] ?? '';
 
-        // Update chat details
-        final updatedChat = ChatModel(
+        final updatedChat = GroupChatModel(
           roomId: chat.roomId,
           roomType: chat.roomType,
           name: chat.name,
+          description: chat.description,
           groupCoverImage: chat.groupCoverImage,
           createdAt: chat.createdAt,
           memberStatus: chat.memberStatus,
@@ -125,25 +119,23 @@ class GroupsCtrl extends GetxController {
           senderLName: null,
           senderProfileImg: payload['sender_profile_img'],
           unreadCount: newUnreadCount,
+          isOnline: chat.isOnline,
+          lastSeen: chat.lastSeen,
+          userProfileImg: chat.userProfileImg,
         );
 
-        // Remove old and add updated chat at top
         chatList.removeAt(chatIndex);
         chatList.insert(0, updatedChat);
 
-        // Force refresh the observable
         chatList.refresh();
 
         print('✅ Chat list updated successfully');
 
-        // Update filtered list if search is active
         _applySearch();
 
-        // Force refresh filtered list
         filteredChatList.refresh();
       } else {
         print('⚠️ Chat not found in list, fetching all chats');
-        // New chat room - refresh the entire list
         fetchChatLists();
       }
     } catch (e) {
@@ -157,22 +149,20 @@ class GroupsCtrl extends GetxController {
       final senderId = messageData['sender_id'];
       final currentUserId = app.userModel.value.id;
 
-      // Find the chat in the list
       final chatIndex = chatList.indexWhere((chat) => chat.roomId == roomId);
 
       if (chatIndex != -1) {
         final chat = chatList[chatIndex];
 
-        // Only increment unread count if message is from other user
         final newUnreadCount = senderId != currentUserId
             ? chat.unreadCount + 1
             : chat.unreadCount;
 
-        // Update chat details
-        final updatedChat = ChatModel(
+        final updatedChat = GroupChatModel(
           roomId: chat.roomId,
           roomType: chat.roomType,
           name: chat.name,
+          description: chat.description,
           groupCoverImage: chat.groupCoverImage,
           createdAt: chat.createdAt,
           memberStatus: chat.memberStatus,
@@ -185,27 +175,23 @@ class GroupsCtrl extends GetxController {
           senderLName: messageData['l_name'],
           senderProfileImg: messageData['profile_img'],
           unreadCount: newUnreadCount,
+          isOnline: chat.isOnline,
+          lastSeen: chat.lastSeen,
+          userProfileImg: chat.userProfileImg,
         );
 
-        // Remove old and add updated chat at top
         chatList.removeAt(chatIndex);
         chatList.insert(0, updatedChat);
 
-        // Force refresh the observable
         chatList.refresh();
 
-        // Update filtered list if search is active
         _applySearch();
 
-        // Force refresh filtered list
         filteredChatList.refresh();
       } else {
-        // New chat room - refresh the entire list
         fetchChatLists();
       }
-    } catch (e) {
-      // Silent fail - don't disrupt user experience
-    }
+    } catch (e) {}
   }
 
   void _handleRoomReadUpdate(Map<String, dynamic> updateData) {
@@ -214,20 +200,18 @@ class GroupsCtrl extends GetxController {
       final userId = updateData['user_id'];
       final currentUserId = app.userModel.value.id;
 
-      // Only update if another user read the messages
       if (userId == currentUserId) return;
 
-      // Find and update the chat
       final chatIndex = chatList.indexWhere((chat) => chat.roomId == roomId);
 
       if (chatIndex != -1) {
         final chat = chatList[chatIndex];
 
-        // Reset unread count to 0
-        final updatedChat = ChatModel(
+        final updatedChat = GroupChatModel(
           roomId: chat.roomId,
           roomType: chat.roomType,
           name: chat.name,
+          description: chat.description,
           groupCoverImage: chat.groupCoverImage,
           createdAt: chat.createdAt,
           memberStatus: chat.memberStatus,
@@ -239,23 +223,21 @@ class GroupsCtrl extends GetxController {
           senderFName: chat.senderFName,
           senderLName: chat.senderLName,
           senderProfileImg: chat.senderProfileImg,
-          unreadCount: 0, // Reset unread count
+          unreadCount: 0,
+          isOnline: chat.isOnline,
+          lastSeen: chat.lastSeen,
+          userProfileImg: chat.userProfileImg,
         );
 
         chatList[chatIndex] = updatedChat;
 
-        // Force refresh the observable
         chatList.refresh();
 
-        // Update filtered list if search is active
         _applySearch();
 
-        // Force refresh filtered list
         filteredChatList.refresh();
       }
-    } catch (e) {
-      // Silent fail - don't disrupt user experience
-    }
+    } catch (e) {}
   }
 
   Future<void> fetchChatLists() async {
@@ -272,7 +254,7 @@ class GroupsCtrl extends GetxController {
       if (response.isSuccess && response.data != null) {
         if (response.data is List) {
           chatList.value = (response.data as List)
-              .map((json) => ChatModel.fromJson(json))
+              .map((json) => GroupChatModel.fromJson(json))
               .toList();
 
           filteredChatList.value = chatList;
@@ -294,13 +276,13 @@ class GroupsCtrl extends GetxController {
   }
 
   void searchChat(String query) {
-    if (query.isEmpty) {
+    if (query.trim().isEmpty) {
       filteredChatList.value = chatList;
     } else {
       filteredChatList.value = chatList
           .where((chat) =>
       chat.displayName.toLowerCase().contains(query.toLowerCase()) ||
-          chat.lastMessage.toLowerCase().contains(query.toLowerCase()))
+          (chat.lastMessage?.toLowerCase().contains(query.toLowerCase()) ?? false))
           .toList();
     }
   }

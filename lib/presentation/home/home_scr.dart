@@ -840,9 +840,10 @@ class MapViewContent extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      '3 ${StrConst.homeDistanceKmAway.tr}',
-                                      style: context.textTheme.titleSmall
-                                          ?.copyWith(fontSize: 10),
+                                      user.distanceKm != null
+                                          ? '${user.distanceKm!.toStringAsFixed(0)} ${StrConst.homeDistanceKmAway.tr}'
+                                          : '',
+                                      style: context.textTheme.titleSmall?.copyWith(fontSize: 10),
                                     ),
                                   ],
                                 ),

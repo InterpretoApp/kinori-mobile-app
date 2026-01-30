@@ -7,6 +7,7 @@ import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/presentation/chat/chat_ctrl.dart';
 import 'package:flutter_kinori/presentation/utils/common_appbar.dart';
 import 'package:flutter_kinori/presentation/utils/common_list_card.dart';
+import 'package:flutter_kinori/presentation/utils/loader_view.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -30,7 +31,17 @@ class ChatScr extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
-              onChanged: c.searchChat,
+              controller: c.searchController,
+              onChanged: (value) {
+                if (value.startsWith(' ')) {
+                  c.searchController.text = value.trimLeft();
+                  c.searchController.selection = TextSelection.fromPosition(
+                    TextPosition(offset: c.searchController.text.length),
+                  );
+                  return;
+                }
+                c.searchChat(value);
+              },
               decoration: InputDecoration(
                 hintText: StrConst.chatSearchHint.tr,
                 hintStyle: context.textTheme.labelSmall?.copyWith(
@@ -62,9 +73,7 @@ class ChatScr extends StatelessWidget {
               child: Obx(() {
                 if (c.isLoading.value) {
                   return Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryColor,
-                    ),
+                    child: LottieLoader(isPrimary: true)
                   );
                 }
 
@@ -94,13 +103,15 @@ class ChatScr extends StatelessWidget {
                               CircleAvatar(
                                 radius: 25,
                                 backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                                child: chat.profileImage.isEmpty
-                                    ? Icon(Icons.person, size: 30, color: AppColors.greyColor)
-                                    : null,
                                 backgroundImage: chat.profileImage.isNotEmpty
                                     ? NetworkImage(imageUrl)
                                     : null,
-                                onBackgroundImageError: (_, __) {},
+                                onBackgroundImageError: chat.profileImage.isNotEmpty
+                                    ? (_, __) {}
+                                    : null,
+                                child: chat.profileImage.isEmpty
+                                    ? Icon(Icons.person, size: 30, color: AppColors.greyColor)
+                                    : null,
                               ),
                               if (chat.isOnline)
                                 Positioned(
@@ -113,7 +124,7 @@ class ChatScr extends StatelessWidget {
                                       color: AppColors.greenColor,
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: Colors.white,
+                                        color: AppColors.whiteColor,
                                         width: 2,
                                       ),
                                     ),

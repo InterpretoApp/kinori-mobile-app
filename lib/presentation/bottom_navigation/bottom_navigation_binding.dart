@@ -10,6 +10,8 @@ import 'package:flutter_kinori/presentation/home/notification/notification_ctrl.
 import 'package:flutter_kinori/presentation/profile/profile_ctrl.dart';
 import 'package:get/get.dart';
 
+import '../../data/irepository/community_impl.dart';
+import '../../domain/repositories/community_repo.dart';
 import 'bottom_navigation_ctrl.dart';
 
 class BottomNavigationBinding extends Bindings {
@@ -24,7 +26,8 @@ class BottomNavigationBinding extends Bindings {
     ChatRepo chatRepository = Get.put(ChatImpl());
     Get.lazyPut(() => ChatCtrl(chatRepository));
 
-    Get.lazyPut(() => CommunityCtrl());
+    CommunityRepo communityRepository = Get.put(CommunityImpl());
+    Get.lazyPut(() => CommunityCtrl(communityRepository));
 
     Get.lazyPut(() => GroupsCtrl(chatRepository));
 

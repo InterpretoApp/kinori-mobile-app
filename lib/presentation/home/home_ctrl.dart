@@ -246,10 +246,11 @@ class HomeCtrl extends GetxController {
       isRejectingUser.value = true;
 
       final currentUser = feedUsers[currentCardIndex.value].id;
+      final currentUserName = feedUsers[currentCardIndex.value].fName;
 
       final messageData = {
         'receiver_id': currentUser,
-        'content': 'Hello user $currentUser',
+        'content': 'Hello user $currentUserName',
         'message_type': 1,
       };
 
@@ -358,13 +359,17 @@ class HomeCtrl extends GetxController {
 
       ui.Image? profileImage;
       try {
-        profileImage = await _loadCachedNetworkImage(profileImageUrl);
+        if (profileImageUrl.isNotEmpty && Uri.tryParse(profileImageUrl) != null) {
+          profileImage = await _loadCachedNetworkImage(profileImageUrl);
+        }
       } catch (e) {
-        logger.e('Failed to load profile image: $e');
+        logger.w('Failed to load profile image for marker: $e');
       }
 
       if (profileImage != null) {
         _drawProfileImage(canvas, markerSize, profileImage);
+      } else {
+        _drawDefaultAvatar(canvas, markerSize);
       }
 
       final picture = recorder.endRecording();
@@ -385,6 +390,44 @@ class HomeCtrl extends GetxController {
       );
     }
   }
+
+
+  void _drawDefaultAvatar(Canvas canvas, double markerSize) {
+    final Offset imageCenter = Offset(markerSize / 2, markerSize * 0.35);
+    const double imageRadius = 16;
+
+    final backgroundPaint = Paint()
+      ..color = Colors.grey[300]!
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(imageCenter, imageRadius, backgroundPaint);
+
+    final iconPaint = Paint()
+      ..color = Colors.grey[600]!
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(
+      Offset(imageCenter.dx, imageCenter.dy - 3),
+      5,
+      iconPaint,
+    );
+
+    final bodyPath = Path();
+    bodyPath.moveTo(imageCenter.dx - 8, imageCenter.dy + 12);
+    bodyPath.lineTo(imageCenter.dx - 5, imageCenter.dy + 4);
+    bodyPath.lineTo(imageCenter.dx + 5, imageCenter.dy + 4);
+    bodyPath.lineTo(imageCenter.dx + 8, imageCenter.dy + 12);
+    bodyPath.close();
+    canvas.drawPath(bodyPath, iconPaint);
+
+    final borderPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+
+    canvas.drawCircle(imageCenter, imageRadius, borderPaint);
+  }
+
 
   void _drawMarkerPin(Canvas canvas, double size, Color pinColor) {
     final paint = Paint()
@@ -423,6 +466,60 @@ class HomeCtrl extends GetxController {
     canvas.drawPath(triangleTip, paint);
   }
 
+
+
+
+  Future<ui.Image> _loadCachedNetworkImage(String url) async {
+    final imageProvider = CachedNetworkImageProvider(
+      url,
+      maxWidth: 60,
+      maxHeight: 60,
+      errorListener: (exception) {
+        logger.w('Image load error for URL: $url, Error: $exception');
+      },
+    );
+
+    final completer = Completer<ImageInfo>();
+    ImageStreamListener? listener;
+
+    final stream = imageProvider.resolve(const ImageConfiguration(
+      size: Size(32, 32),
+    ));
+
+    listener = ImageStreamListener(
+          (info, _) {
+        if (!completer.isCompleted) {
+          completer.complete(info);
+          stream.removeListener(listener!);
+        }
+      },
+      onError: (error, stackTrace) {
+        if (!completer.isCompleted) {
+          completer.completeError(error);
+          stream.removeListener(listener!);
+        }
+      },
+    );
+
+    stream.addListener(listener);
+
+    try {
+      final imageInfo = await completer.future.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {
+          stream.removeListener(listener!);
+          throw TimeoutException('Image loading timed out for: $url');
+        },
+      );
+
+      return imageInfo.image;
+    } catch (e) {
+      stream.removeListener(listener!);
+      rethrow;
+    }
+  }
+
+
   void _drawProfileImage(Canvas canvas, double markerSize, ui.Image profileImage) {
     final Offset imageCenter = Offset(markerSize / 2, markerSize * 0.35);
     const double imageRadius = 16;
@@ -450,52 +547,6 @@ class HomeCtrl extends GetxController {
       ..strokeWidth = 3;
 
     canvas.drawCircle(imageCenter, imageRadius, borderPaint);
-  }
-
-  Future<ui.Image> _loadCachedNetworkImage(String url) async {
-    final imageProvider = CachedNetworkImageProvider(
-      url,
-      maxWidth: 60,
-      maxHeight: 60,
-    );
-    final completer = Completer<ImageInfo>();
-    ImageStreamListener? listener;
-
-    final stream = imageProvider.resolve(const ImageConfiguration(
-      size: Size(32, 32),
-    ));
-
-    listener = ImageStreamListener(
-          (info, _) {
-        if (!completer.isCompleted) {
-          completer.complete(info);
-          stream.removeListener(listener!);
-        }
-      },
-      onError: (error, stackTrace) {
-        if (!completer.isCompleted) {
-          completer.completeError(error);
-          stream.removeListener(listener!);
-        }
-      },
-    );
-
-    stream.addListener(listener);
-
-    try {
-      final imageInfo = await completer.future.timeout(
-        const Duration(seconds: 3),
-        onTimeout: () {
-          stream.removeListener(listener!);
-          throw TimeoutException('Image loading timed out');
-        },
-      );
-
-      return imageInfo.image;
-    } catch (e) {
-      stream.removeListener(listener!);
-      rethrow;
-    }
   }
 
   void _onMarkerTapped(MapUser user) async {
@@ -537,10 +588,11 @@ class HomeCtrl extends GetxController {
       isRejectingUser.value = true;
 
       final userId = int.parse(selectedUser.value!.id);
+      final userName =(selectedUser.value!.name);
 
       final messageData = {
         'receiver_id': userId,
-        'content': 'Hello user $userId',
+        'content': 'Hello user $userName',
         'message_type': 1,
       };
 
@@ -786,9 +838,14 @@ class HomeCtrl extends GetxController {
 
     for (var user in users) {
       if (_isValidMapUser(user)) {
-        final imageUrl = user.profileImg.startsWith('http')
-            ? user.profileImg
-            : '${UrlConst.imageBaseUrl}${user.profileImg}';
+        String imageUrl;
+        if (user.profileImg.isEmpty) {
+          imageUrl = '';
+        } else if (user.profileImg.startsWith('http')) {
+          imageUrl = user.profileImg;
+        } else {
+          imageUrl = '${UrlConst.imageBaseUrl}${user.profileImg}';
+        }
 
         mapUsers.add(MapUser(
           id: user.id.toString(),
@@ -798,6 +855,7 @@ class HomeCtrl extends GetxController {
           latLng: LatLng(user.lat!, user.long!),
           hometownCity: user.hometownCity,
           currentCity: user.currentCity,
+          distanceKm: user.distanceKm,
         ));
       }
     }
