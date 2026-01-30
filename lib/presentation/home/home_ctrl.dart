@@ -277,7 +277,7 @@ class HomeCtrl extends GetxController {
 
       final messageData = {
         'receiver_id': currentUser,
-        'content': 'Hello user $currentUserName',
+        'content': 'Hello $currentUserName',
         'message_type': 1,
       };
 
@@ -647,7 +647,7 @@ class HomeCtrl extends GetxController {
 
       final messageData = {
         'receiver_id': userId,
-        'content': 'Hello user $userName',
+        'content': 'Hello $userName',
         'message_type': 1,
       };
 
