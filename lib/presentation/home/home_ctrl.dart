@@ -60,6 +60,13 @@ class HomeCtrl extends GetxController {
 
   final RxBool isRejectingUser = false.obs;
 
+  // Flag to track programmatic swipes
+  final RxBool isProgrammaticSwipe = false.obs;
+  final RxString pendingRemovalUserId = ''.obs;
+
+  // Background loading flag
+  final RxBool isLoadingInBackground = false.obs;
+
   final List<String> filterOptions = [
     StrConst.homeSameCity.tr,
     StrConst.homeSameState.tr,
@@ -219,6 +226,26 @@ class HomeCtrl extends GetxController {
       currentCardIndex.value = currentIndex;
     }
 
+    // Handle programmatic swipe (from button press)
+    if (isProgrammaticSwipe.value && pendingRemovalUserId.value.isNotEmpty) {
+      final userId = pendingRemovalUserId.value;
+
+      // Remove from map
+      mapUsers.removeWhere((user) => user.id == userId);
+      markers.removeWhere((marker) => marker.markerId.value == userId);
+
+      // Reset flags
+      isProgrammaticSwipe.value = false;
+      pendingRemovalUserId.value = '';
+
+      // Load more users in background if running low
+      if (currentIndex != null && feedUsers.length - currentIndex <= 3 && hasMoreUsers.value) {
+        _loadUsers(isPagination: true, silent: true);
+      }
+
+      return true;
+    }
+
     if (currentIndex == null) {
       if (!hasMoreUsers.value) {
         _showNoMoreUsersToast();
@@ -227,7 +254,7 @@ class HomeCtrl extends GetxController {
     }
 
     if (feedUsers.length - currentIndex <= 2 && hasMoreUsers.value) {
-      _loadUsers(isPagination: true);
+      _loadUsers(isPagination: true, silent: true);
     }
 
     if (currentIndex == feedUsers.length - 1 && !hasMoreUsers.value) {
@@ -262,7 +289,8 @@ class HomeCtrl extends GetxController {
           ToastType.success,
         );
 
-        _reloadAllUsers();
+        // Trigger swipe animation to the right (like approval)
+        await _removeCurrentCardWithAnimation(CardSwiperDirection.right);
       } else {
         CustomToastMessage.showToast(
           response.message,
@@ -298,7 +326,8 @@ class HomeCtrl extends GetxController {
           ToastType.success,
         );
 
-        _reloadAllUsers();
+        // Trigger swipe animation to the left (like rejection)
+        await _removeCurrentCardWithAnimation(CardSwiperDirection.left);
       } else {
         CustomToastMessage.showToast(
           response.message,
@@ -314,6 +343,32 @@ class HomeCtrl extends GetxController {
     } finally {
       isRejectingUser.value = false;
     }
+  }
+
+  /// Smoothly removes current card with swipe animation
+  Future<void> _removeCurrentCardWithAnimation(CardSwiperDirection direction) async {
+    if (feedUsers.isEmpty) return;
+
+    // Store current user info
+    final currentIndex = currentCardIndex.value;
+    if (currentIndex >= feedUsers.length) return;
+
+    final userId = feedUsers[currentIndex].id.toString();
+
+    // Set flags for programmatic swipe
+    isProgrammaticSwipe.value = true;
+    pendingRemovalUserId.value = userId;
+
+    // Trigger the swipe animation
+    // The onCardSwiped callback will handle the actual removal
+    swiperController.swipe(direction);
+
+    // Check if list is empty after swipe
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (feedUsers.isEmpty && !hasMoreUsers.value) {
+        _showNoMoreUsersToast();
+      }
+    });
   }
 
   Future<void> buildUserMarkers() async {
@@ -611,6 +666,11 @@ class HomeCtrl extends GetxController {
 
         hideUserCard();
 
+        // Load more users in background if running low
+        if (feedUsers.length <= 3 && hasMoreUsers.value && !isLoadingInBackground.value) {
+          _loadUsers(isPagination: true, silent: true);
+        }
+
         if (feedUsers.isEmpty && !hasMoreUsers.value) {
           _showNoMoreUsersToast();
         }
@@ -655,6 +715,11 @@ class HomeCtrl extends GetxController {
         markers.removeWhere((marker) => marker.markerId.value == currentUserId);
 
         hideUserCard();
+
+        // Load more users in background if running low
+        if (feedUsers.length <= 3 && hasMoreUsers.value && !isLoadingInBackground.value) {
+          _loadUsers(isPagination: true, silent: true);
+        }
 
         if (feedUsers.isEmpty && !hasMoreUsers.value) {
           _showNoMoreUsersToast();
@@ -718,13 +783,24 @@ class HomeCtrl extends GetxController {
     _loadUsers();
   }
 
-  Future<void> _loadUsers({bool isPagination = false}) async {
-    if (isFeedLoading.value || (!hasMoreUsers.value && isPagination)) return;
+  Future<void> _loadUsers({bool isPagination = false, bool silent = false}) async {
+    // Prevent multiple simultaneous loads
+    if ((!silent && isFeedLoading.value) || (silent && isLoadingInBackground.value)) {
+      return;
+    }
+
+    if (!hasMoreUsers.value && isPagination) {
+      return;
+    }
 
     try {
-      isFeedLoading.value = true;
-      if (!isPagination) {
-        isMapLoading.value = true;
+      if (silent) {
+        isLoadingInBackground.value = true;
+      } else {
+        isFeedLoading.value = true;
+        if (!isPagination) {
+          isMapLoading.value = true;
+        }
       }
 
       final queryParams = _buildQueryParams();
@@ -736,21 +812,29 @@ class HomeCtrl extends GetxController {
       if (response.isSuccess && response.data != null) {
         await _processResponse(response.data, isPagination);
       } else {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.error,
-        );
+        if (!silent) {
+          CustomToastMessage.showToast(
+            response.message,
+            ToastType.error,
+          );
+        }
       }
     } catch (e) {
       logger.e('Error loading users: $e');
-      CustomToastMessage.showToast(
-        StrConst.homeFailedToLoadUsers.tr,
-        ToastType.error,
-      );
+      if (!silent) {
+        CustomToastMessage.showToast(
+          StrConst.homeFailedToLoadUsers.tr,
+          ToastType.error,
+        );
+      }
     } finally {
-      isFeedLoading.value = false;
-      if (!isPagination) {
-        isMapLoading.value = false;
+      if (silent) {
+        isLoadingInBackground.value = false;
+      } else {
+        isFeedLoading.value = false;
+        if (!isPagination) {
+          isMapLoading.value = false;
+        }
       }
     }
   }
@@ -812,6 +896,9 @@ class HomeCtrl extends GetxController {
         if (newUsers.length < pageLimit) {
           hasMoreUsers.value = false;
         }
+
+        // Also add to map
+        await _addUsersToMap(newUsers);
       }
     } else {
       if (newUsers.isEmpty) {
@@ -828,6 +915,56 @@ class HomeCtrl extends GetxController {
 
       await _buildMapData(newUsers);
     }
+  }
+
+  Future<void> _addUsersToMap(List<HomeFeedModel> users) async {
+    logger.d('Adding ${users.length} users to map');
+
+    for (var user in users) {
+      if (_isValidMapUser(user)) {
+        String imageUrl;
+        if (user.profileImg.isEmpty) {
+          imageUrl = '';
+        } else if (user.profileImg.startsWith('http')) {
+          imageUrl = user.profileImg;
+        } else {
+          imageUrl = '${UrlConst.imageBaseUrl}${user.profileImg}';
+        }
+
+        final mapUser = MapUser(
+          id: user.id.toString(),
+          name: '${user.fName} ${user.lName ?? ''}'.trim(),
+          age: user.age!,
+          image: imageUrl,
+          latLng: LatLng(user.lat!, user.long!),
+          hometownCity: user.hometownCity,
+          currentCity: user.currentCity,
+          distanceKm: user.distanceKm,
+        );
+
+        mapUsers.add(mapUser);
+
+        // Add marker
+        final icon = await _createProfileMarker(
+          profileImageUrl: imageUrl,
+          isSelected: false,
+        );
+
+        markers.add(
+          Marker(
+            markerId: MarkerId(user.id.toString()),
+            position: LatLng(user.lat!, user.long!),
+            icon: icon,
+            anchor: const Offset(0.5, 1.0),
+            consumeTapEvents: true,
+            onTap: () => _onMarkerTapped(mapUser),
+          ),
+        );
+      }
+    }
+
+    markers.refresh();
+    logger.d('Total markers after adding: ${markers.length}');
   }
 
   Future<void> _buildMapData(List<HomeFeedModel> users) async {

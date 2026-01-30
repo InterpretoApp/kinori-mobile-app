@@ -278,6 +278,7 @@ class ListViewContent extends StatelessWidget {
         numberOfCardsDisplayed: c.feedUsers.length >= 3 ? 3 : 1,
         isLoop: c.feedUsers.length > 1,
         padding: EdgeInsets.zero,
+        duration: const Duration(milliseconds: 500),
         allowedSwipeDirection: c.feedUsers.length > 1
             ? const AllowedSwipeDirection.symmetric(
           horizontal: false,
@@ -328,7 +329,7 @@ class _UserFeedCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             color: Get.isDarkMode
                 ? AppColors.warmColor
-                : Colors.white.withValues(alpha: 0.95),
+                : Colors.white,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

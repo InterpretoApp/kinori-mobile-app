@@ -11,12 +11,14 @@ import 'package:flutter_kinori/presentation/utils/loader_view.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:html_unescape/html_unescape.dart';
 import '../utils/main_scaffold.dart';
 
 class ChatScr extends StatelessWidget {
   ChatScr({super.key});
 
   final ChatCtrl c = Get.find<ChatCtrl>();
+  final _htmlUnescape = HtmlUnescape();
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +75,7 @@ class ChatScr extends StatelessWidget {
               child: Obx(() {
                 if (c.isLoading.value) {
                   return Center(
-                    child: LottieLoader(isPrimary: true)
+                      child: LottieLoader(isPrimary: true)
                   );
                 }
 
@@ -139,7 +141,7 @@ class ChatScr extends StatelessWidget {
                             ),
                           ),
                           subtitle: Text(
-                            chat.lastMessage,
+                            _htmlUnescape.convert(chat.lastMessage),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.textTheme.titleSmall?.copyWith(

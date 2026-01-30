@@ -12,9 +12,11 @@ import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_compon
 import 'package:flutter_kinori/presentation/utils/toast_view.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:html_unescape/html_unescape.dart';
 
 class GroupChatRoomCtrl extends GetxController {
   final ChatRepo chatRepo;
+  final HtmlUnescape htmlUnescape = HtmlUnescape();
 
   GroupChatRoomCtrl(this.chatRepo);
 
@@ -104,9 +106,18 @@ class GroupChatRoomCtrl extends GetxController {
           if (firstMessage['room_id'] == chat.roomId) {
             final newMessage = ChatMessageModel.fromJson(firstMessage);
 
+            // Remove all temp messages from current user in this room
+            // Temp messages have IDs > 1000000000000 (13 digits from millisecondsSinceEpoch)
+            messages.removeWhere((msg) =>
+            msg.senderId == app.userModel.value.id &&
+                msg.id > 1000000000000
+            );
+
+            // Check if real message already exists
             final exists = messages.any((msg) => msg.id == newMessage.id);
             if (!exists) {
               messages.insert(0, newMessage);
+              messages.refresh();
               _scrollToBottom();
 
               if (!newMessage.isMyMessage(app.userModel.value.id)) {
@@ -134,7 +145,35 @@ class GroupChatRoomCtrl extends GetxController {
         final deleteData = data['message_deleted'];
         if (deleteData is Map) {
           final messageId = deleteData['message_id'];
-          messages.removeWhere((msg) => msg.id == messageId);
+          final deleteFor = deleteData['delete_for'] ?? 0;
+          final currentUserId = app.userModel.value.id;
+
+          final index = messages.indexWhere((msg) => msg.id == messageId);
+          if (index != -1) {
+            if (deleteFor == 1) {
+              final msg = messages[index];
+              messages[index] = ChatMessageModel(
+                id: msg.id,
+                roomId: msg.roomId,
+                senderId: msg.senderId,
+                messageType: msg.messageType,
+                content: '__DELETED_MESSAGE__',
+                fileUrl: null,
+                replyTo: msg.replyTo,
+                edited: 0,
+                status: msg.status,
+                createdAt: msg.createdAt,
+                updatedAt: msg.updatedAt,
+                fName: msg.fName,
+                lName: msg.lName,
+                profileImg: msg.profileImg,
+              );
+              messages.refresh();
+            } else {
+              messages.removeAt(index);
+              messages.refresh();
+            }
+          }
         }
       }
 
@@ -162,6 +201,7 @@ class GroupChatRoomCtrl extends GetxController {
               lName: msg.lName,
               profileImg: msg.profileImg,
             );
+            messages.refresh();
           }
         }
       }
@@ -266,7 +306,7 @@ class GroupChatRoomCtrl extends GetxController {
   }
 
   void onSuggestionTap(String text) {
-    messageController.text = text;
+    messageController.text = htmlUnescape.convert(text);
     messageFocusNode.requestFocus();
   }
 
@@ -435,7 +475,8 @@ class GroupChatRoomCtrl extends GetxController {
   }
 
   Future<void> sendMessage() async {
-    final messageText = messageController.text.trim();
+    final rawText = messageController.text.trim();
+    final messageText = htmlUnescape.convert(rawText);
     final hasText = messageText.isNotEmpty;
     final hasFile = selectedFile.value != null;
 
@@ -468,8 +509,8 @@ class GroupChatRoomCtrl extends GetxController {
         fileUrl: hasFile ? file!.path : null,
         edited: 0,
         status: 0,
-        createdAt: DateTime.now().toIso8601String(),
-        updatedAt: DateTime.now().toIso8601String(),
+        createdAt: DateTime.now().toUtc().toIso8601String(),
+        updatedAt: DateTime.now().toUtc().toIso8601String(),
         fName: app.userModel.value.fName,
         lName: app.userModel.value.lName,
         profileImg: app.userModel.value.profileImg,
@@ -483,9 +524,7 @@ class GroupChatRoomCtrl extends GetxController {
         file: file,
       );
 
-      if (response.isSuccess) {
-        messages.removeWhere((msg) => msg.id == tempMessage.id);
-      } else {
+      if (!response.isSuccess) {
         messages.removeWhere((msg) => msg.id == tempMessage.id);
         CustomToastMessage.showToast(
           response.message,
@@ -508,7 +547,32 @@ class GroupChatRoomCtrl extends GetxController {
       );
 
       if (response.isSuccess) {
-        messages.removeWhere((msg) => msg.id == messageId);
+        if (deleteFor == 1) {
+          final index = messages.indexWhere((msg) => msg.id == messageId);
+          if (index != -1) {
+            final msg = messages[index];
+            messages[index] = ChatMessageModel(
+              id: msg.id,
+              roomId: msg.roomId,
+              senderId: msg.senderId,
+              messageType: msg.messageType,
+              content: '__DELETED_MESSAGE__',
+              fileUrl: null,
+              replyTo: msg.replyTo,
+              edited: 0,
+              status: msg.status,
+              createdAt: msg.createdAt,
+              updatedAt: msg.updatedAt,
+              fName: msg.fName,
+              lName: msg.lName,
+              profileImg: msg.profileImg,
+            );
+            messages.refresh();
+          }
+        } else {
+          messages.removeWhere((msg) => msg.id == messageId);
+        }
+
         CustomToastMessage.showToast(
           StrConst.chatMessageDeleted.tr,
           ToastType.success,
@@ -562,9 +626,11 @@ class GroupChatRoomCtrl extends GetxController {
 
   Future<void> editMessage(int messageId, String newContent) async {
     try {
+      final unescapedContent = htmlUnescape.convert(newContent);
+
       final response = await chatRepo.editMessage(
         messageId: messageId,
-        newContent: newContent,
+        newContent: unescapedContent,
       );
 
       if (response.isSuccess) {
@@ -576,7 +642,7 @@ class GroupChatRoomCtrl extends GetxController {
             roomId: msg.roomId,
             senderId: msg.senderId,
             messageType: msg.messageType,
-            content: newContent,
+            content: unescapedContent,
             fileUrl: msg.fileUrl,
             replyTo: msg.replyTo,
             edited: 1,
@@ -587,6 +653,7 @@ class GroupChatRoomCtrl extends GetxController {
             lName: msg.lName,
             profileImg: msg.profileImg,
           );
+          messages.refresh();
         }
         CustomToastMessage.showToast(
           StrConst.chatMessageEdited.tr,
@@ -606,10 +673,18 @@ class GroupChatRoomCtrl extends GetxController {
     }
   }
 
+  bool _isDeletedMessage(String content) {
+    return content == '__DELETED_MESSAGE__' ||
+        content.toLowerCase().contains('this message was deleted') ||
+        content.toLowerCase().contains('deleted');
+  }
+
   void showMessageOptions(ChatMessageModel message) {
     final context = Get.context!;
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
+
+    final isDeletedMessage = _isDeletedMessage(message.content);
 
     Get.bottomSheet(
       Container(
@@ -635,7 +710,9 @@ class GroupChatRoomCtrl extends GetxController {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            if (isMyMessage(message.senderId) && message.messageType == 1)
+            if (isMyMessage(message.senderId) &&
+                message.messageType == 1 &&
+                !isDeletedMessage)
               _OptionTile(
                 icon: Icons.edit_outlined,
                 iconColor: Get.isDarkMode ? AppColors.primaryColor : AppColors.primaryColor,
@@ -645,18 +722,19 @@ class GroupChatRoomCtrl extends GetxController {
                   _showEditDialog(message);
                 },
               ),
-            _OptionTile(
-              icon: Icons.delete_outline,
-              iconColor: Get.isDarkMode
-                  ? Colors.red.withValues(alpha: 0.8)
-                  : Colors.red.withValues(alpha: 0.7),
-              title: StrConst.chatDeleteForMe.tr,
-              onTap: () {
-                Get.back();
-                deleteMessage(message.id, 0);
-              },
-            ),
-            if (isMyMessage(message.senderId))
+            if (!isDeletedMessage)
+              _OptionTile(
+                icon: Icons.delete_outline,
+                iconColor: Get.isDarkMode
+                    ? Colors.red.withValues(alpha: 0.8)
+                    : Colors.red.withValues(alpha: 0.7),
+                title: StrConst.chatDeleteForMe.tr,
+                onTap: () {
+                  Get.back();
+                  deleteMessage(message.id, 0);
+                },
+              ),
+            if (isMyMessage(message.senderId) && !isDeletedMessage)
               _OptionTile(
                 icon: Icons.delete_forever_outlined,
                 iconColor: Colors.red,

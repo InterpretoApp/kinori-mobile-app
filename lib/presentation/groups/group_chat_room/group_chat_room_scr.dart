@@ -16,6 +16,7 @@ import 'package:video_player/video_player.dart';
 import 'package:html_unescape/html_unescape.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../data/models/community_model.dart';
+import '../../chat/chat_room/chat_room_scr.dart';
 import 'group_chat_bubble.dart';
 import '../../utils/enums.dart';
 import 'group_chat_room_ctrl.dart';
@@ -25,6 +26,12 @@ class GroupChatRoomScr extends StatelessWidget {
 
   final GroupChatRoomCtrl c = Get.find<GroupChatRoomCtrl>();
   final _unescape = HtmlUnescape();
+
+  bool _isDeletedMessage(String content) {
+    return content == '__DELETED_MESSAGE__' ||
+        content.toLowerCase().contains('this message was deleted') ||
+        content.toLowerCase().contains('deleted');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +148,14 @@ class GroupChatRoomScr extends StatelessWidget {
 
                         final msg = c.messages[index];
                         final isMe = c.isMyMessage(msg.senderId);
+                        final isDeletedMessage = _isDeletedMessage(msg.content);
+
+                        if (isDeletedMessage) {
+                          return DeletedMessageBubble(
+                            isMe: isMe,
+                            time: msg.formattedTime,
+                          );
+                        }
 
                         MessageStatus messageStatus;
                         if (msg.status == 1) {
@@ -340,6 +355,8 @@ class GroupChatRoomScr extends StatelessWidget {
     }
   }
 }
+
+
 
 class FullScreenVideoPlayer extends StatefulWidget {
   final String videoUrl;

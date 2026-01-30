@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_kinori/presentation/utils/loader_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:html_unescape/html_unescape.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/string_constants.dart';
@@ -15,6 +16,7 @@ import 'groups_ctrl.dart';
 
 class GroupsScr extends StatelessWidget {
   GroupsScr({super.key});
+  final _htmlUnescape = HtmlUnescape();
 
   final GroupsCtrl c = Get.find<GroupsCtrl>();
 
@@ -103,7 +105,8 @@ class GroupsScr extends StatelessWidget {
                             ),
                           ).paddingOnly(left: 8),
                           subtitle: Text(
-                            chat.lastMessage ?? StrConst.groupsNoMessagesYet.tr,
+                            _htmlUnescape.convert( chat.lastMessage ?? StrConst.groupsNoMessagesYet.tr,),
+
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.textTheme.titleSmall?.copyWith(

@@ -45,8 +45,7 @@ class BottomNavigationScr extends StatelessWidget {
         ),
         padding: const EdgeInsets.only(top: 15, bottom: 10),
         child: SafeArea(
-          maintainBottomViewPadding: true,
-          child: Obx(() => Row(
+          maintainBottomViewPadding: true,          child: Obx(() => Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(c.icons.length, (index) {
               final bool isSelected = c.bottomIndex.value == index;

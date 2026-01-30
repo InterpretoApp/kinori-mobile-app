@@ -172,7 +172,7 @@ class English {
     StrConst.chatClearHistory: "Clear Chat",
     StrConst.chatClearHistoryTitle: "Clear Chat History",
     StrConst.chatClearHistoryMessage: "Are you sure you want to clear all chat history? This action cannot be undone.",
-    StrConst.chatMessageDeleted: "Message deleted successfully",
+    StrConst.chatMessageDeleted: "This message was deleted",
     StrConst.chatMessageEdited: "Message edited successfully",
     StrConst.chatHistoryCleared: "Chat history cleared successfully",
     StrConst.chatVerificationSubmitted: "Verification submitted successfully",
