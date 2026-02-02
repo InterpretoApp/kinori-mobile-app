@@ -35,6 +35,7 @@ import '../constants/api_response_constants.dart';
 import '../constants/app_assets.dart';
 import '../constants/string_constants.dart';
 import '../network/api_client.dart';
+import '../translations/localization.dart';
 
 final app = _InitService();
 
@@ -92,6 +93,9 @@ class _InitService {
     try {
       await prefs.initialize();
       isDarkMode.value = prefs.getThemeMode();
+
+      await localizationService.initialize();
+
       initLogger();
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,

@@ -43,9 +43,14 @@ class ChatRoomCtrl extends GetxController {
   RxBool showVerificationBanner = false.obs;
   final int verificationMessageThreshold = 5;
 
+  RxBool isRequestPending = false.obs;
+  RxBool isProcessingRequest = false.obs;
+
   @override
   void onInit() {
     chat = Get.arguments as ChatModel;
+
+    isRequestPending.value = chat.isPendingRequest;
 
     if (chat.roomId != null) {
       app.setActiveRoom(chat.roomId);
@@ -519,6 +524,48 @@ class ChatRoomCtrl extends GetxController {
     }
   }
 
+  Future<void> respondToRequest(int status) async {
+    if (isProcessingRequest.value || chat.requestId == null) return;
+
+    try {
+      isProcessingRequest.value = true;
+
+      final response = await chatRepo.respondToRequest(
+        requestId: chat.requestId!,
+        status: status,
+      );
+
+      if (response.isSuccess) {
+        isRequestPending.value = false;
+
+        CustomToastMessage.showToast(
+          status == 1
+              ? StrConst.chatRequestAccepted.tr
+              : StrConst.chatRequestRejected.tr,
+          ToastType.success,
+        );
+
+        if (status == 1) {
+          await fetchChatMessages();
+        } else {
+          Get.back();
+        }
+      } else {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
+    } catch (e) {
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
+    } finally {
+      isProcessingRequest.value = false;
+    }
+  }
+
   Future<void> sendMessage() async {
     final rawText = messageController.text.trim();
     final messageText = htmlUnescape.convert(rawText);
@@ -526,6 +573,8 @@ class ChatRoomCtrl extends GetxController {
     final hasFile = selectedFile.value != null;
 
     if (!hasText && !hasFile) return;
+
+    if (isRequestPending.value) return;
 
     messageController.clear();
 

@@ -193,6 +193,12 @@ class English {
     StrConst.chatUploading: "Uploading...",
     StrConst.chatVideoUnavailable: "Video unavailable",
     StrConst.chatFailedToLoadVideo: "Failed to load video",
+    StrConst.chatRequestTitle: "Message Request",
+    StrConst.chatRequestSubtitle: "Do you want to let them send you messages?",
+    StrConst.chatAccept: "Accept",
+    StrConst.chatReject: "Reject",
+    StrConst.chatRequestAccepted: "Request accepted successfully",
+    StrConst.chatRequestRejected: "Request rejected successfully",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",

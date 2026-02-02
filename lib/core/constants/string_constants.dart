@@ -187,6 +187,12 @@ class StrConst {
   static const String chatUploading = "chat_uploading";
   static const String chatVideoUnavailable = "chat_video_unavailable";
   static const String chatFailedToLoadVideo = "chat_failed_to_load_video";
+  static const String chatRequestTitle = "chat_request_title";
+  static const String chatRequestSubtitle = "chat_request_subtitle";
+  static const String chatAccept = "chat_accept";
+  static const String chatReject = "chat_reject";
+  static const String chatRequestAccepted = "chat_request_accepted";
+  static const String chatRequestRejected = "chat_request_rejected";
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";

@@ -4,6 +4,7 @@ import 'package:flutter_kinori/core/services/prefs_service.dart';
 import 'package:flutter_kinori/core/translations/english_translations.dart';
 
 import '../utils/logger.dart';
+import 'hindi_translation.dart';
 
 final localizationService = _LocalizationService();
 
@@ -18,6 +19,7 @@ class _LocalizationService extends Translations {
 
   static const List<Locale> supportedLocales = [
     Locale('en', 'US'),
+    Locale('hi', 'IN'),
     Locale('es', 'ES'),
     Locale('de', 'DE'),
     Locale('it', 'CH'),
@@ -27,7 +29,7 @@ class _LocalizationService extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
     'en_US': English.data,
-
+    'hi_IN': Hindi.data,
   };
 
   /// Initializes the localization service with the stored or default locale

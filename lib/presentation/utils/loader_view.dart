@@ -23,13 +23,13 @@ class LottieLoader extends StatelessWidget {
         width: Get.width,
         child: Center(
           child: Container(
-            height: 64.h,
-            width: 64.h,
-            decoration: BoxDecoration(
+            height:50.h,
+            width: 50.h,
+            /*decoration: BoxDecoration(
                 color: isPrimary
                     ? context.theme.secondaryHeaderColor
                     : context.theme.primaryColor,
-                borderRadius: BorderRadius.circular(8.r)),
+                borderRadius: BorderRadius.circular(8.r)),*/
             child: SpinKitCircle(
               color: isPrimary
                   ? context.theme.primaryColor

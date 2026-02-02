@@ -1,10 +1,11 @@
 import 'package:get/get.dart';
 
 import '../../../../core/services/init_service.dart';
+import '../../../../core/translations/localization.dart';
 import '../../../../core/utils/logger.dart';
 import '../../../utils/custom_toast_and_loader_component.dart';
 
-class EditLanguageCtrl extends GetxController{
+class EditLanguageCtrl extends GetxController {
   final Map<String, String> languageCodeMap = {
     'English (US)': 'en-US',
     'English (UK)': 'en-GB',
@@ -24,18 +25,71 @@ class EditLanguageCtrl extends GetxController{
 
   List<String> get languages => languageCodeMap.keys.toList();
 
-  /// Single selection
   RxString selectedLanguage = 'English (US)'.obs;
 
+  @override
+  void onInit() {
+    super.onInit();
+    _loadCurrentLanguage();
+  }
+
+  void _loadCurrentLanguage() {
+    final storedPreference = app.userModel().langPreference;
+
+    logger.i('Loading current language preference: $storedPreference');
+
+    if (storedPreference != null && storedPreference.isNotEmpty) {
+      final languageName = languageCodeMap.entries
+          .firstWhere(
+            (entry) => entry.value == storedPreference,
+        orElse: () => MapEntry('English (US)', 'en-US'),
+      )
+          .key;
+
+      selectedLanguage.value = languageName;
+      logger.i('Current language set to: $languageName ($storedPreference)');
+    } else {
+      logger.i('No stored language preference found, defaulting to English (US)');
+    }
+  }
+
   void selectLanguage(String language) {
+    logger.i('Language selected: $language');
     selectedLanguage.value = language;
+  }
+
+  String _convertToLocaleFormat(String backendCode) {
+    final mapping = {
+      'en-US': 'en_US',
+      'en-GB': 'en_US',
+      'hi': 'hi_IN',
+      'es': 'es_ES',
+      'fr': 'en_US',
+      'de': 'de_DE',
+      'pt': 'en_US',
+      'ar': 'en_US',
+      'ru': 'en_US',
+      'ja': 'en_US',
+      'zh': 'en_US',
+      'bn': 'en_US',
+      'ur': 'en_US',
+      'it': 'it_CH',
+    };
+
+    final localeCode = mapping[backendCode] ?? 'en_US';
+    logger.i('Converting backend code "$backendCode" to locale format "$localeCode"');
+    return localeCode;
   }
 
   Future<void> submitLanguagePreference() async {
     CustomLoaderMessage.showLoader(false);
     try {
+      final backendLanguageCode = languageCodeMap[selectedLanguage.value] ?? 'en-US';
+
+      logger.i('Submitting language preference: ${selectedLanguage.value} (backend code: $backendLanguageCode)');
+
       final payload = {
-        'lang_preference': languageCodeMap[selectedLanguage.value] ?? 'en-US',
+        'lang_preference': backendLanguageCode,
       };
 
       logger.i('Update language payload: $payload');
@@ -47,14 +101,26 @@ class EditLanguageCtrl extends GetxController{
 
       if (!res.isSuccess) {
         CustomLoaderMessage.hideLoader();
+        logger.e('Failed to update language preference: ${res.message}');
         throw res.message;
       }
 
-      /// Refresh user data
+      logger.i('Language preference updated on backend successfully');
+
+      final localeCode = _convertToLocaleFormat(backendLanguageCode);
+      logger.i('Changing app locale to: $localeCode');
+
+      await localizationService.changeLocaleByCode(localeCode);
+
+      final currentLocale = localizationService.getCurrentLocale();
+      logger.i('App locale changed successfully. Current locale: ${currentLocale.toString()}');
+
+      logger.i('Refreshing user details...');
       await app.getUserDetails();
+
       Get.back();
       CustomLoaderMessage.hideLoader();
-      logger.i('Language preference updated successfully');
+      logger.i('Language preference flow completed successfully');
     } catch (e, stackTrace) {
       CustomLoaderMessage.hideLoader();
       logger.e('Submit language error: $e', stackTrace);
