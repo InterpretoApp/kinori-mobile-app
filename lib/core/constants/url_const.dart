@@ -60,4 +60,8 @@ class UrlConst {
   // safety mode
   static String getSafetyPreferences = '$baseUrl/user/safety';
   static String updateSafetyPreferences = '$baseUrl/user/safety';
+
+  // notification
+  static String getNotificationPreferences = '$baseUrl/user/notification-preferences';
+  static String updateNotificationPreferences = '$baseUrl/user/notification-preferences';
 }

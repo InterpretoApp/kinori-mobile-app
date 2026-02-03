@@ -3,12 +3,12 @@ import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/presentation/profile/pages/notification_settings/notification_setting_ctrl.dart';
 import 'package:flutter_kinori/presentation/utils/app_switch.dart';
 import 'package:flutter_kinori/presentation/utils/common_appbar.dart';
-import 'package:flutter_kinori/presentation/utils/common_list_card.dart';
 import 'package:flutter_kinori/presentation/utils/main_scaffold.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../utils/loader_view.dart';
 
 class NotificationSettingsScr extends StatelessWidget {
   NotificationSettingsScr({super.key});
@@ -19,30 +19,31 @@ class NotificationSettingsScr extends StatelessWidget {
   Widget build(BuildContext context) {
     return MainScaffold(
       appBar: CommonScreenAppBar(title: StrConst.notificationSettingsTitle.tr),
-      body: Column(
-        children: [
-          SettingTileView(
-            title: StrConst.groupUpdates.tr,
-            value: false,
-            onChanged: (value) {},
-          ),
-          SettingTileView(
-            title: StrConst.messagesChatAlerts.tr,
-            value: false,
-            onChanged: (value) {},
-          ),
-          SettingTileView(
-            title: StrConst.groupMention.tr,
-            value: false,
-            onChanged: (value) {},
-          ),
-          SettingTileView(
-            title: StrConst.appAnnouncements.tr,
-            value: false,
-            onChanged: (value) {},
-          ),
-        ],
-      ).paddingAll(20),
+      body: Obx(() {
+        if (c.isLoading.value) {
+          return Center(child: LottieLoader(isPrimary: true));
+        }
+
+        return Column(
+          children: [
+            Obx(() => SettingTileView(
+              title: StrConst.groupUpdates.tr,
+              value: c.groupUpdates.value,
+              onChanged: c.onGroupUpdatesChanged,
+            )),
+            Obx(() => SettingTileView(
+              title: StrConst.messagesChatAlerts.tr,
+              value: c.messagesChatAlerts.value,
+              onChanged: c.onMessagesChatAlertsChanged,
+            )),
+            Obx(() => SettingTileView(
+              title: StrConst.appAnnouncements.tr,
+              value: c.appAnnouncements.value,
+              onChanged: c.onAppAnnouncementsChanged,
+            )),
+          ],
+        ).paddingAll(20);
+      }),
     );
   }
 }
@@ -70,8 +71,16 @@ class SettingTileView extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: context.textTheme.labelLarge,)),
-          AppSwitch(value: false, onChanged: (value) {}),
+          Expanded(
+            child: Text(
+              title,
+              style: context.textTheme.labelLarge,
+            ),
+          ),
+          AppSwitch(
+            value: value,
+            onChanged: onChanged,
+          ),
         ],
       ),
     );

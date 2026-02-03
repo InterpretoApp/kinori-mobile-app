@@ -47,4 +47,47 @@ class ProfileImpl extends ProfileRepository {
       rethrow;
     }
   }
+
+  @override
+  Future<ApiResponse> getNotificationPreferencesApi() async {
+    try {
+
+
+      final res = await apiService.get(
+        url: UrlConst.getNotificationPreferences,
+
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Notification preferences fetched successfully: ${apiResponse.data}");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Get notification preferences Error: $e");
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ApiResponse> updateNotificationPreferencesApi({required Map<String, dynamic> data}) async {
+    try {
+      final res = await apiService.put(
+        url: UrlConst.updateNotificationPreferences,
+        body: data,
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Notification preferences updated successfully: ${apiResponse.message}");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Update notification preferences Error: $e");
+      rethrow;
+    }
+  }
 }
+
