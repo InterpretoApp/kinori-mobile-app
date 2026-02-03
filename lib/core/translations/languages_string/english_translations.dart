@@ -1,4 +1,4 @@
-import '../constants/string_constants.dart';
+import '../../constants/string_constants.dart';
 
 class English {
   static const Map<String, String> data = {

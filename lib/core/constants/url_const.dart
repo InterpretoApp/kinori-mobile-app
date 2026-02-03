@@ -56,4 +56,8 @@ class UrlConst {
   static String getAvailableFriends = '$baseUrl/user/get-available-friends';
   static String createGroup = '$baseUrl/group/create';
   static String respondToChatRequest = '$baseUrl/chat/respond-request';
+
+  // safety mode
+  static String getSafetyPreferences = '$baseUrl/user/safety';
+  static String updateSafetyPreferences = '$baseUrl/user/safety';
 }

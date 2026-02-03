@@ -67,7 +67,7 @@ class HomeCtrl extends GetxController {
   // Background loading flag
   final RxBool isLoadingInBackground = false.obs;
 
-  final List<String> filterOptions = [
+  List<String> get filterOptions => [
     StrConst.homeSameCity.tr,
     StrConst.homeSameState.tr,
     StrConst.homeSameCountry.tr,

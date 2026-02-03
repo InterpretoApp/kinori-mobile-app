@@ -42,14 +42,16 @@ class EditLanguageCtrl extends GetxController {
       final languageName = languageCodeMap.entries
           .firstWhere(
             (entry) => entry.value == storedPreference,
-        orElse: () => MapEntry('English (US)', 'en-US'),
-      )
+            orElse: () => MapEntry('English (US)', 'en-US'),
+          )
           .key;
 
       selectedLanguage.value = languageName;
       logger.i('Current language set to: $languageName ($storedPreference)');
     } else {
-      logger.i('No stored language preference found, defaulting to English (US)');
+      logger.i(
+        'No stored language preference found, defaulting to English (US)',
+      );
     }
   }
 
@@ -61,36 +63,39 @@ class EditLanguageCtrl extends GetxController {
   String _convertToLocaleFormat(String backendCode) {
     final mapping = {
       'en-US': 'en_US',
-      'en-GB': 'en_US',
+      'en-GB': 'en_GB',
       'hi': 'hi_IN',
       'es': 'es_ES',
-      'fr': 'en_US',
+      'fr': 'fr_FR',
       'de': 'de_DE',
-      'pt': 'en_US',
-      'ar': 'en_US',
-      'ru': 'en_US',
-      'ja': 'en_US',
-      'zh': 'en_US',
-      'bn': 'en_US',
-      'ur': 'en_US',
-      'it': 'it_CH',
+      'pt': 'pt_PT',
+      'ar': 'ar_SA',
+      'ru': 'ru_RU',
+      'ja': 'ja_JP',
+      'zh': 'zh_CN',
+      'bn': 'bn_IN',
+      'ur': 'ur_PK',
+      'it': 'it_IT',
     };
 
     final localeCode = mapping[backendCode] ?? 'en_US';
-    logger.i('Converting backend code "$backendCode" to locale format "$localeCode"');
+    logger.i(
+      'Converting backend code "$backendCode" to locale format "$localeCode"',
+    );
     return localeCode;
   }
 
   Future<void> submitLanguagePreference() async {
     CustomLoaderMessage.showLoader(false);
     try {
-      final backendLanguageCode = languageCodeMap[selectedLanguage.value] ?? 'en-US';
+      final backendLanguageCode =
+          languageCodeMap[selectedLanguage.value] ?? 'en-US';
 
-      logger.i('Submitting language preference: ${selectedLanguage.value} (backend code: $backendLanguageCode)');
+      logger.i(
+        'Submitting language preference: ${selectedLanguage.value} (backend code: $backendLanguageCode)',
+      );
 
-      final payload = {
-        'lang_preference': backendLanguageCode,
-      };
+      final payload = {'lang_preference': backendLanguageCode};
 
       logger.i('Update language payload: $payload');
 
@@ -113,7 +118,9 @@ class EditLanguageCtrl extends GetxController {
       await localizationService.changeLocaleByCode(localeCode);
 
       final currentLocale = localizationService.getCurrentLocale();
-      logger.i('App locale changed successfully. Current locale: ${currentLocale.toString()}');
+      logger.i(
+        'App locale changed successfully. Current locale: ${currentLocale.toString()}',
+      );
 
       logger.i('Refreshing user details...');
       await app.getUserDetails();

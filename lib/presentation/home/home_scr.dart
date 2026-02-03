@@ -171,7 +171,19 @@ class ViewTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRTL = Directionality.of(context) == TextDirection.rtl;
+
     return Obx(() {
+      final isListView = c.viewType.value == 0;
+
+      Alignment getAlignment() {
+        if (isRTL) {
+          return isListView ? Alignment.centerRight : Alignment.centerLeft;
+        } else {
+          return isListView ? Alignment.centerLeft : Alignment.centerRight;
+        }
+      }
+
       return Container(
         height: 44.h,
         decoration: BoxDecoration(
@@ -185,9 +197,7 @@ class ViewTabs extends StatelessWidget {
             AnimatedAlign(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
-              alignment: c.viewType.value == 0
-                  ? Alignment.centerLeft
-                  : Alignment.centerRight,
+              alignment: getAlignment(),
               child: Container(
                 width: (Get.width - 40 - 8) / 2,
                 height: double.infinity,
@@ -209,10 +219,10 @@ class ViewTabs extends StatelessWidget {
                           StrConst.homeListView.tr,
                           style: context.textTheme.headlineMedium?.copyWith(
                             fontSize: 16,
-                            fontWeight: c.viewType.value == 0
+                            fontWeight: isListView
                                 ? FontWeight.w600
                                 : FontWeight.w400,
-                            color: c.viewType.value == 0
+                            color: isListView
                                 ? AppColors.whiteColor
                                 : Get.isDarkMode
                                 ? AppColors.warmColor

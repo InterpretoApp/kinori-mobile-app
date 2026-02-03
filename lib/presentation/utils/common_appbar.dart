@@ -21,6 +21,8 @@ class CommonPageAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRTL = Directionality.of(context) == TextDirection.rtl;
+
     return AppBar(
       automaticallyImplyLeading: false,
       surfaceTintColor: Colors.transparent,
@@ -39,38 +41,38 @@ class CommonPageAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-
       centerTitle: false,
-
       actions: actionIcon == null
           ? []
           : [
-              GestureDetector(
-                onTap: onActionPressed,
-                child: Container(
-                  margin: const EdgeInsets.only(right: 20),
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).brightness == Brightness.light
-                        ? AppColors.primaryColor
-                        : AppColors.warmColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: SvgIconComponent(
-                    icon: actionIcon!,
-                    color: AppColors.svgIconForegroundColor,
-                    height: 18,
-                    width: 18,
-                  ),
-                ),
-              ),
-            ],
+        GestureDetector(
+          onTap: onActionPressed,
+          child: Container(
+            margin: EdgeInsets.only(
+              right: isRTL ? 0 : 20,
+              left: isRTL ? 20 : 0,
+            ),
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: Theme.of(context).brightness == Brightness.light
+                  ? AppColors.primaryColor
+                  : AppColors.warmColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: SvgIconComponent(
+              icon: actionIcon!,
+              color: AppColors.svgIconForegroundColor,
+              height: 18,
+              width: 18,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class CommonScreenAppBar extends StatelessWidget
-    implements PreferredSizeWidget {
+class CommonScreenAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final String? actionIcon;
   final VoidCallback? onActionPressed;
@@ -87,6 +89,8 @@ class CommonScreenAppBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    final isRTL = Directionality.of(context) == TextDirection.rtl;
+
     return AppBar(
       leading: CommonBackButton().paddingAll(13),
       surfaceTintColor: Colors.transparent,
@@ -96,32 +100,33 @@ class CommonScreenAppBar extends StatelessWidget
           fontWeight: FontWeight.w700,
         ),
       ),
-
       centerTitle: true,
-
       actions: actionIcon == null
           ? []
           : [
-              GestureDetector(
-                onTap: onActionPressed,
-                child: Container(
-                  margin: const EdgeInsets.only(right: 20),
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).brightness == Brightness.light
-                        ? AppColors.primaryColor
-                        : AppColors.warmColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: SvgIconComponent(
-                    icon: actionIcon!,
-                    color: AppColors.svgIconForegroundColor,
-                    height: 18,
-                    width: 18,
-                  ),
-                ),
-              ),
-            ],
+        GestureDetector(
+          onTap: onActionPressed,
+          child: Container(
+            margin: EdgeInsets.only(
+              right: isRTL ? 0 : 20,
+              left: isRTL ? 20 : 0,
+            ),
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: Theme.of(context).brightness == Brightness.light
+                  ? AppColors.primaryColor
+                  : AppColors.warmColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: SvgIconComponent(
+              icon: actionIcon!,
+              color: AppColors.svgIconForegroundColor,
+              height: 18,
+              width: 18,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

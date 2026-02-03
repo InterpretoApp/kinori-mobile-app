@@ -79,7 +79,7 @@ class BottomNavigationCtrl extends GetxController {
     ProfileScr(),
   ];
 
-  final List<String> titles = [
+  List<String> get titles => [
     StrConst.tabHome.tr,
     StrConst.tabChat.tr,
     StrConst.tabCommunity.tr,

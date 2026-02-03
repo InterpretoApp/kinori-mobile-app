@@ -1,10 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_kinori/core/services/prefs_service.dart';
-import 'package:flutter_kinori/core/translations/english_translations.dart';
+import 'package:flutter_kinori/core/translations/languages_string/english_translations.dart';
 
 import '../utils/logger.dart';
-import 'hindi_translation.dart';
+import 'languages_string/arabic_translations.dart';
+import 'languages_string/bengali_translations.dart';
+import 'languages_string/chinese_translations.dart';
+import 'languages_string/englishUk_translations.dart';
+import 'languages_string/french_translations.dart';
+import 'languages_string/german_translations.dart';
+import 'languages_string/hindi_translation.dart';
+import 'languages_string/italian_translations.dart';
+import 'languages_string/japanese_translations.dart';
+import 'languages_string/portuguese_translations.dart';
+import 'languages_string/russian_translations.dart';
+import 'languages_string/spanish_translations.dart';
+import 'languages_string/urdu_translations.dart';
 
 final localizationService = _LocalizationService();
 
@@ -18,19 +30,43 @@ class _LocalizationService extends Translations {
   Locale fallbackLocale = Locale('es', 'US');
 
   static const List<Locale> supportedLocales = [
-    Locale('en', 'US'),
-    Locale('hi', 'IN'),
-    Locale('es', 'ES'),
-    Locale('de', 'DE'),
-    Locale('it', 'CH'),
+    Locale('en', 'US'), // English (US)
+    Locale('en', 'GB'), // English (UK)
+    Locale('es', 'ES'), // Spanish
+    Locale('fr', 'FR'), // French
+    Locale('de', 'DE'), // German
+    Locale('pt', 'PT'), // Portuguese
+    Locale('ru', 'RU'), // Russian
+    Locale('ja', 'JP'), // Japanese
+    Locale('zh', 'CN'), // Mandarin (Chinese Simplified)
+    Locale('bn', 'IN'), // Bengali
+    Locale('ur', 'PK'), // Urdu
+    Locale('it', 'IT'), // Italian
+    Locale('ar', 'SA'), // Arabic
+    Locale('hi', 'IN'), // Hindi
   ];
+
 
   /// Translation map for supported languages
   @override
+  @override
   Map<String, Map<String, String>> get keys => {
     'en_US': English.data,
+    'en_GB': EnglishUK.data,
+    'es_ES': Spanish.data,
+    'fr_FR': French.data,
+    'de_DE': German.data,
+    'pt_PT': Portuguese.data,
+    'ru_RU': Russian.data,
+    'ja_JP': Japanese.data,
+    'zh_CN': Chinese.data,
+    'bn_IN': Bengali.data,
+    'ur_PK': Urdu.data,
+    'it_IT': Italian.data,
+    'ar_SA': Arabic.data,
     'hi_IN': Hindi.data,
   };
+
 
   /// Initializes the localization service with the stored or default locale
   Future<void> initialize() async {

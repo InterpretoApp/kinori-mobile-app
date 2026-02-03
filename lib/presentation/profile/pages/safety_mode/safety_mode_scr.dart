@@ -7,36 +7,43 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/string_constants.dart';
 import '../../../utils/app_switch.dart';
 import '../../../utils/common_appbar.dart';
+import '../../../utils/loader_view.dart';
 import '../../../utils/main_scaffold.dart';
 
 class SafetyModeScr extends StatelessWidget {
-   SafetyModeScr({super.key});
+  SafetyModeScr({super.key});
 
-   final SafetyModeCtrl c = Get.find<SafetyModeCtrl>();
+  final SafetyModeCtrl c = Get.find<SafetyModeCtrl>();
 
   @override
   Widget build(BuildContext context) {
     return MainScaffold(
       appBar: CommonScreenAppBar(title: StrConst.safetyModeTitle.tr),
-      body: Column(
-        children: [
-          TileView(
-            title: StrConst.hideDistance.tr,
-            value: false,
-            onChanged: (value) {},
-          ),
-          TileView(
-            title: StrConst.hideExactLocation.tr,
-            value: false,
-            onChanged: (value) {},
-          ),
-          TileView(
-            title: StrConst.onlyShowApproximateArea.tr,
-            value: false,
-            onChanged: (value) {},
-          ),
-        ],
-      ).paddingAll(20),
+      body: Obx(() {
+        if (c.isLoading.value) {
+          return Center(child: LottieLoader(isPrimary: true));
+        }
+
+        return Column(
+          children: [
+            Obx(() => TileView(
+              title: StrConst.hideDistance.tr,
+              value: c.hideDistance.value,
+              onChanged: c.onHideDistanceChanged,
+            )),
+            Obx(() => TileView(
+              title: StrConst.hideExactLocation.tr,
+              value: c.hideExactLocation.value,
+              onChanged: c.onHideExactLocationChanged,
+            )),
+            Obx(() => TileView(
+              title: StrConst.onlyShowApproximateArea.tr,
+              value: c.showApproximateArea.value,
+              onChanged: c.onShowApproximateAreaChanged,
+            )),
+          ],
+        ).paddingAll(20);
+      }),
     );
   }
 }
@@ -64,8 +71,16 @@ class TileView extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: context.textTheme.labelLarge,)),
-          AppSwitch(value: false, onChanged: (value) {}),
+          Expanded(
+            child: Text(
+              title,
+              style: context.textTheme.labelLarge,
+            ),
+          ),
+          AppSwitch(
+            value: value,
+            onChanged: onChanged,
+          ),
         ],
       ),
     );
