@@ -36,6 +36,7 @@ import '../constants/app_assets.dart';
 import '../constants/string_constants.dart';
 import '../network/api_client.dart';
 import '../translations/localization.dart';
+import 'chat_event_service.dart';
 
 final app = _InitService();
 
@@ -97,6 +98,7 @@ class _InitService {
       await localizationService.initialize();
 
       initLogger();
+      Get.put(ChatEventService(), permanent: true);
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
@@ -333,7 +335,7 @@ class _InitService {
         fcmToken = await FirebaseMessaging.instance.getToken() ?? '0';
       }
 
-      if (fcmToken.isEmpty || fcmToken == '0') {
+      if (!isLogout && (fcmToken.isEmpty || fcmToken == '0')) {
         logger.w('FCM token not available.');
         return;
       }
@@ -342,11 +344,18 @@ class _InitService {
           _lastRegisteredToken == fcmToken &&
           _lastRegistrationTime != null &&
           DateTime.now().difference(_lastRegistrationTime!) < const Duration(seconds: 10)) {
-        logger.i('FCM token already registered recently, skipping...');
         return;
       }
 
-      await registerTokenWithBackend(fcmToken, isLogout: isLogout);
+      logger.i('🔑 ${isLogout ? "LOGOUT" : "LOGIN"} - Sending FCM token to backend: $fcmToken');
+
+      try {
+        await registerTokenWithBackend(fcmToken, isLogout: isLogout);
+        logger.i('✅ registerTokenWithBackend completed');
+      } catch (e, stackTrace) {
+        logger.e('❌ registerTokenWithBackend failed: $e', stackTrace);
+        rethrow;
+      }
 
       if (!isLogout) {
         _lastRegisteredToken = fcmToken;
@@ -388,10 +397,14 @@ class _InitService {
         'device_id': id,
       };
 
+      logger.i('📤 Sending to backend: $body'); // ADD THIS LOG
+
       final response = await apiService.post(
         url: UrlConst.registerFcmToken,
         body: body,
       );
+
+      logger.i('📥 Backend response: ${response.data}');
 
       ApiResponse res = ApiResponse.fromJson(response.data);
 
@@ -404,7 +417,6 @@ class _InitService {
       logger.e('Backend ${isLogout ? 'unregistration' : 'registration'} failed: $e', stackTrace);
     }
   }
-
   Future<void> loadUserInterests() async {
     try {
       final res = await userRepo.getUserInterests();

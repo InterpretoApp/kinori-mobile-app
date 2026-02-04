@@ -67,8 +67,8 @@ class HomeFeedModel {
       birthplaceCity: json['birthplace_city'],
       currentCity: json['current_city'],
       familyCity: json['family_city'],
-      distanceKm: json['distance_km'] != null
-          ? (json['distance_km'] as num).toDouble()
+      distanceKm: json['distance'] != null
+          ? (json['distance'] as num).toDouble()
           : null,
     );
   }
@@ -91,7 +91,7 @@ class HomeFeedModel {
     'birthplace_city': birthplaceCity,
     'current_city': currentCity,
     'family_city': familyCity,
-    'distance_km': distanceKm,
+    'distance': distanceKm,
   };
 
   String get fullName =>

@@ -252,4 +252,29 @@ class ChatImpl extends ChatRepo {
       rethrow;
     }
   }
+
+
+  @override
+  Future<ApiResponse> deleteDirectChat({
+    required int roomId,
+  }) async {
+    try {
+      final res = await apiService.delete(
+        url: UrlConst.deleteDirectChat,
+        queryParameters: {
+          'room_id': roomId,
+        },
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Direct chat deleted successfully");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Delete direct chat Error: $e");
+      rethrow;
+    }
+  }
 }
