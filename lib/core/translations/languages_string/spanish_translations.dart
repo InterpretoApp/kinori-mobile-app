@@ -263,6 +263,7 @@ class Spanish {
     StrConst.profileLogout: "Cerrar Sesión",
     StrConst.profileLogoutTitle: "¿Quieres Cerrar Sesión?",
     StrConst.profileLogoutSubtitle: "¿Estás seguro de que quieres cerrar sesión?",
+    StrConst.profileInterestsLabel: "Interés",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Cambiar Contraseña",

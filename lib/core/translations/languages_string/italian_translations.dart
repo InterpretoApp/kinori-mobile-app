@@ -233,6 +233,7 @@ class Italian {
     StrConst.profileLogout: "Esci",
     StrConst.profileLogoutTitle: "Vuoi Uscire?",
     StrConst.profileLogoutSubtitle: "Sei sicuro di voler uscire",
+    StrConst.profileInterestsLabel: "Interessi",
     StrConst.changePasswordTitle: "Cambia Password",
     StrConst.changePasswordOldPasswordLabel: "Vecchia Password",
     StrConst.changePasswordOldPasswordHint: "Inserisci la tua Vecchia Password",

@@ -263,6 +263,7 @@ class French {
     StrConst.profileLogout: "Se Déconnecter",
     StrConst.profileLogoutTitle: "Voulez-vous vous Déconnecter?",
     StrConst.profileLogoutSubtitle: "Êtes-vous sûr de vouloir vous déconnecter",
+    StrConst.profileInterestsLabel: "Intérêt",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Changer le Mot de passe",

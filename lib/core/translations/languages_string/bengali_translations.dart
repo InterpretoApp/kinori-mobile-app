@@ -285,6 +285,7 @@ class Bengali {
     StrConst.profileLogout: "লগ আউট",
     StrConst.profileLogoutTitle: "আপনি কি লগ আউট করতে চান?",
     StrConst.profileLogoutSubtitle: "আপনি কি নিশ্চিত যে আপনি লগ আউট করতে চান",
+    StrConst.profileInterestsLabel: "সুদ",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "পাসওয়ার্ড পরিবর্তন করুন",

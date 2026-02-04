@@ -8,6 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/string_constants.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../utils/button_component.dart';
 import '../../utils/common_list_card.dart';
 import 'community_detail_ctrl.dart';
@@ -156,19 +157,24 @@ class CommunityDetailScr extends StatelessWidget {
 
                                 return Padding(
                                   padding: EdgeInsets.only(right: 10.w),
-                                  child: CircleAvatar(
-                                    radius: 20.r,
-                                    backgroundColor: AppColors.greyColor
-                                        .withValues(alpha: 0.2),
-                                    backgroundImage: ownerImageUrl.isNotEmpty
-                                        ? CachedNetworkImageProvider(
-                                        ownerImageUrl)
-                                        : null,
-                                    child: ownerImageUrl.isEmpty
-                                        ? Icon(Icons.person,
-                                        size: 20,
-                                        color: AppColors.greyColor)
-                                        : null,
+                                  child: GestureDetector(
+                                    onTap: (){
+                                      Get.toNamed(AppRoutes.otherUserProfileScr, arguments: owner.id);
+                                    },
+                                    child: CircleAvatar(
+                                      radius: 20.r,
+                                      backgroundColor: AppColors.greyColor
+                                          .withValues(alpha: 0.2),
+                                      backgroundImage: ownerImageUrl.isNotEmpty
+                                          ? CachedNetworkImageProvider(
+                                          ownerImageUrl)
+                                          : null,
+                                      child: ownerImageUrl.isEmpty
+                                          ? Icon(Icons.person,
+                                          size: 20,
+                                          color: AppColors.greyColor)
+                                          : null,
+                                    ),
                                   ),
                                 );
                               }).toList(),
@@ -195,19 +201,24 @@ class CommunityDetailScr extends StatelessWidget {
 
                                 return Padding(
                                   padding: EdgeInsets.only(right: 10.w),
-                                  child: CircleAvatar(
-                                    radius: 20.r,
-                                    backgroundColor: AppColors.greyColor
-                                        .withValues(alpha: 0.2),
-                                    backgroundImage: adminImageUrl.isNotEmpty
-                                        ? CachedNetworkImageProvider(
-                                        adminImageUrl)
-                                        : null,
-                                    child: adminImageUrl.isEmpty
-                                        ? Icon(Icons.person,
-                                        size: 20,
-                                        color: AppColors.greyColor)
-                                        : null,
+                                  child: GestureDetector(
+                                    onTap: (){
+                                      Get.toNamed(AppRoutes.otherUserProfileScr, arguments: admin.id);
+                                    },
+                                    child: CircleAvatar(
+                                      radius: 20.r,
+                                      backgroundColor: AppColors.greyColor
+                                          .withValues(alpha: 0.2),
+                                      backgroundImage: adminImageUrl.isNotEmpty
+                                          ? CachedNetworkImageProvider(
+                                          adminImageUrl)
+                                          : null,
+                                      child: adminImageUrl.isEmpty
+                                          ? Icon(Icons.person,
+                                          size: 20,
+                                          color: AppColors.greyColor)
+                                          : null,
+                                    ),
                                   ),
                                 );
                               }).toList(),
@@ -236,20 +247,25 @@ class CommunityDetailScr extends StatelessWidget {
                                 return CommonListCard(
                                   child: Row(
                                     children: [
-                                      CircleAvatar(
-                                        radius: 22.r,
-                                        backgroundColor: AppColors.greyColor
-                                            .withValues(alpha: 0.2),
-                                        backgroundImage:
-                                        memberImageUrl.isNotEmpty
-                                            ? CachedNetworkImageProvider(
-                                            memberImageUrl)
-                                            : null,
-                                        child: memberImageUrl.isEmpty
-                                            ? Icon(Icons.person,
-                                            size: 22,
-                                            color: AppColors.greyColor)
-                                            : null,
+                                      GestureDetector(
+                                        onTap: (){
+                                          Get.toNamed(AppRoutes.otherUserProfileScr, arguments: member.id);
+                                        },
+                                        child: CircleAvatar(
+                                          radius: 22.r,
+                                          backgroundColor: AppColors.greyColor
+                                              .withValues(alpha: 0.2),
+                                          backgroundImage:
+                                          memberImageUrl.isNotEmpty
+                                              ? CachedNetworkImageProvider(
+                                              memberImageUrl)
+                                              : null,
+                                          child: memberImageUrl.isEmpty
+                                              ? Icon(Icons.person,
+                                              size: 22,
+                                              color: AppColors.greyColor)
+                                              : null,
+                                        ),
                                       ),
                                       12.w.horizontalSpace,
                                       Expanded(

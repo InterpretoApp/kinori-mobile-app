@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/core/utils/logger.dart';
+import 'package:flutter_kinori/data/models/user_interests_model.dart';
 
 UserModel userModelFromJson(String str) => UserModel.fromJson(json.decode(str));
 
@@ -37,6 +38,7 @@ class UserModel {
   String currentCity;
   String familyCity;
   List<Addresses> addresses;
+  List<UserInterestsModel> interests;
   UserAuth? userAuth;
 
   UserModel({
@@ -65,6 +67,7 @@ class UserModel {
     this.currentCity = '',
     this.familyCity = '',
     this.addresses = const [],
+    this.interests = const [],
     this.userAuth,
   });
 
@@ -135,6 +138,9 @@ class UserModel {
     addresses: List<Addresses>.from(
       (json["addresses"] ?? []).map((x) => Addresses.fromJson(x)),
     ),
+    interests: List<UserInterestsModel>.from(
+      (json["interests"] ?? []).map((x) => UserInterestsModel.fromJson(x)),
+    ),
     userAuth: UserAuth.fromJson(json["user_auth"] ?? {}),
   );
 
@@ -164,6 +170,7 @@ class UserModel {
     "current_city": currentCity,
     "family_city": familyCity,
     "addresses": List<dynamic>.from(addresses.map((x) => x.toJson())),
+    "interests": List<dynamic>.from(interests.map((x) => x.toJson())),
     "user_auth": userAuth?.toJson(),
   };
 }

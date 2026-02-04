@@ -285,6 +285,7 @@ class Arabic {
     StrConst.profileLogout: "تسجيل الخروج",
     StrConst.profileLogoutTitle: "هل تريد تسجيل الخروج؟",
     StrConst.profileLogoutSubtitle: "هل أنت متأكد أنك تريد تسجيل الخروج",
+    StrConst.profileInterestsLabel: "اهتمام",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "تغيير كلمة المرور",

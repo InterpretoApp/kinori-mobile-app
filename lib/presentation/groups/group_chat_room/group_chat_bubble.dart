@@ -11,6 +11,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/routes/app_routes.dart';
+
 class GroupChatBubble extends StatelessWidget {
   final String message;
   final String? fileUrl;
@@ -20,6 +22,7 @@ class GroupChatBubble extends StatelessWidget {
   final MessageStatus status;
   final bool isEdited;
   final String senderName;
+  final int senderId;
   final String senderProfileImg;
   final VoidCallback? onMediaTap;
   final VoidCallback? onLongPress;
@@ -34,6 +37,7 @@ class GroupChatBubble extends StatelessWidget {
     this.status = MessageStatus.sent,
     this.isEdited = false,
     required this.senderName,
+    required this.senderId,
     required this.senderProfileImg,
     this.onMediaTap,
     this.onLongPress,
@@ -90,23 +94,28 @@ class GroupChatBubble extends StatelessWidget {
             if (!isMe)
               Padding(
                 padding: const EdgeInsets.only(right: 8),
-                child: CircleAvatar(
-                  radius: 16,
-                  backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                  backgroundImage: senderProfileImg.isNotEmpty
-                      ? CachedNetworkImageProvider(
-                    senderProfileImg.startsWith('http')
-                        ? senderProfileImg
-                        : '${UrlConst.imageBaseUrl}$senderProfileImg',
-                  )
-                      : null,
-                  child: senderProfileImg.isEmpty
-                      ? Icon(
-                    Icons.person,
-                    size: 20,
-                    color: AppColors.greyColor,
-                  )
-                      : null,
+                child: GestureDetector(
+                  onTap: (){
+                    Get.toNamed(AppRoutes.otherUserProfileScr, arguments: senderId);
+                  },
+                  child: CircleAvatar(
+                    radius: 16,
+                    backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                    backgroundImage: senderProfileImg.isNotEmpty
+                        ? CachedNetworkImageProvider(
+                      senderProfileImg.startsWith('http')
+                          ? senderProfileImg
+                          : '${UrlConst.imageBaseUrl}$senderProfileImg',
+                    )
+                        : null,
+                    child: senderProfileImg.isEmpty
+                        ? Icon(
+                      Icons.person,
+                      size: 20,
+                      color: AppColors.greyColor,
+                    )
+                        : null,
+                  ),
                 ),
               ),
             Flexible(

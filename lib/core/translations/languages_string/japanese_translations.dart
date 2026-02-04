@@ -279,6 +279,7 @@ class Japanese {
     StrConst.profileLogout: "ログアウト",
     StrConst.profileLogoutTitle: "ログアウトしますか？",
     StrConst.profileLogoutSubtitle: "本当にログアウトしますか？",
+    StrConst.profileInterestsLabel: "興味",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "パスワード変更",

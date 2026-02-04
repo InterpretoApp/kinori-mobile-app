@@ -263,6 +263,7 @@ class Portuguese {
     StrConst.profileLogout: "Sair",
     StrConst.profileLogoutTitle: "Deseja Sair?",
     StrConst.profileLogoutSubtitle: "Tem certeza de que deseja sair",
+    StrConst.profileInterestsLabel: "Interesse",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Alterar Senha",

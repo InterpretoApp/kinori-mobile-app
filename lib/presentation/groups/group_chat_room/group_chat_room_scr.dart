@@ -177,6 +177,7 @@ class GroupChatRoomScr extends StatelessWidget {
                           status: messageStatus,
                           isEdited: msg.isEdited,
                           senderName: msg.senderName,
+                          senderId: msg.senderId,
                           senderProfileImg: msg.profileImg,
                           onMediaTap: msg.fileUrl != null
                               ? () => _showFullMedia(

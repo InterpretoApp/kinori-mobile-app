@@ -40,5 +40,6 @@ class AppRoutes {
   static const String changePasswordScr = '/changePasswordScr';
   static const String safetyModeScr = '/safetyModeScr';
   static const String notificationSettingsScr = '/notificationSettingsScr';
+  static const String otherUserProfileScr = '/otherUserProfileScr';
   static const String noInternetConnectionScr = '/noInternetConnectionScr';
 }
