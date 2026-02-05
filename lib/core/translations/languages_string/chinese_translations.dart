@@ -279,6 +279,7 @@ class Chinese {
     StrConst.profileLogout: "退出登录",
     StrConst.profileLogoutTitle: "您要退出登录吗？",
     StrConst.profileLogoutSubtitle: "您确定要退出吗？",
+    StrConst.profileInterestsLabel: "兴趣",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "更改密码",

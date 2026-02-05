@@ -289,6 +289,7 @@ class StrConst {
   static const String profileLogout = "profile_logout";
   static const String profileLogoutTitle = "profile_logout_title";
   static const String profileLogoutSubtitle = "profile_logout_subtitle";
+  static const String profileInterestsLabel = "profile_interest_label";
 
   /* -------------------- CHANGE PASSWORD -------------------- */
   static const String changePasswordTitle = "change_password_title";

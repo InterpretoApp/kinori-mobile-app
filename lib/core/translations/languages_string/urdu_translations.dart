@@ -285,6 +285,7 @@ class Urdu {
     StrConst.profileLogout: "لاگ آؤٹ",
     StrConst.profileLogoutTitle: "کیا آپ لاگ آؤٹ کرنا چاہتے ہیں؟",
     StrConst.profileLogoutSubtitle: "کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں",
+    StrConst.profileInterestsLabel: "دلچسپی",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "پاس ورڈ تبدیل کریں",

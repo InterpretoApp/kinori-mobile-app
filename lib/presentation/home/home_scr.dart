@@ -376,61 +376,66 @@ class _UserImageSection extends StatelessWidget {
         ? user.profileImg
         : '${UrlConst.imageBaseUrl}${user.profileImg}';
 
-    return Stack(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: SizedBox(
-            height: context.height * 0.54,
-            child: CachedNetworkImage(
-              imageUrl: imageUrl,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              placeholder: (context, url) =>
-                  Container(
-                    height: 400.h,
-                    color: AppColors.borderColor.withValues(alpha: 0.3),
-                    child: const Center(child: LottieLoader(isPrimary: true)),
-                  ),
-              errorWidget: (context, url, error) =>
-                  Container(
-                   height: 400.h,
-                    color: AppColors.borderColor.withValues(alpha: 0.3),
-                    child: Image.asset(
-                      AppAssets.profilePlaceholderImg,
-                      height: 25.h,
-                      width: 25.h,
+    return GestureDetector(
+      onTap: (){
+        Get.toNamed(AppRoutes.otherUserProfileScr, arguments: user.id);
+      },
+      child: Stack(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              height: context.height * 0.54,
+              child: CachedNetworkImage(
+                imageUrl: imageUrl,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                placeholder: (context, url) =>
+                    Container(
+                      height: 400.h,
+                      color: AppColors.borderColor.withValues(alpha: 0.3),
+                      child: const Center(child: LottieLoader(isPrimary: true)),
                     ),
-                  ),
-            ),
-          ),
-        ),
-
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [
-                  Colors.black,
-                 Colors.black.withValues(alpha: 0.2),
-                  Colors.transparent,
-                ],
+                errorWidget: (context, url, error) =>
+                    Container(
+                     height: 400.h,
+                      color: AppColors.borderColor.withValues(alpha: 0.3),
+                      child: Image.asset(
+                        AppAssets.profilePlaceholderImg,
+                        height: 25.h,
+                        width: 25.h,
+                      ),
+                    ),
               ),
             ),
           ),
-        ),
 
-        if (isVerified) Positioned(top: 10, right: 10, child: _VerifiedBadge()),
-        Positioned(
-          left: 10,
-          bottom: 10,
-          right: 10,
-          child: _UserInfo(user: user),
-        ),
-      ],
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    Colors.black,
+                   Colors.black.withValues(alpha: 0.2),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          if (isVerified) Positioned(top: 10, right: 10, child: _VerifiedBadge()),
+          Positioned(
+            left: 10,
+            bottom: 10,
+            right: 10,
+            child: _UserInfo(user: user),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -817,11 +822,16 @@ class MapViewContent extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    CircleAvatar(
-                                      radius: 22,
-                                      backgroundImage:
-                                      CachedNetworkImageProvider(
-                                        user.image,
+                                    GestureDetector(
+                                      onTap: (){
+                                        Get.toNamed(AppRoutes.otherUserProfileScr, arguments: int.parse(user.id));
+                                      },
+                                      child: CircleAvatar(
+                                        radius: 22,
+                                        backgroundImage:
+                                        CachedNetworkImageProvider(
+                                          user.image,
+                                        ),
                                       ),
                                     ),
                                     15.w.horizontalSpace,

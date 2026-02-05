@@ -285,6 +285,7 @@ class EnglishUK {
     StrConst.profileLogout: "Log Out",
     StrConst.profileLogoutTitle: "Do you want to Log Out?",
     StrConst.profileLogoutSubtitle: "Are you sure you want to log out",
+    StrConst.profileInterestsLabel: "Interests",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Change Password",

@@ -86,7 +86,7 @@ class EditLanguageCtrl extends GetxController {
   }
 
   Future<void> submitLanguagePreference() async {
-    CustomLoaderMessage.showLoader(false);
+    CustomLoaderMessage.showLoader(true);
     try {
       final backendLanguageCode =
           languageCodeMap[selectedLanguage.value] ?? 'en-US';

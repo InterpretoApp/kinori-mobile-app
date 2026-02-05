@@ -18,6 +18,8 @@ import 'package:flutter_kinori/presentation/groups/groups_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_binding.dart';
 import 'package:flutter_kinori/presentation/home/home_scr.dart';
 import 'package:flutter_kinori/presentation/home/notification/notification_scr.dart';
+import 'package:flutter_kinori/presentation/profile/other_user_profile/other_user_profile_binding.dart';
+import 'package:flutter_kinori/presentation/profile/other_user_profile/other_user_profile_scr.dart';
 import 'package:flutter_kinori/presentation/profile/pages/change_password/change_password_binding.dart';
 import 'package:flutter_kinori/presentation/profile/pages/change_password/change_password_scr.dart';
 import 'package:flutter_kinori/presentation/profile/pages/edit_profile/edit_profile_binding.dart';
@@ -176,6 +178,12 @@ class AppPages {
       name: AppRoutes.notificationSettingsScr,
       page: () => NotificationSettingsScr(),
       binding: NotificationSettingsBinding(),
+      transition: rightLeft,
+    ),
+    GetPage(
+      name: AppRoutes.otherUserProfileScr,
+      page: () => OtherUserProfileScr(),
+      binding: OtherUserProfileBinding(),
       transition: rightLeft,
     ),
 

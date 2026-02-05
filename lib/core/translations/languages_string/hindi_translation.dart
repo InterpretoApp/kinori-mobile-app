@@ -285,6 +285,7 @@ class Hindi {
     StrConst.profileLogout: "लॉग आउट",
     StrConst.profileLogoutTitle: "क्या आप लॉग आउट करना चाहते हैं?",
     StrConst.profileLogoutSubtitle: "क्या आप वाकई लॉग आउट करना चाहते हैं",
+    StrConst.profileInterestsLabel: "रुचियाँ",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "पासवर्ड बदलें",

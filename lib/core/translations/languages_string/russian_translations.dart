@@ -279,6 +279,7 @@ class Russian {
     StrConst.profileLogout: "Выйти",
     StrConst.profileLogoutTitle: "Вы хотите выйти?",
     StrConst.profileLogoutSubtitle: "Вы уверены, что хотите выйти",
+    StrConst.profileInterestsLabel: "Интерес",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Сменить пароль",

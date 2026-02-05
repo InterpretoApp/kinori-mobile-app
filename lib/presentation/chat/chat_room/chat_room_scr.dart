@@ -5,6 +5,7 @@ import 'package:flutter_kinori/core/constants/app_assets.dart';
 import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/constants/url_const.dart';
+import 'package:flutter_kinori/core/routes/app_routes.dart';
 import 'package:flutter_kinori/presentation/utils/button_component.dart';
 import 'package:flutter_kinori/presentation/utils/common_chip.dart';
 import 'package:flutter_kinori/presentation/utils/loader_view.dart';
@@ -89,22 +90,27 @@ class ChatRoomScr extends StatelessWidget {
                       SizedBox(width: 8),
                       Stack(
                         children: [
-                          CircleAvatar(
-                            radius: 20,
-                            backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
-                            backgroundImage: c.chat.profileImage.isNotEmpty
-                                ? NetworkImage(imageUrl)
-                                : null,
-                            onBackgroundImageError: c.chat.profileImage.isNotEmpty
-                                ? (_, __) {}
-                                : null,
-                            child: c.chat.profileImage.isEmpty
-                                ? Icon(
-                              Icons.person,
-                              size: 24,
-                              color: AppColors.greyColor,
-                            )
-                                : null,
+                          GestureDetector(
+                            onTap: (){
+                              Get.toNamed(AppRoutes.otherUserProfileScr, arguments: c.chat.lastSenderId);
+                            },
+                            child: CircleAvatar(
+                              radius: 20,
+                              backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                              backgroundImage: c.chat.profileImage.isNotEmpty
+                                  ? NetworkImage(imageUrl)
+                                  : null,
+                              onBackgroundImageError: c.chat.profileImage.isNotEmpty
+                                  ? (_, __) {}
+                                  : null,
+                              child: c.chat.profileImage.isEmpty
+                                  ? Icon(
+                                Icons.person,
+                                size: 24,
+                                color: AppColors.greyColor,
+                              )
+                                  : null,
+                            ),
                           ),
                           if (c.chat.isOnline)
                             Positioned(

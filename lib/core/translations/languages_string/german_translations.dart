@@ -263,6 +263,7 @@ class German {
     StrConst.profileLogout: "Abmelden",
     StrConst.profileLogoutTitle: "Möchten Sie sich abmelden?",
     StrConst.profileLogoutSubtitle: "Sind Sie sicher, dass Sie sich abmelden möchten",
+    StrConst.profileInterestsLabel: "Interesse",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Passwort ändern",
