@@ -183,8 +183,11 @@ class German {
     StrConst.chatAccept: "Akzeptieren",
     StrConst.chatReject: "Ablehnen",
     StrConst.chatRequestAccepted: "Anfrage erfolgreich akzeptiert",
+    StrConst.deleteChat: "Chat löschen",
+    StrConst.deleteChatConfirmation: "Möchten Sie diesen Chat wirklich löschen?",
+    StrConst.chatDeletedSuccessfully: "Chat erfolgreich gelöscht",
+    StrConst.delete: "Löschen",
     StrConst.chatRequestRejected: "Anfrage erfolgreich abgelehnt",
-
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Keine Benutzer gefunden",
     StrConst.homeNoMoreUsers: "Keine weiteren Benutzer verfügbar",

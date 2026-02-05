@@ -183,8 +183,11 @@ class Portuguese {
     StrConst.chatAccept: "Aceitar",
     StrConst.chatReject: "Rejeitar",
     StrConst.chatRequestAccepted: "Solicitação aceita com sucesso",
+    StrConst.deleteChat: "Excluir chat",
+    StrConst.deleteChatConfirmation: "Tem certeza de que deseja excluir este chat?",
+    StrConst.chatDeletedSuccessfully: "Chat excluído com sucesso",
+    StrConst.delete: "Excluir",
     StrConst.chatRequestRejected: "Solicitação rejeitada com sucesso",
-
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Nenhum usuário encontrado",
     StrConst.homeNoMoreUsers: "Não há mais usuários disponíveis",

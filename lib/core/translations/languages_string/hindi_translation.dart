@@ -198,8 +198,11 @@ class Hindi {
     StrConst.chatAccept: "स्वीकार करें",
     StrConst.chatReject: "अस्वीकार करें",
     StrConst.chatRequestAccepted: "अनुरोध सफलतापूर्वक स्वीकार किया गया",
-    StrConst.chatRequestRejected: "अनुरोध सफलतापूर्वक अस्वीकार किया गया",
-
+    StrConst.deleteChat: "चैट हटाएं",
+    StrConst.deleteChatConfirmation: "क्या आप वाकई इस चैट को हटाना चाहते हैं?",
+    StrConst.chatDeletedSuccessfully: "चैट सफलतापूर्वक हटा दी गई",
+    StrConst.delete: "हटाएं",
+    StrConst.chatRequestRejected: "अनुरोध सफलतापूर्वक अस्वीकार कर दिया गया",
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "कोई उपयोगकर्ता नहीं मिला",
     StrConst.homeNoMoreUsers: "कोई और उपयोगकर्ता उपलब्ध नहीं",

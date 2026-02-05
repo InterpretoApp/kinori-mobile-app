@@ -198,8 +198,11 @@ class Bengali {
     StrConst.chatAccept: "গ্রহণ করুন",
     StrConst.chatReject: "প্রত্যাখ্যান করুন",
     StrConst.chatRequestAccepted: "অনুরোধ সফলভাবে গৃহীত হয়েছে",
+    StrConst.deleteChat: "চ্যাট মুছুন",
+    StrConst.deleteChatConfirmation: "আপনি কি নিশ্চিত যে আপনি এই চ্যাটটি মুছতে চান?",
+    StrConst.chatDeletedSuccessfully: "চ্যাট সফলভাবে মুছে ফেলা হয়েছে",
+    StrConst.delete: "মুছুন",
     StrConst.chatRequestRejected: "অনুরোধ সফলভাবে প্রত্যাখ্যান করা হয়েছে",
-
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "কোনো ব্যবহারকারী পাওয়া যায়নি",
     StrConst.homeNoMoreUsers: "আর কোনো ব্যবহারকারী উপলব্ধ নেই",

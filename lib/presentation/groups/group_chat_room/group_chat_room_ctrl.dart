@@ -14,6 +14,8 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:html_unescape/html_unescape.dart';
 
+import '../../../core/utils/logger.dart';
+
 class GroupChatRoomCtrl extends GetxController {
   final ChatRepo chatRepo;
   final HtmlUnescape htmlUnescape = HtmlUnescape();
@@ -50,14 +52,17 @@ class GroupChatRoomCtrl extends GetxController {
     _setupFocusListener();
     fetchChatMessages();
 
+    logger.f('🟢 [JOIN_ROOM] Joining room: ${chat.roomId}');
     connectSocket.joinRoom(chat.roomId);
 
     super.onInit();
   }
 
   @override
-  void onClose() {
-    markRoomAsRead();
+  void onClose() async{
+    await markRoomAsRead();
+
+    logger.f('🔴 [LEAVE_ROOM] Leaving room: ${chat.roomId}');
     connectSocket.leaveRoom(chat.roomId);
 
     app.setActiveRoom(null);
@@ -105,12 +110,14 @@ class GroupChatRoomCtrl extends GetxController {
 
     ever(connectSocket.socketData, (data) {
       if (data.containsKey('message_deleted')) {
+        logger.f('🗑️ [MESSAGE_DELETED] Event received in GroupChatRoomCtrl');
         final deleteData = data['message_deleted'];
 
         if (deleteData is List && deleteData.isNotEmpty) {
           final firstDelete = deleteData[0];
           if (firstDelete is Map) {
             final castedDelete = Map<String, dynamic>.from(firstDelete);
+            logger.f('🗑️ [MESSAGE_DELETED] Data: room_id=${castedDelete['room_id']}, message_id=${castedDelete['id'] ?? castedDelete['message_id']}');
             if (castedDelete['room_id'] == chat.roomId) {
               final messageId = castedDelete['id'] ?? castedDelete['message_id'];
               if (messageId != null) {
@@ -121,6 +128,7 @@ class GroupChatRoomCtrl extends GetxController {
           }
         } else if (deleteData is Map) {
           final castedDelete = Map<String, dynamic>.from(deleteData);
+          logger.f('🗑️ [MESSAGE_DELETED] Data: room_id=${castedDelete['room_id']}, message_id=${castedDelete['id'] ?? castedDelete['message_id']}');
           if (castedDelete['room_id'] == chat.roomId) {
             final messageId = castedDelete['id'] ?? castedDelete['message_id'];
             if (messageId != null) {
@@ -132,45 +140,55 @@ class GroupChatRoomCtrl extends GetxController {
       }
 
       if (data.containsKey('new_message')) {
+        logger.f('📨 [NEW_MESSAGE] Event received in GroupChatRoomCtrl');
         final messageData = data['new_message'];
 
         if (messageData is List && messageData.isNotEmpty) {
           final firstMessage = messageData[0];
+          logger.f('📨 [NEW_MESSAGE] Data: room_id=${firstMessage['room_id']}, sender_id=${firstMessage['sender_id']}, message_id=${firstMessage['id']}');
 
           if (firstMessage['room_id'] == chat.roomId) {
             final messageId = firstMessage['id'];
 
             if (deletedMessageIds.contains(messageId)) {
+              logger.f('⚠️ [NEW_MESSAGE] Skipping deleted message: $messageId');
               return;
             }
 
             if (firstMessage['status'] == -1) {
+              logger.f('⚠️ [NEW_MESSAGE] Skipping message with status -1');
+              return;
+            }
+
+            final exists = messages.any((msg) => msg.id == messageId);
+            if (exists) {
+              logger.f('⚠️ [NEW_MESSAGE] Message already exists in list, skipping');
               return;
             }
 
             final newMessage = ChatMessageModel.fromJson(firstMessage);
             final currentUserId = app.userModel.value.id;
 
-            final exists = messages.any((msg) => msg.id == newMessage.id);
-            if (!exists) {
-              messages.insert(0, newMessage);
-              messages.refresh();
-              _scrollToBottom();
+            logger.f('✅ [NEW_MESSAGE] Adding message to list');
+            messages.insert(0, newMessage);
+            messages.refresh();
+            _scrollToBottom();
 
-              if (!newMessage.isMyMessage(currentUserId)) {
-                markRoomAsRead();
-              }
+            if (!newMessage.isMyMessage(currentUserId)) {
+              markRoomAsRead();
             }
           }
         }
       }
 
       if (data.containsKey('room_read_update')) {
+        logger.f('👁️ [ROOM_READ_UPDATE] Event received in GroupChatRoomCtrl');
         final updateData = data['room_read_update'];
 
         if (updateData is Map) {
           final Map<String, dynamic> castedUpdate =
           Map<String, dynamic>.from(updateData);
+          logger.f('👁️ [ROOM_READ_UPDATE] Data: room_id=${castedUpdate['room_id']}, user_id=${castedUpdate['user_id']}');
 
           if (castedUpdate['room_id'] == chat.roomId) {
             _updateMessageStatus(castedUpdate);
@@ -179,18 +197,21 @@ class GroupChatRoomCtrl extends GetxController {
       }
 
       if (data.containsKey('message_edited')) {
+        logger.f('✏️ [MESSAGE_EDITED] Event received in GroupChatRoomCtrl');
         final editData = data['message_edited'];
 
         if (editData is List && editData.isNotEmpty) {
           final firstEdit = editData[0];
           if (firstEdit is Map) {
             final castedEdit = Map<String, dynamic>.from(firstEdit);
+            logger.f('✏️ [MESSAGE_EDITED] Data: room_id=${castedEdit['room_id']}, message_id=${castedEdit['id'] ?? castedEdit['message_id']}');
             if (castedEdit['room_id'] == chat.roomId) {
               _handleMessageEditedInRoom(castedEdit);
             }
           }
         } else if (editData is Map) {
           final castedEdit = Map<String, dynamic>.from(editData);
+          logger.f('✏️ [MESSAGE_EDITED] Data: room_id=${castedEdit['room_id']}, message_id=${castedEdit['id'] ?? castedEdit['message_id']}');
           if (castedEdit['room_id'] == chat.roomId) {
             _handleMessageEditedInRoom(castedEdit);
           }
@@ -198,8 +219,10 @@ class GroupChatRoomCtrl extends GetxController {
       }
 
       if (data.containsKey('chat_cleared')) {
+        logger.f('🧹 [CHAT_CLEARED] Event received in GroupChatRoomCtrl');
         final clearData = data['chat_cleared'];
         if (clearData is Map && clearData['room_id'] == chat.roomId) {
+          logger.f('🧹 [CHAT_CLEARED] Clearing messages for room: ${chat.roomId}');
           messages.clear();
         }
       }
@@ -222,6 +245,7 @@ class GroupChatRoomCtrl extends GetxController {
       final index = messages.indexWhere((msg) => msg.id == messageId);
 
       if (index != -1) {
+        logger.f('✅ [MESSAGE_DELETED] Marking message as deleted: $messageId');
         final msg = messages[index];
 
         messages[index] = ChatMessageModel(
@@ -264,6 +288,7 @@ class GroupChatRoomCtrl extends GetxController {
       final index = messages.indexWhere((msg) => msg.id == messageId);
 
       if (index != -1) {
+        logger.f('✅ [MESSAGE_EDITED] Updating message: $messageId');
         final msg = messages[index];
 
         messages[index] = ChatMessageModel(
@@ -289,6 +314,7 @@ class GroupChatRoomCtrl extends GetxController {
   }
 
   void _updateMessageStatus(Map<String, dynamic> updateData) {
+    logger.f('✅ [ROOM_READ_UPDATE] Updating message status to READ');
     for (var msg in messages) {
       if (msg.senderId == app.userModel.value.id) {
         final index = messages.indexOf(msg);

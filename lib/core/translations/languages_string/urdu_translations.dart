@@ -2,11 +2,9 @@ import '../../constants/string_constants.dart';
 
 class Urdu {
   static const Map<String, String> data = {
-
     /* -------------------- LOGIN -------------------- */
     StrConst.loginTitle: "اپنے لوگوں سے جڑنے کے لیے سائن ان کریں",
-    StrConst.loginSubtitle:
-    "اپنے آبائی شہر کے قریبی لوگوں کو تلاش کریں۔",
+    StrConst.loginSubtitle: "اپنے آبائی شہر کے قریبی لوگوں کو تلاش کریں۔",
     StrConst.emailLabel: "ای میل",
     StrConst.emailHint: "اپنا ای میل درج کریں",
     StrConst.passwordLabel: "پاس ورڈ",
@@ -20,7 +18,7 @@ class Urdu {
     /* -------------------- SIGN UP -------------------- */
     StrConst.signUpTitle: "سائن اپ کریں اور اپنے لوگوں کو دریافت کریں",
     StrConst.signUpSubtitle:
-    "سائن اپ کریں اور اپنی جڑوں کو شیئر کرنے والے لوگوں کو دریافت کریں، چاہے آپ کہیں بھی ہوں۔",
+        "سائن اپ کریں اور اپنی جڑوں کو شیئر کرنے والے لوگوں کو دریافت کریں، چاہے آپ کہیں بھی ہوں۔",
     StrConst.confirmPasswordLabel: "پاس ورڈ کی تصدیق کریں",
     StrConst.confirmPasswordHint: "اپنا پاس ورڈ دوبارہ درج کریں",
     StrConst.iAgreeTo: "میں اتفاق کرتا ہوں",
@@ -30,13 +28,13 @@ class Urdu {
     /* -------------------- FORGOT PASSWORD -------------------- */
     StrConst.forgotPasswordTitle: "پاس ورڈ بھول گئے",
     StrConst.forgotPasswordSubtitle:
-    "ہم آپ کو آپ کے اکاؤنٹ سے دوبارہ جوڑنے میں مدد کریں گے۔",
+        "ہم آپ کو آپ کے اکاؤنٹ سے دوبارہ جوڑنے میں مدد کریں گے۔",
     StrConst.sendEmail: "ای میل بھیجیں",
 
     /* -------------------- RESET PASSWORD -------------------- */
     StrConst.resetPasswordTitle: "اپنا پاس ورڈ ری سیٹ کریں",
     StrConst.resetPasswordSubtitle:
-    "آئیے اپنے اکاؤنٹ کو محفوظ بنائیں اور آپ کو واپس لے آئیں۔",
+        "آئیے اپنے اکاؤنٹ کو محفوظ بنائیں اور آپ کو واپس لے آئیں۔",
     StrConst.newPasswordLabel: "نیا پاس ورڈ",
     StrConst.newPasswordHint: "اپنا نیا پاس ورڈ درج کریں",
     StrConst.confirmNewPasswordLabel: "نئے پاس ورڈ کی تصدیق کریں",
@@ -162,7 +160,8 @@ class Urdu {
     StrConst.chatReport: "رپورٹ کریں",
     StrConst.chatProfileVerification: "پروفائل کی تصدیق",
     StrConst.chatProfileVerifiedTitle: "تصدیق شدہ",
-    StrConst.chatProfileVerifiedSubtitle: "آپ کی اصل آپ کی اصل کے لوگوں نے تصدیق کی ہے",
+    StrConst.chatProfileVerifiedSubtitle:
+        "آپ کی اصل آپ کی اصل کے لوگوں نے تصدیق کی ہے",
     StrConst.chatProfileOrigin: "اصل",
     StrConst.somethingWentWrong: "کچھ غلط ہو گیا",
     StrConst.noMessagesYet: "ابھی تک کوئی پیغامات نہیں",
@@ -171,7 +170,8 @@ class Urdu {
     StrConst.chatDeleteForEveryone: "سب کے لیے حذف کریں",
     StrConst.chatClearHistory: "چیٹ صاف کریں",
     StrConst.chatClearHistoryTitle: "چیٹ کی تاریخ صاف کریں",
-    StrConst.chatClearHistoryMessage: "کیا آپ واقعی تمام چیٹ کی تاریخ صاف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں کیا جا سکتا۔",
+    StrConst.chatClearHistoryMessage:
+        "کیا آپ واقعی تمام چیٹ کی تاریخ صاف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں کیا جا سکتا۔",
     StrConst.chatMessageDeleted: "یہ پیغام حذف کر دیا گیا ہے",
     StrConst.chatMessageEdited: "پیغام میں کامیابی سے ترمیم کی گئی",
     StrConst.chatHistoryCleared: "چیٹ کی تاریخ کامیابی سے صاف کر دی گئی",
@@ -194,12 +194,17 @@ class Urdu {
     StrConst.chatVideoUnavailable: "ویڈیو دستیاب نہیں",
     StrConst.chatFailedToLoadVideo: "ویڈیو لوڈ کرنے میں ناکام",
     StrConst.chatRequestTitle: "پیغام کی درخواست",
-    StrConst.chatRequestSubtitle: "کیا آپ انہیں آپ کو پیغامات بھیجنے دینا چاہتے ہیں؟",
+    StrConst.chatRequestSubtitle:
+        "کیا آپ انہیں آپ کو پیغامات بھیجنے دینا چاہتے ہیں؟",
     StrConst.chatAccept: "قبول کریں",
     StrConst.chatReject: "مسترد کریں",
     StrConst.chatRequestAccepted: "درخواست کامیابی سے قبول کی گئی",
+    StrConst.deleteChat: "چیٹ حذف کریں",
+    StrConst.deleteChatConfirmation:
+        "کیا آپ واقعی اس چیٹ کو حذف کرنا چاہتے ہیں؟",
+    StrConst.chatDeletedSuccessfully: "چیٹ کامیابی سے حذف ہو گئی",
+    StrConst.delete: "حذف کریں",
     StrConst.chatRequestRejected: "درخواست کامیابی سے مسترد کر دی گئی",
-
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "کوئی صارفین نہیں ملے",
     StrConst.homeNoMoreUsers: "مزید کوئی صارفین دستیاب نہیں",
@@ -240,7 +245,8 @@ class Urdu {
     StrConst.groupDescriptionRequired: "براہ کرم گروپ کی تفصیل درج کریں",
     StrConst.groupCreatedSuccessfully: "گروپ کامیابی سے بن گیا!",
     StrConst.creating: "بنایا جا رہا ہے...",
-    StrConst.communitySelectAtLeastOneMember: "براہ کرم کم از کم ایک رکن منتخب کریں",
+    StrConst.communitySelectAtLeastOneMember:
+        "براہ کرم کم از کم ایک رکن منتخب کریں",
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "گروپس",
@@ -258,7 +264,6 @@ class Urdu {
     StrConst.groupApprovalDesc: "کیا اس گروپ کو منظوری کی ضرورت ہے",
     StrConst.createGroup: "گروپ بنائیں",
 
-
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "پروفائل",
 
@@ -270,7 +275,7 @@ class Urdu {
 
     StrConst.profileMutualConnectionsTitle: "باہمی روابط",
     StrConst.profileMutualConnectionsMore:
-    " مزید باہمی روابط آپ کی اصل شیئر کرتے ہیں",
+        " مزید باہمی روابط آپ کی اصل شیئر کرتے ہیں",
 
     /* -------------------- PROFILE ACTIONS -------------------- */
     StrConst.profileEditProfile: "پروفائل میں ترمیم کریں",
@@ -313,7 +318,6 @@ class Urdu {
     StrConst.hideExactLocation: "عین مقام چھپائیں",
     StrConst.onlyShowApproximateArea: "صرف تقریبی علاقہ دکھائیں",
 
-
     /* -------------------- COMMON STRINGS -------------------- */
     StrConst.cancel: "منسوخ",
     StrConst.noDataFound: "کوئی ڈیٹا نہیں ملا",
@@ -330,9 +334,5 @@ class Urdu {
     StrConst.successProfileUpdate: "پروفائل کامیابی سے اپ ڈیٹ ہو گئی",
     StrConst.successChangePassword: "پاس ورڈ کامیابی سے تبدیل ہو گیا",
     StrConst.successAddress: "پتہ کامیابی سے اپ ڈیٹ ہو گیا",
-
-
-
-
   };
 }

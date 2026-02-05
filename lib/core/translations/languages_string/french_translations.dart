@@ -183,8 +183,11 @@ class French {
     StrConst.chatAccept: "Accepter",
     StrConst.chatReject: "Rejeter",
     StrConst.chatRequestAccepted: "Demande acceptée avec succès",
+    StrConst.deleteChat: "Supprimer la discussion",
+    StrConst.deleteChatConfirmation: "Êtes-vous sûr de vouloir supprimer cette discussion ?",
+    StrConst.chatDeletedSuccessfully: "Discussion supprimée avec succès",
+    StrConst.delete: "Supprimer",
     StrConst.chatRequestRejected: "Demande rejetée avec succès",
-
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Aucun utilisateur trouvé",
     StrConst.homeNoMoreUsers: "Plus d'utilisateurs disponibles",
