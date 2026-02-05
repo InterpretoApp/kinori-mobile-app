@@ -185,18 +185,37 @@ class ChatRoomCtrl extends GetxController {
               if (!newMessage.isMyMessage(currentUserId)) {
                 markRoomAsRead();
               }
+            } else {
+              final index = messages.indexWhere((msg) => msg.id == newMessage.id);
+              if (index != -1) {
+                final existingMsg = messages[index];
+                if (existingMsg.status < newMessage.status) {
+                  messages[index] = newMessage;
+                  messages.refresh();
+                  print('✅ Updated existing message ${newMessage.id} status from ${existingMsg.status} to ${newMessage.status}');
+                }
+              }
             }
           }
         }
       }
 
       if (data.containsKey('room_read_update')) {
+        print('🔌 [SOCKET] room_read_update event received in ChatRoomCtrl');
         final updateData = data['room_read_update'];
 
-        if (updateData is Map) {
-          final Map<String, dynamic> castedUpdate =
-          Map<String, dynamic>.from(updateData);
-
+        if (updateData is List && updateData.isNotEmpty) {
+          final firstUpdate = updateData[0];
+          if (firstUpdate is Map) {
+            final castedUpdate = Map<String, dynamic>.from(firstUpdate);
+            print('🔌 [SOCKET] Processing room_read_update: $castedUpdate');
+            if (castedUpdate['room_id'] == chat.roomId) {
+              _updateMessageStatus(castedUpdate);
+            }
+          }
+        } else if (updateData is Map) {
+          final castedUpdate = Map<String, dynamic>.from(updateData);
+          print('🔌 [SOCKET] Processing room_read_update: $castedUpdate');
           if (castedUpdate['room_id'] == chat.roomId) {
             _updateMessageStatus(castedUpdate);
           }
@@ -230,7 +249,6 @@ class ChatRoomCtrl extends GetxController {
       }
     });
   }
-
   void _handleMessageDeletedInRoom(Map<String, dynamic> deleteData) {
     try {
       final int messageId;
@@ -317,29 +335,64 @@ class ChatRoomCtrl extends GetxController {
   }
 
   void _updateMessageStatus(Map<String, dynamic> updateData) {
-    for (var msg in messages) {
-      if (msg.senderId == app.userModel.value.id) {
-        final index = messages.indexOf(msg);
-        messages[index] = ChatMessageModel(
-          id: msg.id,
-          roomId: msg.roomId,
-          senderId: msg.senderId,
-          messageType: msg.messageType,
-          content: msg.content,
-          fileUrl: msg.fileUrl,
-          replyTo: msg.replyTo,
-          edited: msg.edited,
-          status: 3,
-          createdAt: msg.createdAt,
-          updatedAt: msg.updatedAt,
-          fName: msg.fName,
-          lName: msg.lName,
-          profileImg: msg.profileImg,
-        );
+    try {
+      final roomId = updateData['room_id'];
+      final userId = updateData['user_id'];
+      final lastMessageId = updateData['last_message_id'];
+      final currentUserId = app.userModel.value.id;
+
+      print('👁️ [ROOM_READ_UPDATE] Data: roomId=$roomId, userId=$userId, lastMessageId=$lastMessageId, currentUserId=$currentUserId, chatRoomId=${chat.roomId}');
+
+      if (roomId != chat.roomId) {
+        print('👁️ [ROOM_READ_UPDATE] Ignoring - different room');
+        return;
       }
+
+      if (userId == currentUserId) {
+        print('👁️ [ROOM_READ_UPDATE] Ignoring - current user read update');
+        return;
+      }
+
+      print('✅ [ROOM_READ_UPDATE] Receiver ($userId) read messages up to $lastMessageId - updating to READ status');
+
+      bool hasUpdates = false;
+
+      for (int i = 0; i < messages.length; i++) {
+        final msg = messages[i];
+        if (msg.senderId == currentUserId && msg.status < 3 && msg.id <= lastMessageId) {
+          messages[i] = ChatMessageModel(
+            id: msg.id,
+            roomId: msg.roomId,
+            senderId: msg.senderId,
+            messageType: msg.messageType,
+            content: msg.content,
+            fileUrl: msg.fileUrl,
+            replyTo: msg.replyTo,
+            edited: msg.edited,
+            status: 3,
+            createdAt: msg.createdAt,
+            updatedAt: msg.updatedAt,
+            fName: msg.fName,
+            lName: msg.lName,
+            profileImg: msg.profileImg,
+          );
+          hasUpdates = true;
+          print('✅ Updated message ${msg.id} from status ${msg.status} to 3 (READ)');
+        }
+      }
+
+      if (hasUpdates) {
+        messages.refresh();
+        print('✅ [ROOM_READ_UPDATE] Messages updated to READ status (green double tick)');
+      } else {
+        print('ℹ️ [ROOM_READ_UPDATE] No messages to update (lastMessageId=$lastMessageId)');
+      }
+    } catch (e) {
+      print('❌ [ROOM_READ_UPDATE] Error: $e');
     }
-    messages.refresh();
   }
+
+
 
   Future<void> fetchChatMessages({bool isPagination = false}) async {
     if (isLoading.value || (!hasMoreMessages.value && isPagination)) return;
@@ -707,7 +760,7 @@ class ChatRoomCtrl extends GetxController {
         content: hasText ? messageText : '',
         fileUrl: hasFile ? file!.path : null,
         edited: 0,
-        status: 0,
+        status: 1,
         createdAt: DateTime.now().toUtc().toIso8601String(),
         updatedAt: DateTime.now().toUtc().toIso8601String(),
         fName: app.userModel.value.fName,
@@ -722,6 +775,14 @@ class ChatRoomCtrl extends GetxController {
 
       if (response.isSuccess) {
         messagesSentCount.value++;
+
+        messages.removeWhere((msg) => msg.id == tempMessage.id);
+
+        if (response.data != null && response.data is Map) {
+          final serverMessage = ChatMessageModel.fromJson(response.data);
+          messages.insert(0, serverMessage);
+          messages.refresh();
+        }
       } else {
         messages.removeWhere((msg) => msg.id == tempMessage.id);
         CustomToastMessage.showToast(response.message, ToastType.error);
@@ -730,7 +791,6 @@ class ChatRoomCtrl extends GetxController {
       CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
     }
   }
-
   Future<void> deleteMessage(int messageId, int deleteFor) async {
     try {
       final response = await chatRepo.deleteMessage(

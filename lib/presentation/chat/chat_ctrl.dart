@@ -24,6 +24,8 @@ class ChatCtrl extends GetxController {
   RxSet<int> connectedUserIds = <int>{}.obs;
 
   final TextEditingController searchController = TextEditingController();
+  StreamSubscription? _socketSubscription;
+  StreamSubscription? _fcmSubscription;
 
   @override
   void onInit() {
@@ -37,13 +39,17 @@ class ChatCtrl extends GetxController {
   @override
   void onClose() {
     searchController.dispose();
+    _socketSubscription?.cancel();
+    _fcmSubscription?.cancel();
     super.onClose();
   }
 
   void _setupSocketListener() {
     print('🔌 Setting up socket listener in ChatCtrl');
 
-    ever(connectSocket.socketData, (data) {
+    _socketSubscription = connectSocket.socketData.stream.listen((data) {
+      print('🔌 [SOCKET] Data received in ChatCtrl: ${data.keys}');
+
       if (data.containsKey('user_online')) {
         final userId = data['user_online']['user_id'];
         connectedUserIds.add(userId);
@@ -60,10 +66,7 @@ class ChatCtrl extends GetxController {
         final messageData = data['new_message'];
         if (messageData is List && messageData.isNotEmpty) {
           final firstMessage = messageData[0];
-
-          if (app.currentActiveRoomId != firstMessage['room_id']) {
-            _handleNewMessage(firstMessage);
-          }
+          _handleNewMessage(firstMessage);
         }
       }
 
@@ -91,8 +94,6 @@ class ChatCtrl extends GetxController {
         } else if (deleteData is Map) {
           _handleMessageDeleted(Map<String, dynamic>.from(deleteData));
         }
-
-        return;
       }
 
       if (data.containsKey('message_edited')) {
@@ -120,7 +121,7 @@ class ChatCtrl extends GetxController {
   }
 
   void _setupFCMListener() {
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    _fcmSubscription = FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print('📬 FCM received in ChatCtrl - type: ${message.data['type']}');
 
       final type = message.data['type'];
@@ -130,9 +131,21 @@ class ChatCtrl extends GetxController {
           print('📦 Processing FCM in ChatCtrl: $payload');
 
           final roomId = int.parse(payload['room_id'].toString());
-          if (app.currentActiveRoomId != roomId) {
-            _handleFCMNewMessage(payload);
-          }
+          final messageId = int.parse(payload['message_id'].toString());
+
+          final messageData = {
+            'room_id': roomId,
+            'id': messageId,
+            'sender_id': int.parse(payload['sender_id'].toString()),
+            'content': payload['body'] ?? '',
+            'message_type': 1,
+            'created_at': DateTime.now().toIso8601String(),
+            'f_name': payload['sender_name'] ?? '',
+            'l_name': null,
+            'profile_img': payload['sender_profile_img'],
+          };
+
+          _handleNewMessage(messageData);
         } catch (e) {
           print('❌ Error parsing FCM payload in ChatCtrl: $e');
         }
@@ -140,12 +153,19 @@ class ChatCtrl extends GetxController {
     });
   }
 
-  void _handleFCMNewMessage(Map<String, dynamic> payload) {
+  void _handleNewMessage(Map<String, dynamic> messageData) {
     try {
-      final roomId = int.parse(payload['room_id'].toString());
-      final senderId = int.parse(payload['sender_id'].toString());
-      final messageId = int.parse(payload['message_id'].toString());
+      final roomId = messageData['room_id'];
+      final senderId = messageData['sender_id'];
+      final messageId = messageData['id'];
       final currentUserId = app.userModel.value.id;
+
+      final eventKey = 'new-$roomId-$messageId-chat';
+
+      if (!ChatEventService.instance.shouldProcessEvent(eventKey)) {
+        print('⏭️ Skipping duplicate new message event: $eventKey');
+        return;
+      }
 
       final chatIndex = chatList.indexWhere((chat) => chat.roomId == roomId);
 
@@ -155,16 +175,21 @@ class ChatCtrl extends GetxController {
         final isMyMessage = senderId == currentUserId;
         final isInActiveRoom = app.currentActiveRoomId == roomId;
 
+        print('🔍 [NEW_MESSAGE] Debug: senderId=$senderId, currentUserId=$currentUserId, activeRoomId=${app.currentActiveRoomId}, roomId=$roomId');
+        print('🔍 [NEW_MESSAGE] Debug: isMyMessage=$isMyMessage, isInActiveRoom=$isInActiveRoom');
+
         int newUnreadCount;
         if (isMyMessage) {
-          newUnreadCount = chat.unreadCount;
+          newUnreadCount = 0;
+          print('📊 [NEW_MESSAGE] Sender message, unread: ${chat.unreadCount} → 0');
         } else if (isInActiveRoom) {
-          newUnreadCount = chat.unreadCount;
+          newUnreadCount = 0;
+          print('📊 [NEW_MESSAGE] Active room, unread: ${chat.unreadCount} → 0');
         } else {
           newUnreadCount = chat.unreadCount + 1;
+          print('📊 [NEW_MESSAGE] Incrementing unread: ${chat.unreadCount} → $newUnreadCount');
         }
 
-        final messageBody = payload['body'] ?? '';
         final isConnected = connectedUserIds.contains(senderId);
 
         final updatedChat = ChatModel(
@@ -176,70 +201,6 @@ class ChatCtrl extends GetxController {
           createdAt: chat.createdAt,
           memberStatus: chat.memberStatus,
           lastMessageId: messageId,
-          lastMessage: messageBody,
-          lastMessageType: 1,
-          lastMessageTime: DateTime.now().toIso8601String(),
-          lastSenderId: senderId,
-          senderFName: payload['sender_name'] ?? '',
-          senderLName: null,
-          senderProfileImg: payload['sender_profile_img'],
-          unreadCount: newUnreadCount,
-          isSocketConnected: isConnected,
-          isOnlineStatus: chat.isOnlineStatus,
-          lastSeen: chat.lastSeen,
-          hometownCity: chat.hometownCity,
-          birthplaceCity: chat.birthplaceCity,
-          currentCity: chat.currentCity,
-          familyCity: chat.familyCity,
-        );
-
-        chatList.removeAt(chatIndex);
-        chatList.insert(0, updatedChat);
-        chatList.refresh();
-        _applySearch();
-        filteredChatList.refresh();
-      } else {
-        fetchChatLists();
-      }
-    } catch (e) {
-      print('❌ Error handling FCM new message: $e');
-    }
-  }
-
-  void _handleNewMessage(Map<String, dynamic> messageData) {
-    try {
-      final roomId = messageData['room_id'];
-      final senderId = messageData['sender_id'];
-      final currentUserId = app.userModel.value.id;
-
-      final chatIndex = chatList.indexWhere((chat) => chat.roomId == roomId);
-
-      if (chatIndex != -1) {
-        final chat = chatList[chatIndex];
-
-        final isMyMessage = senderId == currentUserId;
-        final isInActiveRoom = app.currentActiveRoomId == roomId;
-
-        int newUnreadCount;
-        if (isMyMessage) {
-          newUnreadCount = chat.unreadCount;
-        } else if (isInActiveRoom) {
-          newUnreadCount = chat.unreadCount;
-        } else {
-          newUnreadCount = chat.unreadCount + 1;
-        }
-
-        final isConnected = connectedUserIds.contains(senderId);
-
-        final updatedChat = ChatModel(
-          roomId: chat.roomId,
-          roomType: chat.roomType,
-          name: chat.name,
-          description: chat.description,
-          groupCoverImage: chat.groupCoverImage,
-          createdAt: chat.createdAt,
-          memberStatus: chat.memberStatus,
-          lastMessageId: messageData['id'],
           lastMessage: messageData['content'] ?? '',
           lastMessageType: messageData['message_type'],
           lastMessageTime: messageData['created_at'],
@@ -262,7 +223,10 @@ class ChatCtrl extends GetxController {
         chatList.refresh();
         _applySearch();
         filteredChatList.refresh();
+
+        print('✅ [NEW_MESSAGE] Chat list updated');
       } else {
+        print('⚠️ [NEW_MESSAGE] Room not found, fetching all chats');
         fetchChatLists();
       }
     } catch (e) {
@@ -418,8 +382,6 @@ class ChatCtrl extends GetxController {
           _applySearch();
           filteredChatList.refresh();
 
-          // ADD THIS: Clear any pending delete event for this message
-          // so it can be processed if it arrives next
           ChatEventService.instance.clearEvent('delete-$roomId-$messageId-chat');
         }
       }
@@ -434,44 +396,64 @@ class ChatCtrl extends GetxController {
       final userId = updateData['user_id'];
       final currentUserId = app.userModel.value.id;
 
+      print('👁️ [ROOM_READ_UPDATE] Data: room_id=$roomId, user_id=$userId, currentUserId=$currentUserId');
+
+      if (userId == currentUserId) {
+        if (app.currentActiveRoomId != roomId) {
+          print('👁️ [ROOM_READ_UPDATE] Ignoring - user is not viewing room $roomId (activeRoomId=${app.currentActiveRoomId})');
+          return;
+        }
+      }
+
       final chatIndex = chatList.indexWhere((chat) => chat.roomId == roomId);
 
       if (chatIndex != -1) {
         final chat = chatList[chatIndex];
-        final isConnected = connectedUserIds.contains(chat.lastSenderId);
 
-        final updatedChat = ChatModel(
-          roomId: chat.roomId,
-          roomType: chat.roomType,
-          name: chat.name,
-          description: chat.description,
-          groupCoverImage: chat.groupCoverImage,
-          createdAt: chat.createdAt,
-          memberStatus: chat.memberStatus,
-          lastMessageId: chat.lastMessageId,
-          lastMessage: chat.lastMessage,
-          lastMessageType: chat.lastMessageType,
-          lastMessageTime: chat.lastMessageTime,
-          lastSenderId: chat.lastSenderId,
-          senderFName: chat.senderFName,
-          senderLName: chat.senderLName,
-          senderProfileImg: chat.senderProfileImg,
-          unreadCount: userId == currentUserId ? 0 : chat.unreadCount,
-          isSocketConnected: isConnected,
-          isOnlineStatus: chat.isOnlineStatus,
-          lastSeen: chat.lastSeen,
-          hometownCity: chat.hometownCity,
-          birthplaceCity: chat.birthplaceCity,
-          currentCity: chat.currentCity,
-          familyCity: chat.familyCity,
-        );
+        if (userId == currentUserId) {
+          print('👁️ [ROOM_READ_UPDATE] Clearing unread count for room $roomId');
 
-        chatList[chatIndex] = updatedChat;
-        chatList.refresh();
-        _applySearch();
-        filteredChatList.refresh();
+          final isConnected = connectedUserIds.contains(chat.lastSenderId);
+
+          final updatedChat = ChatModel(
+            roomId: chat.roomId,
+            roomType: chat.roomType,
+            name: chat.name,
+            description: chat.description,
+            groupCoverImage: chat.groupCoverImage,
+            createdAt: chat.createdAt,
+            memberStatus: chat.memberStatus,
+            lastMessageId: chat.lastMessageId,
+            lastMessage: chat.lastMessage,
+            lastMessageType: chat.lastMessageType,
+            lastMessageTime: chat.lastMessageTime,
+            lastSenderId: chat.lastSenderId,
+            senderFName: chat.senderFName,
+            senderLName: chat.senderLName,
+            senderProfileImg: chat.senderProfileImg,
+            unreadCount: 0,
+            isSocketConnected: isConnected,
+            isOnlineStatus: chat.isOnlineStatus,
+            lastSeen: chat.lastSeen,
+            hometownCity: chat.hometownCity,
+            birthplaceCity: chat.birthplaceCity,
+            currentCity: chat.currentCity,
+            familyCity: chat.familyCity,
+          );
+
+          chatList[chatIndex] = updatedChat;
+          chatList.refresh();
+          _applySearch();
+          filteredChatList.refresh();
+
+          print('✅ [ROOM_READ_UPDATE] Unread count cleared');
+        } else {
+          print('👁️ [ROOM_READ_UPDATE] Other user read messages - no action for chat list');
+        }
       }
-    } catch (e) {}
+    } catch (e) {
+      print('❌ [ROOM_READ_UPDATE] Error: $e');
+    }
   }
 
   Future<void> fetchChatLists() async {
@@ -537,8 +519,6 @@ class ChatCtrl extends GetxController {
   Future<void> refreshChatList() async {
     await refreshChatLists();
   }
-
-
 
   Future<void> deleteDirectChat(int roomId) async {
     try {

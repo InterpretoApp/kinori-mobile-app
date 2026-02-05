@@ -841,17 +841,17 @@ class HomeCtrl extends GetxController {
       switch (selectedFilter.value) {
         case 0:
           if (app.userModel.value.addresses.isNotEmpty) {
-            queryParams['city_id'] = app.userModel.value.addresses.first.cityId;
+            queryParams['city_id'] = app.userModel.value.currentAddress?.cityId;
           }
           break;
         case 1:
           if (app.userModel.value.addresses.isNotEmpty) {
-            queryParams['state_id'] = app.userModel.value.addresses.first.stateId;
+            queryParams['state_id'] = app.userModel.value.currentAddress?.stateId;
           }
           break;
         case 2:
           if (app.userModel.value.addresses.isNotEmpty) {
-            queryParams['country_id'] = app.userModel.value.addresses.first.countryId;
+            queryParams['country_id'] = app.userModel.value.currentAddress?.countryId;
           }
           break;
         case 3:

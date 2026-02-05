@@ -1,14 +1,11 @@
-// To parse this JSON data, do
-//
-//     final userModel = userModelFromJson(jsonString);
-
 import 'dart:convert';
 
 import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/core/utils/logger.dart';
 import 'package:flutter_kinori/data/models/user_interests_model.dart';
 
-UserModel userModelFromJson(String str) => UserModel.fromJson(json.decode(str));
+UserModel userModelFromJson(String str) =>
+    UserModel.fromJson(json.decode(str));
 
 String userModelToJson(UserModel data) => json.encode(data.toJson());
 
@@ -41,6 +38,7 @@ class UserModel {
   List<UserInterestsModel> interests;
   List<MutualConnections> mutualConnections;
   UserAuth? userAuth;
+  Addresses? currentAddress;
 
   UserModel({
     this.id = 0,
@@ -71,83 +69,66 @@ class UserModel {
     this.interests = const [],
     this.mutualConnections = const [],
     this.userAuth,
+    this.currentAddress,
   });
 
   String get profileImageUrl {
     if (profileImg.isNotEmpty) {
       logger.w('Profile Image URL: ${UrlConst.imageBaseUrl}$profileImg');
       return '${UrlConst.imageBaseUrl}$profileImg';
-    } else {
-      return '';
     }
+    return '';
   }
 
-  // Get country tag for hometown (address_type: 1)
-  String get hometownCityCountryTag {
-    try {
-      final address = addresses.firstWhere((addr) => addr.addressType == 1);
-      return address.countryTag;
-    } catch (e) {
-      return '';
-    }
-  }
-
-  // Get country tag for birthplace (address_type: 2)
-  String get birthplaceCityCountryTag {
-    try {
-      final address = addresses.firstWhere((addr) => addr.addressType == 2);
-      return address.countryTag;
-    } catch (e) {
-      return '';
-    }
-  }
-
-  // Get country tag for current/family city (address_type: 3)
-  String get currentCityCountryTag {
-    try {
-      final address = addresses.firstWhere((addr) => addr.addressType == 3);
-      return address.countryTag;
-    } catch (e) {
-      return '';
-    }
-  }
-
-  factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
-    id: json["id"] ?? 0,
-    email: json["email"] ?? '',
-    fName: json["f_name"] ?? '',
-    lName: json["l_name"],
-    address: json["address"] ?? '',
-    lat: (json["lat"] ?? 0).toDouble(),
-    long: (json["long"] ?? 0).toDouble(),
-    loginType: json["login_type"] ?? 0,
-    shortIntro: json["short_intro"] ?? '',
-    interestsId: json["interests_id"] ?? '',
-    currentAddressId: json["current_address_id"],
-    langPreference: json["lang_preference"] ?? '',
-    role: json["role"] ?? 0,
-    profileImg: json["profile_img"] ?? '',
-    isOnboardingComplete: json["is_onboarding_complete"] ?? 0,
-    status: json["status"] ?? 0,
-    dob: json["dob"] ?? '',
-    age: json["age"] ?? 0,
-    preferredRadius: json["preferred_radius"] ?? 0,
-    isVerified: json["is_verified"] ?? 0,
-    hometownCity: json["hometown_city"] ?? '',
-    birthplaceCity: json["birthplace_city"] ?? '',
-    currentCity: json["current_city"] ?? '',
-    familyCity: json["family_city"] ?? '',
-    addresses: List<Addresses>.from(
+  factory UserModel.fromJson(Map<String, dynamic> json) {
+    final addressList = List<Addresses>.from(
       (json["addresses"] ?? []).map((x) => Addresses.fromJson(x)),
-    ),
-    interests: List<UserInterestsModel>.from(
-      (json["interests"] ?? []).map((x) => UserInterestsModel.fromJson(x)),
-    ),
-      mutualConnections: List<MutualConnections>.from(
-        (json["mutual_connections"] ?? []).map((x) => MutualConnections.fromJson(x)),
+    );
+
+    final model = UserModel(
+      id: json["id"] ?? 0,
+      email: json["email"] ?? '',
+      fName: json["f_name"] ?? '',
+      lName: json["l_name"],
+      address: json["address"] ?? '',
+      lat: (json["lat"] ?? 0).toDouble(),
+      long: (json["long"] ?? 0).toDouble(),
+      loginType: json["login_type"] ?? 0,
+      shortIntro: json["short_intro"] ?? '',
+      interestsId: json["interests_id"] ?? '',
+      currentAddressId: json["current_address_id"],
+      langPreference: json["lang_preference"] ?? '',
+      role: json["role"] ?? 0,
+      profileImg: json["profile_img"] ?? '',
+      isOnboardingComplete: json["is_onboarding_complete"] ?? 0,
+      status: json["status"] ?? 0,
+      dob: json["dob"] ?? '',
+      age: json["age"] ?? 0,
+      preferredRadius: json["preferred_radius"] ?? 0,
+      isVerified: json["is_verified"] ?? 0,
+      hometownCity: json["hometown_city"] ?? '',
+      birthplaceCity: json["birthplace_city"] ?? '',
+      currentCity: json["current_city"] ?? '',
+      familyCity: json["family_city"] ?? '',
+      addresses: addressList,
+      interests: List<UserInterestsModel>.from(
+        (json["interests"] ?? [])
+            .map((x) => UserInterestsModel.fromJson(x)),
       ),
-    userAuth: UserAuth.fromJson(json["user_auth"] ?? {}),
-  );
+      mutualConnections: List<MutualConnections>.from(
+        (json["mutual_connections"] ?? [])
+            .map((x) => MutualConnections.fromJson(x)),
+      ),
+      userAuth: UserAuth.fromJson(json["user_auth"] ?? {}),
+    );
+
+    model.currentAddress = addressList.firstWhere(
+          (e) => e.addressType == 3,
+      orElse: () => Addresses(),
+    );
+
+    return model;
+  }
 
   Map<String, dynamic> toJson() => {
     "id": id,
@@ -174,9 +155,12 @@ class UserModel {
     "birthplace_city": birthplaceCity,
     "current_city": currentCity,
     "family_city": familyCity,
-    "addresses": List<dynamic>.from(addresses.map((x) => x.toJson())),
-    "interests": List<dynamic>.from(interests.map((x) => x.toJson())),
-    "mutual_connections": List<dynamic>.from(mutualConnections.map((x) => x.toJson())),
+    "addresses":
+    List<dynamic>.from(addresses.map((x) => x.toJson())),
+    "interests":
+    List<dynamic>.from(interests.map((x) => x.toJson())),
+    "mutual_connections":
+    List<dynamic>.from(mutualConnections.map((x) => x.toJson())),
     "user_auth": userAuth?.toJson(),
   };
 }
@@ -233,7 +217,7 @@ class Addresses {
   };
 }
 
-class MutualConnections{
+class MutualConnections {
   int userId;
   String profileImg;
   String fName;
@@ -242,7 +226,7 @@ class MutualConnections{
 
   MutualConnections({
     this.userId = 0,
-    this.profileImg='',
+    this.profileImg = '',
     this.fName = '',
     this.lName = '',
     this.shortIntro = '',
@@ -251,18 +235,18 @@ class MutualConnections{
   String get profileImageUrl {
     if (profileImg.isNotEmpty) {
       return '${UrlConst.imageBaseUrl}$profileImg';
-    } else {
-      return '';
     }
+    return '';
   }
 
-  factory MutualConnections.fromJson(Map<String, dynamic> json) => MutualConnections(
-    userId: json["user_id"] ?? 0,
-    profileImg: json["profile_img"] ?? '',
-    fName: json["f_name"] ?? '',
-    lName: json["l_name"] ?? '',
-    shortIntro: json["short_intro"] ?? '',
-  );
+  factory MutualConnections.fromJson(Map<String, dynamic> json) =>
+      MutualConnections(
+        userId: json["user_id"] ?? 0,
+        profileImg: json["profile_img"] ?? '',
+        fName: json["f_name"] ?? '',
+        lName: json["l_name"] ?? '',
+        shortIntro: json["short_intro"] ?? '',
+      );
 
   Map<String, dynamic> toJson() => {
     "user_id": userId,
