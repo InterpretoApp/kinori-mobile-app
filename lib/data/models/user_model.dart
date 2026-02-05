@@ -39,6 +39,7 @@ class UserModel {
   String familyCity;
   List<Addresses> addresses;
   List<UserInterestsModel> interests;
+  List<MutualConnections> mutualConnections;
   UserAuth? userAuth;
 
   UserModel({
@@ -68,6 +69,7 @@ class UserModel {
     this.familyCity = '',
     this.addresses = const [],
     this.interests = const [],
+    this.mutualConnections = const [],
     this.userAuth,
   });
 
@@ -141,6 +143,9 @@ class UserModel {
     interests: List<UserInterestsModel>.from(
       (json["interests"] ?? []).map((x) => UserInterestsModel.fromJson(x)),
     ),
+      mutualConnections: List<MutualConnections>.from(
+        (json["mutual_connections"] ?? []).map((x) => MutualConnections.fromJson(x)),
+      ),
     userAuth: UserAuth.fromJson(json["user_auth"] ?? {}),
   );
 
@@ -171,6 +176,7 @@ class UserModel {
     "family_city": familyCity,
     "addresses": List<dynamic>.from(addresses.map((x) => x.toJson())),
     "interests": List<dynamic>.from(interests.map((x) => x.toJson())),
+    "mutual_connections": List<dynamic>.from(mutualConnections.map((x) => x.toJson())),
     "user_auth": userAuth?.toJson(),
   };
 }
@@ -224,6 +230,46 @@ class Addresses {
     "country_tag": countryTag,
     "state_name": stateName,
     "city_name": cityName,
+  };
+}
+
+class MutualConnections{
+  int userId;
+  String profileImg;
+  String fName;
+  String lName;
+  String shortIntro;
+
+  MutualConnections({
+    this.userId = 0,
+    this.profileImg='',
+    this.fName = '',
+    this.lName = '',
+    this.shortIntro = '',
+  });
+
+  String get profileImageUrl {
+    if (profileImg.isNotEmpty) {
+      return '${UrlConst.imageBaseUrl}$profileImg';
+    } else {
+      return '';
+    }
+  }
+
+  factory MutualConnections.fromJson(Map<String, dynamic> json) => MutualConnections(
+    userId: json["user_id"] ?? 0,
+    profileImg: json["profile_img"] ?? '',
+    fName: json["f_name"] ?? '',
+    lName: json["l_name"] ?? '',
+    shortIntro: json["short_intro"] ?? '',
+  );
+
+  Map<String, dynamic> toJson() => {
+    "user_id": userId,
+    "profile_img": profileImg,
+    "f_name": fName,
+    "l_name": lName,
+    "short_intro": shortIntro,
   };
 }
 

@@ -68,12 +68,11 @@ class ProfileScr extends StatelessWidget {
                   bornIn: app.userModel().birthplaceCity,
                   grewUpIn: app.userModel().hometownCity,
                   movedTo: app.userModel().currentCity,
-                  mutualCount: 3,
-                  avatarImages: [
-                    AppAssets.tempProfileImg,
-                    AppAssets.tempProfileImg,
-                    AppAssets.tempProfileImg,
-                  ],
+                  mutualCount: app.userModel().mutualConnections.length,
+                  avatarImages: app.userModel().mutualConnections
+                      .take(3)
+                      .map((conn) => conn.profileImageUrl)
+                      .toList(),
                 );
               }),
               15.h.verticalSpace,
@@ -336,29 +335,40 @@ class OriginInfoCard extends StatelessWidget {
             ),
           ),
 
-          10.h.verticalSpace,
-
           /// Mutual Connection Title
-          Text(
-            StrConst.profileMutualConnectionsTitle.tr,
-            style: context.textTheme.headlineSmall,
-          ),
-
-          5.h.verticalSpace,
-
-          /// Mutual Avatars + Text
-          Row(
+          if(mutualCount > 0)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              MutualAvatarStack(images: avatarImages),
-              5.w.horizontalSpace,
-              Expanded(
-                child: Text(
-                  "$mutualCount ${StrConst.profileMutualConnectionsMore.tr}",
-                  style: context.textTheme.titleSmall?.copyWith(fontSize: 12),
+              10.h.verticalSpace,
+              Text(
+                StrConst.profileMutualConnectionsTitle.tr,
+                style: context.textTheme.headlineSmall,
+              ),
+              5.h.verticalSpace,
+
+              /// Mutual Avatars + Text
+              GestureDetector(
+                onTap: () {
+                  // TODO: Open bottom sheet to show user list
+                },
+                child: Row(
+                  children: [
+                    MutualAvatarStack(images: avatarImages),
+                    5.w.horizontalSpace,
+                    Expanded(
+                      child: Text(
+                        "$mutualCount ${StrConst.profileMutualConnectionsMore.tr}",
+                        style: context.textTheme.titleSmall?.copyWith(fontSize: 12),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
+
+
         ],
       ),
     );
