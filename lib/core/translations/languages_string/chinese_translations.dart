@@ -194,8 +194,11 @@ class Chinese {
     StrConst.chatAccept: "接受",
     StrConst.chatReject: "拒绝",
     StrConst.chatRequestAccepted: "请求已接受",
-    StrConst.chatRequestRejected: "请求已拒绝",
-
+    StrConst.deleteChat: "删除聊天",
+    StrConst.deleteChatConfirmation: "您确定要删除此聊天吗？",
+    StrConst.chatDeletedSuccessfully: "聊天已成功删除",
+    StrConst.delete: "删除",
+    StrConst.chatRequestRejected: "请求已成功拒绝",
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "未找到用户",
     StrConst.homeNoMoreUsers: "没有更多用户",

@@ -194,8 +194,11 @@ class Japanese {
     StrConst.chatAccept: "承認",
     StrConst.chatReject: "拒否",
     StrConst.chatRequestAccepted: "リクエストを承認しました",
-    StrConst.chatRequestRejected: "リクエストを拒否しました",
-
+    StrConst.deleteChat: "チャットを削除",
+    StrConst.deleteChatConfirmation: "このチャットを削除してもよろしいですか？",
+    StrConst.chatDeletedSuccessfully: "チャットが正常に削除されました",
+    StrConst.delete: "削除",
+    StrConst.chatRequestRejected: "リクエストが正常に拒否されました",
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "ユーザーが見つかりません",
     StrConst.homeNoMoreUsers: "これ以上ユーザーはいません",

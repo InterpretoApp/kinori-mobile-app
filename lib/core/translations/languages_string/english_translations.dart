@@ -199,6 +199,10 @@ class English {
     StrConst.chatReject: "Reject",
     StrConst.chatRequestAccepted: "Request accepted successfully",
     StrConst.chatRequestRejected: "Request rejected successfully",
+    StrConst.deleteChat: "Delete Chat",
+    StrConst.deleteChatConfirmation: "Are you sure you want to delete this chat?",
+    StrConst.chatDeletedSuccessfully: "Chat deleted successfully",
+    StrConst.delete: "Delete",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",

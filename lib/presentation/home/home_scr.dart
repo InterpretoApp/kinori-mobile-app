@@ -35,22 +35,20 @@ class HomeScr extends StatelessWidget {
           final isMapView = c.viewType.value == 1;
           return Column(
             children: [
-                TopBar().paddingSymmetric(horizontal: 20),
-                15.h.verticalSpace,
-                FilterChips(
-                  options: c.filterOptions,
-                  selectedIndex: c.selectedFilter.value,
-                  onChanged: (index) {
-                    c.onFilterChanged(index);
-                  },
-                ).paddingSymmetric(horizontal: 20),
-                15.h.verticalSpace,
+              TopBar().paddingSymmetric(horizontal: 20),
+              15.h.verticalSpace,
+              FilterChips(
+                options: c.filterOptions,
+                selectedIndex: c.selectedFilter.value,
+                onChanged: (index) {
+                  c.onFilterChanged(index);
+                },
+              ).paddingSymmetric(horizontal: 20),
+              15.h.verticalSpace,
 
-              // TABS (ALWAYS visible)
               ViewTabs().paddingSymmetric(horizontal: 20),
               10.h.verticalSpace,
 
-              // CONTENT
               Expanded(
                 child: PageView(
                   controller: c.pageController,
@@ -398,7 +396,7 @@ class _UserImageSection extends StatelessWidget {
                     ),
                 errorWidget: (context, url, error) =>
                     Container(
-                     height: 400.h,
+                      height: 400.h,
                       color: AppColors.borderColor.withValues(alpha: 0.3),
                       child: Image.asset(
                         AppAssets.profilePlaceholderImg,
@@ -419,7 +417,7 @@ class _UserImageSection extends StatelessWidget {
                   end: Alignment.topCenter,
                   colors: [
                     Colors.black,
-                   Colors.black.withValues(alpha: 0.2),
+                    Colors.black.withValues(alpha: 0.2),
                     Colors.transparent,
                   ],
                 ),
@@ -712,7 +710,9 @@ class MapViewContent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      c.filterOptions[c.selectedFilter.value],
+                      c.selectedFilter.value == -1
+                          ? StrConst.homeAroundMe.tr
+                          : c.filterOptions[c.selectedFilter.value],
                       style: context.textTheme.headlineMedium,
                     ),
                     4.h.verticalSpace,
@@ -927,8 +927,15 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     localSelectedFilter = c.selectedFilter.value;
     localSelectedCategory = c.selectedCategory.value;
     localDistanceKm = c.distanceKm.value;
-    minRadius = c.getMinRadius(localSelectedFilter);
-    maxRadius = c.getMaxRadius(localSelectedFilter);
+
+    if (localSelectedFilter != -1) {
+      minRadius = c.getMinRadius(localSelectedFilter);
+      maxRadius = c.getMaxRadius(localSelectedFilter);
+    } else {
+      minRadius = 1.0;
+      maxRadius = 50.0;
+      localDistanceKm = 10.0;
+    }
   }
 
   void _updateRadiusRange(int filterIndex) {
@@ -998,9 +1005,15 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     return GestureDetector(
                       onTap: () {
                         setState(() {
-                          localSelectedCategory = option;
-                          localSelectedFilter = index;
-                          _updateRadiusRange(index);
+                          if (localSelectedFilter == index) {
+                            localSelectedFilter = -1;
+                            localSelectedCategory = '';
+                            localDistanceKm = 0.0;
+                          } else {
+                            localSelectedCategory = option;
+                            localSelectedFilter = index;
+                            _updateRadiusRange(index);
+                          }
                         });
                       },
                       child: Padding(
@@ -1041,63 +1054,65 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     );
                   }).toList(),
                 ),
-                20.h.verticalSpace,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      StrConst.homeChooseDistance.tr,
-                      style: context.textTheme.titleSmall?.copyWith(),
-                    ),
-                    Text(
-                      '${minRadius.toInt()}–${maxRadius.toInt()} km',
-                      style: context.textTheme.titleSmall?.copyWith(
-                        fontSize: 10,
+                if (localSelectedFilter != -1) ...[
+                  20.h.verticalSpace,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        StrConst.homeChooseDistance.tr,
+                        style: context.textTheme.titleSmall?.copyWith(),
                       ),
-                    ),
-                  ],
-                ),
-                10.h.verticalSpace,
-                Column(
-                  children: [
-                    SliderTheme(
-                      data: SliderTheme.of(context).copyWith(
-                        trackHeight: 4,
-                        thumbShape: const RoundSliderThumbShape(
-                          enabledThumbRadius: 8,
-                        ),
-                        overlayShape: const RoundSliderOverlayShape(
-                          overlayRadius: 16,
-                        ),
-                        padding: EdgeInsets.zero,
-                        inactiveTrackColor: AppColors.greyColor.withValues(
-                          alpha: 0.5,
-                        ),
-                        activeTrackColor: AppColors.primaryColor,
-                        thumbColor: AppColors.primaryColor,
-                      ),
-                      child: Slider(
-                        value: localDistanceKm.clamp(minRadius, maxRadius),
-                        min: minRadius,
-                        max: maxRadius,
-                        onChanged: (val) {
-                          setState(() {
-                            localDistanceKm = val;
-                          });
-                        },
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        '${localDistanceKm.toInt()} km',
-                        style: context.textTheme.bodySmall?.copyWith(
-                          color: AppColors.hintColor,
+                      Text(
+                        '${minRadius.toInt()}–${maxRadius.toInt()} km',
+                        style: context.textTheme.titleSmall?.copyWith(
+                          fontSize: 10,
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                  10.h.verticalSpace,
+                  Column(
+                    children: [
+                      SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          trackHeight: 4,
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 8,
+                          ),
+                          overlayShape: const RoundSliderOverlayShape(
+                            overlayRadius: 16,
+                          ),
+                          padding: EdgeInsets.zero,
+                          inactiveTrackColor: AppColors.greyColor.withValues(
+                            alpha: 0.5,
+                          ),
+                          activeTrackColor: AppColors.primaryColor,
+                          thumbColor: AppColors.primaryColor,
+                        ),
+                        child: Slider(
+                          value: localDistanceKm.clamp(minRadius, maxRadius),
+                          min: minRadius,
+                          max: maxRadius,
+                          onChanged: (val) {
+                            setState(() {
+                              localDistanceKm = val;
+                            });
+                          },
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          '${localDistanceKm.toInt()} km',
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: AppColors.hintColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 20.h.verticalSpace,
                 ButtonComponent(
                   StrConst.homeApplyFilters.tr,

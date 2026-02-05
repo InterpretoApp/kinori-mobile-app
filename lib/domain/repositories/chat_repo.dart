@@ -46,4 +46,8 @@ abstract class ChatRepo {
     required int requestId,
     required int status,
   });
+
+  Future<ApiResponse> deleteDirectChat({
+    required int roomId,
+  });
 }

@@ -49,7 +49,12 @@ class ChatRoomScr extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  CommonBackButton(),
+                  CommonBackButton(
+                    onPressed: () async {
+                      await c.markRoomAsRead();
+                      Get.back();
+                    },
+                  ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,

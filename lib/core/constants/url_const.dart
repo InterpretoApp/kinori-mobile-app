@@ -43,6 +43,8 @@ class UrlConst {
   static  String clearChatHistory = '$baseUrl/chat/clear-chat';
   static  String editMessage = '$baseUrl/chat/edit-message';
   static  String submitVerification = '$baseUrl/verification/submit';
+  static  String deleteDirectChat = '$baseUrl/chat/delete-direct-chat';
+
 
 
   // community
@@ -64,4 +66,7 @@ class UrlConst {
   // notification
   static String getNotificationPreferences = '$baseUrl/user/notification-preferences';
   static String updateNotificationPreferences = '$baseUrl/user/notification-preferences';
+
+
+
 }

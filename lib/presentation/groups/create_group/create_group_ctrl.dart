@@ -117,7 +117,7 @@ class CreateGroupCtrl extends GetxController {
       };
 
       if (selectedMembers.isNotEmpty) {
-        data['members'] = selectedMembers.map((member) => member.id).toList();
+        data['members'] = selectedMembers.map((member) => member.id).join(',');
       }
 
       File? imageFile;

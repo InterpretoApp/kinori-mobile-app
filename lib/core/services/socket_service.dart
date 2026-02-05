@@ -14,9 +14,10 @@ class SocketConnection {
     final String apiKey = app.userModel.value.userAuth!.apikey;
     final String token = app.userModel.value.userAuth!.token;
 
-    Map<String, String> headers = {};
-    headers['apikey'] = apiKey;
-    headers['token'] = token;
+    Map<String, String> headers = {
+      'apikey': apiKey,
+      'token': token,
+    };
 
     socket = IO.io(
       "https://api.kinoriapp.com/socket",
@@ -76,6 +77,30 @@ class SocketConnection {
     socket.on("room_created", (data) {
       logger.i("Room created: $data");
       socketData['room_created'] = data;
+      socketData.refresh();
+    });
+
+    socket.on("message_deleted", (data) {
+      logger.i("Message deleted event received: $data");
+      socketData['message_deleted'] = data;
+      socketData.refresh();
+    });
+
+    socket.on("message_edited", (data) {
+      logger.i("Message edited event received: $data");
+      socketData['message_edited'] = data;
+      socketData.refresh();
+    });
+
+    socket.on("user_online", (data) {
+      logger.i("User online: $data");
+      socketData['user_online'] = data;
+      socketData.refresh();
+    });
+
+    socket.on("user_offline", (data) {
+      logger.i("User offline: $data");
+      socketData['user_offline'] = data;
       socketData.refresh();
     });
   }

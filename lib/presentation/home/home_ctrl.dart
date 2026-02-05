@@ -27,7 +27,7 @@ class HomeCtrl extends GetxController {
 
   HomeCtrl(this.homeRepo);
 
-  RxInt selectedFilter = 0.obs;
+  RxInt selectedFilter = (-1).obs;
   RxInt viewType = 0.obs;
   RxInt currentCardIndex = 0.obs;
 
@@ -55,16 +55,14 @@ class HomeCtrl extends GetxController {
   final RxInt currentSkip = 0.obs;
   final int pageLimit = 10;
 
-  final RxString selectedCategory = 'Same city'.obs;
-  final RxDouble distanceKm = 10.0.obs;
+  final RxString selectedCategory = ''.obs;
+  final RxDouble distanceKm = 0.0.obs;
 
   final RxBool isRejectingUser = false.obs;
 
-  // Flag to track programmatic swipes
   final RxBool isProgrammaticSwipe = false.obs;
   final RxString pendingRemovalUserId = ''.obs;
 
-  // Background loading flag
   final RxBool isLoadingInBackground = false.obs;
 
   List<String> get filterOptions => [
@@ -79,7 +77,6 @@ class HomeCtrl extends GetxController {
   @override
   void onInit() {
     pageController = PageController(initialPage: viewType.value);
-    distanceKm.value = getDefaultRadius(selectedFilter.value);
     _initializeMap();
     _loadUsers();
     super.onInit();
@@ -127,9 +124,15 @@ class HomeCtrl extends GetxController {
       return;
     }
 
-    selectedFilter.value = index;
-    selectedCategory.value = filterOptions[index];
-    distanceKm.value = getDefaultRadius(index);
+    if (selectedFilter.value == index) {
+      selectedFilter.value = -1;
+      selectedCategory.value = '';
+      distanceKm.value = 0.0;
+    } else {
+      selectedFilter.value = index;
+      selectedCategory.value = filterOptions[index];
+      distanceKm.value = getDefaultRadius(index);
+    }
 
     _reloadAllUsers();
   }
@@ -226,19 +229,15 @@ class HomeCtrl extends GetxController {
       currentCardIndex.value = currentIndex;
     }
 
-    // Handle programmatic swipe (from button press)
     if (isProgrammaticSwipe.value && pendingRemovalUserId.value.isNotEmpty) {
       final userId = pendingRemovalUserId.value;
 
-      // Remove from map
       mapUsers.removeWhere((user) => user.id == userId);
       markers.removeWhere((marker) => marker.markerId.value == userId);
 
-      // Reset flags
       isProgrammaticSwipe.value = false;
       pendingRemovalUserId.value = '';
 
-      // Load more users in background if running low
       if (currentIndex != null && feedUsers.length - currentIndex <= 3 && hasMoreUsers.value) {
         _loadUsers(isPagination: true, silent: true);
       }
@@ -289,7 +288,6 @@ class HomeCtrl extends GetxController {
           ToastType.success,
         );
 
-        // Trigger swipe animation to the right (like approval)
         await _removeCurrentCardWithAnimation(CardSwiperDirection.right);
       } else {
         CustomToastMessage.showToast(
@@ -326,7 +324,6 @@ class HomeCtrl extends GetxController {
           ToastType.success,
         );
 
-        // Trigger swipe animation to the left (like rejection)
         await _removeCurrentCardWithAnimation(CardSwiperDirection.left);
       } else {
         CustomToastMessage.showToast(
@@ -345,25 +342,19 @@ class HomeCtrl extends GetxController {
     }
   }
 
-  /// Smoothly removes current card with swipe animation
   Future<void> _removeCurrentCardWithAnimation(CardSwiperDirection direction) async {
     if (feedUsers.isEmpty) return;
 
-    // Store current user info
     final currentIndex = currentCardIndex.value;
     if (currentIndex >= feedUsers.length) return;
 
     final userId = feedUsers[currentIndex].id.toString();
 
-    // Set flags for programmatic swipe
     isProgrammaticSwipe.value = true;
     pendingRemovalUserId.value = userId;
 
-    // Trigger the swipe animation
-    // The onCardSwiped callback will handle the actual removal
     swiperController.swipe(direction);
 
-    // Check if list is empty after swipe
     Future.delayed(const Duration(milliseconds: 600), () {
       if (feedUsers.isEmpty && !hasMoreUsers.value) {
         _showNoMoreUsersToast();
@@ -666,7 +657,6 @@ class HomeCtrl extends GetxController {
 
         hideUserCard();
 
-        // Load more users in background if running low
         if (feedUsers.length <= 3 && hasMoreUsers.value && !isLoadingInBackground.value) {
           _loadUsers(isPagination: true, silent: true);
         }
@@ -716,7 +706,6 @@ class HomeCtrl extends GetxController {
 
         hideUserCard();
 
-        // Load more users in background if running low
         if (feedUsers.length <= 3 && hasMoreUsers.value && !isLoadingInBackground.value) {
           _loadUsers(isPagination: true, silent: true);
         }
@@ -784,7 +773,6 @@ class HomeCtrl extends GetxController {
   }
 
   Future<void> _loadUsers({bool isPagination = false, bool silent = false}) async {
-    // Prevent multiple simultaneous loads
     if ((!silent && isFeedLoading.value) || (silent && isLoadingInBackground.value)) {
       return;
     }
@@ -843,30 +831,33 @@ class HomeCtrl extends GetxController {
     final queryParams = <String, dynamic>{
       'lat': currentLatLng.value.latitude,
       'lng': currentLatLng.value.longitude,
-      'radius': distanceKm.value.toInt(),
       'skip': currentSkip.value,
       'limit': pageLimit,
     };
 
-    switch (selectedFilter.value) {
-      case 0:
-        if (app.userModel.value.addresses.isNotEmpty) {
-          queryParams['city_id'] = app.userModel.value.addresses.first.cityId;
-        }
-        break;
-      case 1:
-        if (app.userModel.value.addresses.isNotEmpty) {
-          queryParams['state_id'] = app.userModel.value.addresses.first.stateId;
-        }
-        break;
-      case 2:
-        if (app.userModel.value.addresses.isNotEmpty) {
-          queryParams['country_id'] = app.userModel.value.addresses.first.countryId;
-        }
-        break;
-      case 3:
-        queryParams['is_new_here'] = 1;
-        break;
+    if (selectedFilter.value != -1) {
+      queryParams['radius'] = distanceKm.value.toInt();
+
+      switch (selectedFilter.value) {
+        case 0:
+          if (app.userModel.value.addresses.isNotEmpty) {
+            queryParams['city_id'] = app.userModel.value.addresses.first.cityId;
+          }
+          break;
+        case 1:
+          if (app.userModel.value.addresses.isNotEmpty) {
+            queryParams['state_id'] = app.userModel.value.addresses.first.stateId;
+          }
+          break;
+        case 2:
+          if (app.userModel.value.addresses.isNotEmpty) {
+            queryParams['country_id'] = app.userModel.value.addresses.first.countryId;
+          }
+          break;
+        case 3:
+          queryParams['is_new_here'] = 1;
+          break;
+      }
     }
 
     return queryParams;
@@ -897,7 +888,6 @@ class HomeCtrl extends GetxController {
           hasMoreUsers.value = false;
         }
 
-        // Also add to map
         await _addUsersToMap(newUsers);
       }
     } else {
@@ -944,7 +934,6 @@ class HomeCtrl extends GetxController {
 
         mapUsers.add(mapUser);
 
-        // Add marker
         final icon = await _createProfileMarker(
           profileImageUrl: imageUrl,
           isSelected: false,

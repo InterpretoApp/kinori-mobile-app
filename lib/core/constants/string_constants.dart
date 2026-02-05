@@ -193,6 +193,10 @@ class StrConst {
   static const String chatReject = "chat_reject";
   static const String chatRequestAccepted = "chat_request_accepted";
   static const String chatRequestRejected = "chat_request_rejected";
+  static const String deleteChat = 'delete_chat';
+  static const String deleteChatConfirmation = 'deleteChat_confirmation';
+  static const String chatDeletedSuccessfully = 'chatDeleted_successfully';
+  static const String delete = 'delete';
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";

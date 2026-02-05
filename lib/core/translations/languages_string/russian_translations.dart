@@ -194,8 +194,11 @@ class Russian {
     StrConst.chatAccept: "Принять",
     StrConst.chatReject: "Отклонить",
     StrConst.chatRequestAccepted: "Запрос успешно принят",
-    StrConst.chatRequestRejected: "Запрос отклонен",
-
+    StrConst.deleteChat: "Удалить чат",
+    StrConst.deleteChatConfirmation: "Вы уверены, что хотите удалить этот чат?",
+    StrConst.chatDeletedSuccessfully: "Чат успешно удален",
+    StrConst.delete: "Удалить",
+    StrConst.chatRequestRejected: "Запрос успешно отклонен",
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Пользователи не найдены",
     StrConst.homeNoMoreUsers: "Больше пользователей нет",

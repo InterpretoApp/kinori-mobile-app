@@ -199,6 +199,10 @@ class Arabic {
     StrConst.chatReject: "رفض",
     StrConst.chatRequestAccepted: "تم قبول الطلب بنجاح",
     StrConst.chatRequestRejected: "تم رفض الطلب بنجاح",
+    StrConst.deleteChat: "حذف المحادثة",
+    StrConst.deleteChatConfirmation: "هل أنت متأكد أنك تريد حذف هذه المحادثة؟",
+    StrConst.chatDeletedSuccessfully: "تم حذف المحادثة بنجاح",
+    StrConst.delete: "حذف",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "لم يتم العثور على مستخدمين",
