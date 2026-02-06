@@ -299,12 +299,104 @@ class CommunityDetailScr extends StatelessWidget {
             } else {
               return OutlineButtonComponent(
                 btnText: StrConst.communityLeaveGroup.tr,
-                onBtnPressed: c.isLeaving.value ? null : c.leaveCommunity,
+                  onBtnPressed: c.isLeaving.value
+              ? null
+                  : () {
+                LeaveCommunityDialog.show(
+                  onLeave: c.leaveCommunity,
+                );
+              },
+
               ).paddingAll(20);
             }
           }),
         ],
       ),
+    );
+  }
+}
+
+
+class LeaveCommunityDialog extends StatelessWidget {
+  final VoidCallback onLeave;
+
+  const LeaveCommunityDialog({
+    super.key,
+    required this.onLeave,
+  });
+
+  static Future<void> show({
+    required VoidCallback onLeave,
+  }) {
+    return Get.dialog(
+      LeaveCommunityDialog(onLeave: onLeave),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: AppColors.dialogBgColor,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          /// Icon (same style as clear chat / logout)
+          Icon(
+            Icons.exit_to_app,
+            color: AppColors.primaryColor,
+            size: 45,
+          ),
+
+          10.h.verticalSpace,
+
+          /// Title
+          Text(
+            StrConst.communityLeaveGroup.tr,
+            textAlign: TextAlign.center,
+            style: context.textTheme.headlineMedium,
+          ),
+
+          5.h.verticalSpace,
+
+          /// Subtitle
+          Text(
+            StrConst.communityLeaveGroupConfirmation.tr,
+            textAlign: TextAlign.center,
+            style: context.textTheme.bodyMedium,
+          ),
+
+          20.h.verticalSpace,
+
+          /// Buttons
+          Row(
+            children: [
+              Expanded(
+                child: OutlineButtonComponent(
+                  btnText: StrConst.cancel.tr,
+                  onBtnPressed: Get.back,
+                ),
+              ),
+
+              6.w.horizontalSpace,
+
+              Expanded(
+                child: ButtonComponent(
+                  StrConst.leave.tr,
+                  onBtnPressed: () {
+                    Get.back();
+                    onLeave();
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ).paddingAll(20),
     );
   }
 }

@@ -21,6 +21,7 @@ import '../utils/loader_view.dart';
 import '../utils/main_scaffold.dart';
 import '../utils/svg_icon_component.dart';
 import 'home_ctrl.dart';
+import 'notification/notification_ctrl.dart';
 
 class HomeScr extends StatelessWidget {
   HomeScr({super.key});
@@ -68,6 +69,7 @@ class HomeScr extends StatelessWidget {
   }
 }
 
+
 class TopBar extends StatelessWidget {
   const TopBar({super.key});
 
@@ -84,27 +86,66 @@ class TopBar extends StatelessWidget {
         ),
         Row(
           children: [
-            GestureDetector(
-              onTap: () {
-                Get.toNamed(AppRoutes.notificationScr);
+            GetX<NotificationCtrl>(
+              builder: (notificationCtrl) {
+                return GestureDetector(
+                  onTap: () {
+                    Get.toNamed(AppRoutes.notificationScr);
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).brightness == Brightness.light
+                              ? AppColors.primaryColor
+                              : AppColors.warmColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: SvgIconComponent(
+                          icon: AppAssets.notificationBellIcon,
+                          color: AppColors.svgIconForegroundColor,
+                          height: 18,
+                          width: 18,
+                        ),
+                      ),
+                      if (notificationCtrl.unreadCount.value > 0)
+                        Positioned(
+                          right: -4,
+                          top: -4,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: notificationCtrl.unreadCount.value > 9 ? 5 : 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.red,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            constraints: BoxConstraints(
+                              minWidth: 18,
+                              minHeight: 18,
+                            ),
+                            child: Center(
+                              child: Text(
+                                notificationCtrl.unreadCount.value > 99
+                                    ? '99+'
+                                    : notificationCtrl.unreadCount.value.toString(),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  height: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
               },
-              child: Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: Theme
-                      .of(context)
-                      .brightness == Brightness.light
-                      ? AppColors.primaryColor
-                      : AppColors.warmColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: SvgIconComponent(
-                  icon: AppAssets.notificationBellIcon,
-                  color: AppColors.svgIconForegroundColor,
-                  height: 18,
-                  width: 18,
-                ),
-              ),
             ),
             15.w.horizontalSpace,
             GestureDetector(
@@ -512,11 +553,14 @@ class _UserInfo extends StatelessWidget {
         if (user.age != null && user.age! > 0)
           Row(
             children: [
-              Text(
-                '$fullName, ',
-                style: context.textTheme.headlineLarge?.copyWith(
-                  color: AppColors.primaryColor,
-                  fontSize: 24.sp,
+              Flexible(
+                child: Text(
+                  '$fullName, ',
+                  style: context.textTheme.headlineLarge?.copyWith(
+                    color: AppColors.primaryColor,
+                    fontSize: 24.sp,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               Text(
@@ -531,8 +575,7 @@ class _UserInfo extends StatelessWidget {
         if (user.distanceKm != null) ...[
           4.h.verticalSpace,
           Text(
-            '${user.distanceKm!.toStringAsFixed(0)} ${StrConst
-                .homeDistanceKmAway.tr}',
+            '${user.distanceKm!.toStringAsFixed(0)} ${StrConst.homeDistanceKmAway.tr}',
             style: context.textTheme.titleSmall?.copyWith(
               color: AppColors.whiteColor,
               fontSize: 12.sp,

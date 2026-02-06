@@ -79,10 +79,10 @@ class NotificationSettingCtrl extends GetxController {
       }
     } catch (e) {
       logger.e('Error updating notification preferences: $e');
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     }
   }
 

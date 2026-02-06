@@ -482,7 +482,7 @@ class ChatCtrl extends GetxController {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      // CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
     } finally {
       isLoading.value = false;
     }
@@ -536,10 +536,7 @@ class ChatCtrl extends GetxController {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(
-        StrConst.somethingWentWrong.tr,
-        ToastType.error,
-      );
+
     }
   }
 }

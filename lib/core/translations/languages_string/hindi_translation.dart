@@ -164,7 +164,7 @@ class Hindi {
     StrConst.chatProfileVerifiedTitle: "सत्यापित",
     StrConst.chatProfileVerifiedSubtitle: "आपके मूल को आपके मूल के लोगों द्वारा सत्यापित किया गया है",
     StrConst.chatProfileOrigin: "मूल",
-    StrConst.somethingWentWrong: "कुछ गलत हुआ",
+    // StrConst.somethingWentWrong: "कुछ गलत हुआ",
     StrConst.noMessagesYet: "अभी तक कोई संदेश नहीं",
     StrConst.chatEditMessage: "संदेश संपादित करें",
     StrConst.chatDeleteForMe: "मेरे लिए हटाएं",

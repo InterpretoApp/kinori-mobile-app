@@ -164,7 +164,7 @@ class Bengali {
     StrConst.chatProfileVerifiedTitle: "যাচাইকৃত",
     StrConst.chatProfileVerifiedSubtitle: "আপনার উৎস আপনার উৎসের মানুষদের দ্বারা যাচাই করা হয়েছে",
     StrConst.chatProfileOrigin: "উৎস",
-    StrConst.somethingWentWrong: "কিছু ভুল হয়েছে",
+    // StrConst.somethingWentWrong: "কিছু ভুল হয়েছে",
     StrConst.noMessagesYet: "এখনও কোনো মেসেজ নেই",
     StrConst.chatEditMessage: "মেসেজ সম্পাদনা করুন",
     StrConst.chatDeleteForMe: "আমার জন্য মুছুন",

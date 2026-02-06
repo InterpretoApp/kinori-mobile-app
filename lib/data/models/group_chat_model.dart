@@ -1,4 +1,5 @@
 import 'package:flutter_kinori/data/models/community_model.dart';
+import 'package:flutter_kinori/presentation/utils/date_time_helper.dart';
 
 class GroupChatModel {
   final int roomId;
@@ -6,19 +7,19 @@ class GroupChatModel {
   final String? name;
   final String? description;
   final String? groupCoverImage;
-  final String createdAt;
+  final DateTime createdAt;
   final int memberStatus;
   final int? lastMessageId;
   final String? lastMessage;
   final int? lastMessageType;
-  final String? lastMessageTime;
+  final DateTime? lastMessageTime;
   final int? lastSenderId;
   final String? senderFName;
   final String? senderLName;
   final String? senderProfileImg;
   final int unreadCount;
   final int? isOnline;
-  final String? lastSeen;
+  final DateTime? lastSeen;
   final List<String>? userProfileImg;
   final int? memberCount;
 
@@ -52,24 +53,45 @@ class GroupChatModel {
       name: json['name'],
       description: json['description'],
       groupCoverImage: json['group_cover_image'],
-      createdAt: json['created_at'] ?? '',
+      createdAt: _parseDateTime(json['created_at']),
       memberStatus: json['member_status'] ?? 0,
       lastMessageId: json['last_message_id'],
       lastMessage: json['last_message'],
       lastMessageType: json['last_message_type'],
-      lastMessageTime: json['last_message_time'],
+      lastMessageTime: json['last_message_time'] != null
+          ? _parseDateTime(json['last_message_time'])
+          : null,
       lastSenderId: json['last_sender_id'],
       senderFName: json['sender_f_name'],
       senderLName: json['sender_l_name'],
       senderProfileImg: json['sender_profile_img'],
       unreadCount: json['unread_count'] ?? 0,
       isOnline: json['is_online'],
-      lastSeen: json['last_seen'],
+      lastSeen: json['last_seen'] != null
+          ? _parseDateTime(json['last_seen'])
+          : null,
       userProfileImg: json['user_profile_img'] != null
           ? List<String>.from(json['user_profile_img'])
           : null,
       memberCount: json['member_count'],
     );
+  }
+
+  static DateTime _parseDateTime(String? dateTimeString) {
+    if (dateTimeString == null || dateTimeString.isEmpty) {
+      return DateTime.now();
+    }
+
+    try {
+      if (!dateTimeString.endsWith('Z') &&
+          !dateTimeString.contains('+') &&
+          !dateTimeString.contains('-', 10)) {
+        return DateTime.parse(dateTimeString + 'Z').toLocal();
+      }
+      return DateTime.parse(dateTimeString).toLocal();
+    } catch (e) {
+      return DateTime.now();
+    }
   }
 
   String get displayName => name ?? '';
@@ -93,7 +115,7 @@ class GroupChatModel {
       description: description,
       groupCoverImage: groupCoverImage,
       autoCriteria: '',
-      createdAt: createdAt,
+      createdAt: createdAt.toIso8601String(),
       memberCount: memberCount ?? 0,
       isMember: 1,
     );
@@ -103,26 +125,18 @@ class GroupChatModel {
     if (lastMessageTime == null) return '';
 
     try {
-      DateTime messageTime;
-
-      if (lastMessageTime!.endsWith('Z') || lastMessageTime!.contains('+')) {
-        messageTime = DateTime.parse(lastMessageTime!).toLocal();
-      } else {
-        messageTime = DateTime.parse(lastMessageTime! + 'Z').toLocal();
-      }
-
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
-      final messageDate = DateTime(messageTime.year, messageTime.month, messageTime.day);
+      final messageDate = DateTime(
+          lastMessageTime!.year,
+          lastMessageTime!.month,
+          lastMessageTime!.day
+      );
 
       final difference = today.difference(messageDate).inDays;
 
       if (difference == 0) {
-        final hour = messageTime.hour;
-        final minute = messageTime.minute.toString().padLeft(2, '0');
-        final period = hour >= 12 ? 'PM' : 'AM';
-        final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-        return '$displayHour:$minute $period';
+        return DateTimeHelper.formatTime(lastMessageTime!);
       } else if (difference == 1) {
         return 'Yesterday';
       } else if (difference < 7) {
@@ -131,7 +145,7 @@ class GroupChatModel {
         return '${messageDate.day}/${messageDate.month}/${messageDate.year}';
       }
     } catch (e) {
-      return lastMessageTime ?? '';
+      return '';
     }
   }
 
@@ -141,19 +155,19 @@ class GroupChatModel {
     String? name,
     String? description,
     String? groupCoverImage,
-    String? createdAt,
+    DateTime? createdAt,
     int? memberStatus,
     int? lastMessageId,
     String? lastMessage,
     int? lastMessageType,
-    String? lastMessageTime,
+    DateTime? lastMessageTime,
     int? lastSenderId,
     String? senderFName,
     String? senderLName,
     String? senderProfileImg,
     int? unreadCount,
     int? isOnline,
-    String? lastSeen,
+    DateTime? lastSeen,
     List<String>? userProfileImg,
     int? memberCount,
   }) {

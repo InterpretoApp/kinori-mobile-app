@@ -160,7 +160,7 @@ class Russian {
     StrConst.chatProfileVerifiedTitle: "Проверено",
     StrConst.chatProfileVerifiedSubtitle: "Ваше происхождение подтверждено людьми из вашего региона",
     StrConst.chatProfileOrigin: "Происхождение",
-    StrConst.somethingWentWrong: "Что-то пошло не так",
+    // StrConst.somethingWentWrong: "Что-то пошло не так",
     StrConst.noMessagesYet: "Сообщений пока нет",
     StrConst.chatEditMessage: "Редактировать сообщение",
     StrConst.chatDeleteForMe: "Удалить для меня",

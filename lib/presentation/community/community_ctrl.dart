@@ -70,10 +70,10 @@ class CommunityCtrl extends GetxController {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     } finally {
       isLoading.value = false;
     }
@@ -102,10 +102,10 @@ class CommunityCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     } finally {
       joiningCommunityId.value = 0;
     }

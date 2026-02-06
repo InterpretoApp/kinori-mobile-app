@@ -149,7 +149,7 @@ class German {
     StrConst.chatProfileVerifiedTitle: "Verifiziert",
     StrConst.chatProfileVerifiedSubtitle: "Ihre Herkunft wurde von Menschen aus Ihrer Herkunft verifiziert",
     StrConst.chatProfileOrigin: "Herkunft",
-    StrConst.somethingWentWrong: "Etwas ist schief gelaufen",
+    // StrConst.somethingWentWrong: "Etwas ist schief gelaufen",
     StrConst.noMessagesYet: "Noch keine Nachrichten",
     StrConst.chatEditMessage: "Nachricht bearbeiten",
     StrConst.chatDeleteForMe: "Für mich löschen",

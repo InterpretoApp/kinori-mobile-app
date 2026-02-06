@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../data/models/notification_model.dart';
+import '../../presentation/home/notification/notification_ctrl.dart';
 import '../utils/logger.dart';
 import 'init_service.dart';
 
@@ -113,11 +115,17 @@ Future<void> onForegroundMessage(RemoteMessage message) async {
 
   if (notification == null) return;
 
-  // CHANGE THIS - Parse as int and compare
   final messageRoomId = int.tryParse(message.data['room_id']?.toString() ?? '');
   if (messageRoomId != null && messageRoomId == app.currentActiveRoomId) {
     logger.i('Suppressing notification - user is viewing this chat room');
     return;
+  }
+
+  try {
+    final notificationCtrl = Get.find<NotificationCtrl>();
+    notificationCtrl.incrementUnreadCount();
+  } catch (e) {
+    logger.w('NotificationCtrl not found, skipping count update: $e');
   }
 
   if (Platform.isIOS) {
@@ -152,6 +160,13 @@ Future<void> onMessage(RemoteMessage? message) async {
 
     if (payload.isNotEmpty) {
       final noti = NotificationModel.fromJson(payload);
+
+      try {
+        final notificationCtrl = Get.find<NotificationCtrl>();
+        notificationCtrl.incrementUnreadCount();
+      } catch (e) {
+        logger.w('NotificationCtrl not found, skipping count update: $e');
+      }
     }
   } catch (e, stackTrace) {
     logger.e('onMessage error: $e', stackTrace);

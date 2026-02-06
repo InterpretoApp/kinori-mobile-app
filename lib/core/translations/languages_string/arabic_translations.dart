@@ -164,7 +164,7 @@ class Arabic {
     StrConst.chatProfileVerifiedTitle: "موثق",
     StrConst.chatProfileVerifiedSubtitle: "تم توثيق أصلك من قبل أشخاص من أصلك",
     StrConst.chatProfileOrigin: "الأصل",
-    StrConst.somethingWentWrong: "حدث خطأ ما",
+    // StrConst.somethingWentWrong: "حدث خطأ ما",
     StrConst.noMessagesYet: "لا توجد رسائل بعد",
     StrConst.chatEditMessage: "تعديل الرسالة",
     StrConst.chatDeleteForMe: "حذف لي",

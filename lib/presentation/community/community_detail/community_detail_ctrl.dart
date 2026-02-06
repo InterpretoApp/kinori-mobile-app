@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/data/models/community_model.dart';
 import 'package:flutter_kinori/data/models/community_member_model.dart';
@@ -5,6 +6,11 @@ import 'package:flutter_kinori/domain/repositories/community_repo.dart';
 import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
 import 'package:flutter_kinori/presentation/utils/toast_view.dart';
 import 'package:get/get.dart';
+
+import '../../../core/constants/app_colors.dart';
+import '../../../core/services/init_service.dart';
+import '../../../core/services/socket_service.dart';
+import '../../../core/utils/logger.dart';
 
 class CommunityDetailCtrl extends GetxController {
   final CommunityRepo communityRepo;
@@ -23,7 +29,11 @@ class CommunityDetailCtrl extends GetxController {
 
   @override
   void onInit() {
-    community = Get.arguments as CommunityModel;
+    if (Get.arguments is Map) {
+      community = (Get.arguments as Map)['community'] as CommunityModel;
+    } else {
+      community = Get.arguments as CommunityModel;
+    }
     isAlreadyMember.value = community.isAlreadyMember;
     fetchCommunityMembers();
     super.onInit();
@@ -47,6 +57,9 @@ class CommunityDetailCtrl extends GetxController {
         owners.value = allMembers.where((m) => m.isOwner).toList();
         admins.value = allMembers.where((m) => m.isAdmin).toList();
         members.value = allMembers.where((m) => m.isMember).toList();
+
+        final currentUserId = app.userModel.value.id;
+        isAlreadyMember.value = allMembers.any((m) => m.id == currentUserId);
       } else {
         CustomToastMessage.showToast(
           response.message,
@@ -54,10 +67,10 @@ class CommunityDetailCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
-        StrConst.somethingWentWrong.tr,
-        ToastType.error,
-      );
+      /*CustomToastMessage.showToast(
+      StrConst.somethingWentWrong.tr,
+      ToastType.error,
+    );*/
     } finally {
       isLoadingMembers.value = false;
     }
@@ -78,9 +91,17 @@ class CommunityDetailCtrl extends GetxController {
           response.message,
           ToastType.success,
         );
-        isAlreadyMember.value = true;
-        // Refresh members list to include the new member
-        await fetchCommunityMembers();
+
+        final fromGroupChat = Get.arguments is Map &&
+            (Get.arguments as Map)['fromGroupChat'] == true;
+
+        if (fromGroupChat) {
+          Get.back();
+          Get.back();
+        } else {
+          isAlreadyMember.value = true;
+          await fetchCommunityMembers();
+        }
       } else {
         CustomToastMessage.showToast(
           response.message,
@@ -88,10 +109,10 @@ class CommunityDetailCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
-        StrConst.somethingWentWrong.tr,
-        ToastType.error,
-      );
+      /*CustomToastMessage.showToast(
+      StrConst.somethingWentWrong.tr,
+      ToastType.error,
+    );*/
     } finally {
       isJoining.value = false;
     }
@@ -112,7 +133,22 @@ class CommunityDetailCtrl extends GetxController {
           response.message,
           ToastType.success,
         );
-        Get.back();
+        final fromGroupChat = Get.arguments is Map &&
+            (Get.arguments as Map)['fromGroupChat'] == true;
+
+        if (fromGroupChat) {
+          // If coming from group chat, also leave the socket room
+          final roomId = (Get.arguments as Map)['roomId'];
+          if (roomId != null) {
+            logger.f('🔴 [LEAVE_ROOM] Leaving room from community detail: $roomId');
+            connectSocket.leaveRoom(roomId);
+          }
+
+          Get.back(); // Close community detail screen
+          Get.back(); // Close group chat room screen
+        } else {
+          Get.back();
+        }
       } else {
         CustomToastMessage.showToast(
           response.message,
@@ -120,12 +156,16 @@ class CommunityDetailCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     } finally {
       isLeaving.value = false;
     }
   }
+
+
 }
+
+

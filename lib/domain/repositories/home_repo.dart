@@ -5,9 +5,7 @@ abstract class HomeRepo {
     required Map<String, dynamic> queryParams,
   });
 
-  Future<ApiResponse> getNotifications({
-    required Map<String, dynamic> queryParams,
-  });
+
 
   Future<ApiResponse<dynamic>> rejectUserApi({
     required int targetUserId,

@@ -73,6 +73,9 @@ class CreateGroupCtrl extends GetxController {
   }
 
   void showAddMembersBottomSheet() {
+    groupNameFocusNode.unfocus();
+    descriptionFocusNode.unfocus();
+
     Get.bottomSheet(
       AddMembersBottomSheet(
         communityRepo: communityRepo,
@@ -84,6 +87,7 @@ class CreateGroupCtrl extends GetxController {
       isDismissible: true,
     );
   }
+
 
   void removeMember(int memberId) {
     selectedMembers.removeWhere((member) => member.id == memberId);
@@ -139,7 +143,7 @@ class CreateGroupCtrl extends GetxController {
       }
     } catch (e) {
       logger.e('Create group error: $e');
-      _showErrorToast(StrConst.somethingWentWrong.tr);
+      // _showErrorToast(StrConst.somethingWentWrong.tr);
     } finally {
       isCreating.value = false;
     }

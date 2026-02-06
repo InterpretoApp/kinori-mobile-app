@@ -60,10 +60,10 @@ class SafetyModeCtrl extends GetxController {
       }
     } catch (e) {
       logger.e('Error updating safety preference: $e');
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     }
   }
 

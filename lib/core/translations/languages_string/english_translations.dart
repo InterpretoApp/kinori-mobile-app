@@ -164,7 +164,7 @@ class English {
     StrConst.chatProfileVerifiedTitle: "Verified",
     StrConst.chatProfileVerifiedSubtitle: "Your Origin has been Verified by people from your origin",
     StrConst.chatProfileOrigin: "Origin",
-    StrConst.somethingWentWrong: "Something went wrong",
+    // StrConst.somethingWentWrong: "Something went wrong",
     StrConst.noMessagesYet: "No messages yet",
     StrConst.chatEditMessage: "Edit Message",
     StrConst.chatDeleteForMe: "Delete for me",
@@ -203,6 +203,8 @@ class English {
     StrConst.deleteChatConfirmation: "Are you sure you want to delete this chat?",
     StrConst.chatDeletedSuccessfully: "Chat deleted successfully",
     StrConst.delete: "Delete",
+    StrConst.chatNothingToClear: 'No messages to clear',
+    StrConst.chatWaitForUpload: 'Please wait for file upload to complete',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",
@@ -245,6 +247,8 @@ class English {
     StrConst.groupCreatedSuccessfully: "Group created successfully!",
     StrConst.creating: "Creating...",
     StrConst.communitySelectAtLeastOneMember: "Please select at least one member",
+    StrConst.communityLeaveGroupConfirmation: "Are you sure you want to leave this group?",
+    StrConst.leave: "Leave",
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "Groups",

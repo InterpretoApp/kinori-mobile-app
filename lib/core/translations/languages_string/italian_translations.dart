@@ -127,7 +127,7 @@ class Italian {
     StrConst.chatProfileVerifiedTitle: "Verificato",
     StrConst.chatProfileVerifiedSubtitle: "La tua Origine è stata Verificata da persone della tua origine",
     StrConst.chatProfileOrigin: "Origine",
-    StrConst.somethingWentWrong: "Qualcosa è andato storto",
+    // StrConst.somethingWentWrong: "Qualcosa è andato storto",
     StrConst.noMessagesYet: "Ancora nessun messaggio",
     StrConst.chatEditMessage: "Modifica Messaggio",
     StrConst.chatDeleteForMe: "Elimina per me",

@@ -115,7 +115,7 @@ class _AddMembersBottomSheetState extends State<AddMembersBottomSheet> {
         _showErrorSnackbar(response.message);
       }
     } catch (e) {
-      _showErrorSnackbar(StrConst.somethingWentWrong.tr);
+      // _showErrorSnackbar(StrConst.somethingWentWrong.tr);
     } finally {
       if (isLoadMore) {
         _isLoadingMore.value = false;

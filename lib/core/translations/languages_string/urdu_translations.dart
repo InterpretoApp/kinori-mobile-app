@@ -163,7 +163,7 @@ class Urdu {
     StrConst.chatProfileVerifiedSubtitle:
         "آپ کی اصل آپ کی اصل کے لوگوں نے تصدیق کی ہے",
     StrConst.chatProfileOrigin: "اصل",
-    StrConst.somethingWentWrong: "کچھ غلط ہو گیا",
+    // StrConst.somethingWentWrong: "کچھ غلط ہو گیا",
     StrConst.noMessagesYet: "ابھی تک کوئی پیغامات نہیں",
     StrConst.chatEditMessage: "پیغام میں ترمیم کریں",
     StrConst.chatDeleteForMe: "میرے لیے حذف کریں",

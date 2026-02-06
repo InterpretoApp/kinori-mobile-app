@@ -163,7 +163,7 @@ class EnglishUK {
     StrConst.chatProfileVerifiedSubtitle:
         "Your Origin has been Verified by people from your origin",
     StrConst.chatProfileOrigin: "Origin",
-    StrConst.somethingWentWrong: "Something went wrong",
+    // StrConst.somethingWentWrong: "Something went wrong",
     StrConst.noMessagesYet: "No messages yet",
     StrConst.chatEditMessage: "Edit Message",
     StrConst.chatDeleteForMe: "Delete for me",

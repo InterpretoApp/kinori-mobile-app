@@ -29,6 +29,9 @@ class UrlConst {
   //notification
   static String registerFcmToken = '$baseUrl/notification/register-token';
   static String getNotifications = '$baseUrl/notification';
+  static String getNotificationCounts = '$baseUrl/notification/counts';
+  static String markAllNotificationsAsRead = '$baseUrl/notification/read-all';
+  static String deleteNotification = '$baseUrl/notification';
 
   //home
   static String getFeedList = '$baseUrl/feed/user-lists';

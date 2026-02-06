@@ -160,7 +160,7 @@ class Japanese {
     StrConst.chatProfileVerifiedTitle: "確認済み",
     StrConst.chatProfileVerifiedSubtitle: "あなたの出身地は出身者により確認されました",
     StrConst.chatProfileOrigin: "出身地",
-    StrConst.somethingWentWrong: "問題が発生しました",
+    // StrConst.somethingWentWrong: "問題が発生しました",
     StrConst.noMessagesYet: "メッセージはまだありません",
     StrConst.chatEditMessage: "メッセージを編集",
     StrConst.chatDeleteForMe: "自分用に削除",

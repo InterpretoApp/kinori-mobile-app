@@ -61,14 +61,17 @@ class GroupChatRoomScr extends StatelessWidget {
                           description: c.chat.description,
                           groupCoverImage: c.chat.groupCoverImage,
                           autoCriteria: '',
-                          createdAt: c.chat.createdAt,
+                          createdAt: c.chat.createdAt.toIso8601String(),
                           memberCount: c.chat.memberCount ?? 0,
-                          isMember: 1,
+                          isMember: 0,
                         );
 
                         Get.toNamed(
                           AppRoutes.communityDetailScr,
-                          arguments: communityModel,
+                          arguments: {
+                            'community': communityModel,
+                            'fromGroupChat': true,
+                          },
                         );
                       },
                       child: Column(

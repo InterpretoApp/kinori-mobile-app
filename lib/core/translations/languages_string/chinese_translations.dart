@@ -160,7 +160,7 @@ class Chinese {
     StrConst.chatProfileVerifiedTitle: "已验证",
     StrConst.chatProfileVerifiedSubtitle: "您的出身地已被同出身地的人验证",
     StrConst.chatProfileOrigin: "出身地",
-    StrConst.somethingWentWrong: "出了点问题",
+    // StrConst.somethingWentWrong: "出了点问题",
     StrConst.noMessagesYet: "暂无消息",
     StrConst.chatEditMessage: "编辑消息",
     StrConst.chatDeleteForMe: "删除我的",

@@ -158,7 +158,7 @@ class StrConst {
   static const String chatProfileVerifiedTitle = "chat_profile_verified_title";
   static const String chatProfileVerifiedSubtitle = "chat_profile_verified_subtitle";
   static const String chatProfileOrigin = "chat_profile_origin";
-  static const String somethingWentWrong = "Something_went_wrong";
+  // static const String somethingWentWrong = "Something_went_wrong";
   static const String noMessagesYet = "No_messages_yet";
   static const String chatEditMessage = "chat_edit_message";
   static const String chatDeleteForMe = "chat_delete_for_me";
@@ -197,6 +197,8 @@ class StrConst {
   static const String deleteChatConfirmation = 'deleteChat_confirmation';
   static const String chatDeletedSuccessfully = 'chatDeleted_successfully';
   static const String delete = 'delete';
+  static const String chatNothingToClear = 'chatNothingToClear';
+  static const String chatWaitForUpload = 'chatWaitForUpload';
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";
@@ -239,6 +241,8 @@ class StrConst {
   static const String groupCreatedSuccessfully = "group_created_successfully";
   static const String creating = "creating";
   static const String communitySelectAtLeastOneMember = "community_select_at_least_one_member";
+  static const String communityLeaveGroupConfirmation = 'communityLeaveGroupConfirmation';
+  static const String leave = 'leave';
 
 
   /* -------------------- GROUPS -------------------- */

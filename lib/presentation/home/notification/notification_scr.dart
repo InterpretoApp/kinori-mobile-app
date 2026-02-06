@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
-import 'package:flutter_kinori/data/irepository/home_impl.dart';
-import 'package:flutter_kinori/domain/repositories/home_repo.dart';
 import 'package:flutter_kinori/presentation/utils/common_appbar.dart';
 import 'package:flutter_kinori/presentation/utils/common_list_card.dart';
 import 'package:flutter_kinori/presentation/utils/main_scaffold.dart';
@@ -15,15 +13,26 @@ import '../../utils/loader_view.dart';
 import '../../utils/svg_icon_component.dart';
 import 'notification_ctrl.dart';
 
-class NotificationScr extends StatelessWidget {
-  NotificationScr({super.key});
+class NotificationScr extends StatefulWidget {
+  const NotificationScr({super.key});
 
+  @override
+  State<NotificationScr> createState() => _NotificationScrState();
+}
 
-  final NotificationCtrl c = Get.put(NotificationCtrl(HomeImpl()));
+class _NotificationScrState extends State<NotificationScr> {
+  final NotificationCtrl c = Get.find<NotificationCtrl>();
   final ScrollController _scrollController = ScrollController();
 
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      c.loadNotificationsOnScreenOpen();
+      c.markAllAsReadOnEnter();
+    });
+
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent - 200) {
@@ -32,9 +41,20 @@ class NotificationScr extends StatelessWidget {
         }
       }
     });
+  }
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MainScaffold(
-      appBar: CommonScreenAppBar(title: StrConst.notificationTitle.tr),
+      appBar: CommonScreenAppBar(
+        title: StrConst.notificationTitle.tr,
+      ),
       body: Obx(() {
         if (c.isLoading.value) {
           return Center(child: LottieLoader(isPrimary: true));
@@ -65,33 +85,27 @@ class NotificationScr extends StatelessWidget {
                     20.h.verticalSpace,
                     ...entry.value.map(
                           (n) => NotificationTile(
-                        title: n.title,
-                        body: n.message,
-                        time: DateTimeHelper.formatTime(
-                          n.createdAt.toIso8601String(),
-                        ),
+                        notification: n,
+                        onDelete: () => c.deleteNotification(n.id),
                       ),
                     ),
                   ],
                 );
               }),
-              /*if (c.isLoadingMore.value)
+              if (c.isLoadingMore.value)
                 Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20.h),
-                  child: Center(child: LottieLoader(isPrimary: true)),
-                ),
-              if (!c.hasMore.value && c.notifications.isNotEmpty)
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20.h),
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
                   child: Center(
-                    child: Text(
-                      StrConst.notificationNoMoreNotifications.tr,
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: AppColors.subtitleColor,
+                    child: SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primaryColor,
                       ),
                     ),
                   ),
-                ),*/
+                ),
             ],
           ),
         );
@@ -101,52 +115,78 @@ class NotificationScr extends StatelessWidget {
 }
 
 class NotificationTile extends StatelessWidget {
-  final String title;
-  final String body;
-  final String time;
+  final dynamic notification;
+  final VoidCallback onDelete;
 
   const NotificationTile({
     super.key,
-    required this.title,
-    required this.body,
-    required this.time,
+    required this.notification,
+    required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
-    return CommonListCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: context.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+    return Dismissible(
+      key: Key(notification.id.toString()),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: EdgeInsets.only(right: 20.w),
+        decoration: BoxDecoration(
+          color: Colors.red,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(
+          Icons.delete_outline,
+          color: Colors.white,
+          size: 24,
+        ),
+      ),
+      onDismissed: (direction) => onDelete(),
+      child: CommonListCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (notification.status == 0)
+                  Container(
+                    width: 8,
+                    height: 8,
+                    margin: EdgeInsets.only(right: 8.w),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                Expanded(
+                  child: Text(
+                    notification.title,
+                    style: context.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                time,
-                style: context.textTheme.titleSmall?.copyWith(
-                  color: Get.isDarkMode
-                      ? AppColors.warmColor.withValues(alpha: 0.8)
-                      : AppColors.secondaryColor.withValues(alpha: 0.8),
-                  fontSize: 10,
+                Text(
+                  DateTimeHelper.formatTime(notification.createdAt),
+                  style: context.textTheme.titleSmall?.copyWith(
+                    color: Get.isDarkMode
+                        ? AppColors.warmColor.withValues(alpha: 0.8)
+                        : AppColors.secondaryColor.withValues(alpha: 0.8),
+                    fontSize: 10,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          8.h.verticalSpace,
-          Text(
-            body,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: AppColors.subtitleColor,
+              ],
             ),
-          ),
-        ],
+            8.h.verticalSpace,
+            Text(
+              notification.message,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: AppColors.subtitleColor,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

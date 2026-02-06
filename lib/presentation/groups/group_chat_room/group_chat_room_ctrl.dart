@@ -395,10 +395,10 @@ class GroupChatRoomCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     } finally {
       isLoading.value = false;
     }
@@ -424,7 +424,7 @@ class GroupChatRoomCtrl extends GetxController {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.photo_library, color: AppColors.secondaryColor),
+              leading: Icon(Icons.photo_library, color: AppColors.primaryColor),
               title: Text(
                 StrConst.chatChooseFromGallery.tr,
                 style: Get.context!.textTheme.titleSmall?.copyWith(color: AppColors.secondaryColor),
@@ -435,7 +435,7 @@ class GroupChatRoomCtrl extends GetxController {
               },
             ),
             ListTile(
-              leading: Icon(Icons.camera_alt, color: AppColors.secondaryColor),
+              leading: Icon(Icons.camera_alt, color: AppColors.primaryColor),
               title: Text(
                 StrConst.chatTakePhoto.tr,
                 style: Get.context!.textTheme.titleSmall?.copyWith(color: AppColors.secondaryColor),
@@ -446,7 +446,7 @@ class GroupChatRoomCtrl extends GetxController {
               },
             ),
             ListTile(
-              leading: Icon(Icons.video_library, color: Colors.purple),
+              leading: Icon(Icons.video_library, color: AppColors.primaryColor),
               title: Text(StrConst.chatChooseVideo.tr),
               onTap: () {
                 Get.back();
@@ -611,10 +611,10 @@ class GroupChatRoomCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     }
   }
 
@@ -663,10 +663,10 @@ class GroupChatRoomCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     }
   }
 
@@ -696,10 +696,10 @@ class GroupChatRoomCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
+     /* CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     }
   }
 
@@ -745,10 +745,10 @@ class GroupChatRoomCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     }
   }
 

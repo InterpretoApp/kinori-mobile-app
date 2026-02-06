@@ -451,10 +451,10 @@ class GroupsCtrl extends GetxController {
         );
       }
     } catch (e) {
-      CustomToastMessage.showToast(
+      /*CustomToastMessage.showToast(
         StrConst.somethingWentWrong.tr,
         ToastType.error,
-      );
+      );*/
     } finally {
       isLoading.value = false;
     }

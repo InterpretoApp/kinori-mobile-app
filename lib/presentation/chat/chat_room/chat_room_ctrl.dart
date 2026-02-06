@@ -48,6 +48,9 @@ class ChatRoomCtrl extends GetxController {
   RxBool isRequestPending = false.obs;
   RxBool isProcessingRequest = false.obs;
 
+  RxBool isSendingMessage = false.obs;
+  RxBool chatCleared = false.obs;
+
   @override
   void onInit() {
     chat = Get.arguments as ChatModel;
@@ -69,10 +72,9 @@ class ChatRoomCtrl extends GetxController {
   void onClose() {
     if (messages.isNotEmpty && chat.roomId != null) {
       final lastMessage = messages.first;
-      chatRepo.markRoomAsRead(
-        roomId: chat.roomId!,
-        lastMessageId: lastMessage.id,
-      ).catchError((_) {});
+      chatRepo
+          .markRoomAsRead(roomId: chat.roomId!, lastMessageId: lastMessage.id)
+          .catchError((_) {});
     }
 
     if (chat.roomId != null) {
@@ -130,7 +132,8 @@ class ChatRoomCtrl extends GetxController {
           if (firstDelete is Map) {
             final castedDelete = Map<String, dynamic>.from(firstDelete);
             if (castedDelete['room_id'] == chat.roomId) {
-              final messageId = castedDelete['id'] ?? castedDelete['message_id'];
+              final messageId =
+                  castedDelete['id'] ?? castedDelete['message_id'];
               if (messageId != null) {
                 deletedMessageIds.add(messageId);
                 _handleMessageDeletedInRoom(castedDelete);
@@ -185,37 +188,24 @@ class ChatRoomCtrl extends GetxController {
               if (!newMessage.isMyMessage(currentUserId)) {
                 markRoomAsRead();
               }
-            } else {
-              final index = messages.indexWhere((msg) => msg.id == newMessage.id);
-              if (index != -1) {
-                final existingMsg = messages[index];
-                if (existingMsg.status < newMessage.status) {
-                  messages[index] = newMessage;
-                  messages.refresh();
-                  print('✅ Updated existing message ${newMessage.id} status from ${existingMsg.status} to ${newMessage.status}');
-                }
-              }
             }
           }
         }
       }
 
       if (data.containsKey('room_read_update')) {
-        print('🔌 [SOCKET] room_read_update event received in ChatRoomCtrl');
         final updateData = data['room_read_update'];
 
         if (updateData is List && updateData.isNotEmpty) {
           final firstUpdate = updateData[0];
           if (firstUpdate is Map) {
             final castedUpdate = Map<String, dynamic>.from(firstUpdate);
-            print('🔌 [SOCKET] Processing room_read_update: $castedUpdate');
             if (castedUpdate['room_id'] == chat.roomId) {
               _updateMessageStatus(castedUpdate);
             }
           }
         } else if (updateData is Map) {
           final castedUpdate = Map<String, dynamic>.from(updateData);
-          print('🔌 [SOCKET] Processing room_read_update: $castedUpdate');
           if (castedUpdate['room_id'] == chat.roomId) {
             _updateMessageStatus(castedUpdate);
           }
@@ -245,10 +235,12 @@ class ChatRoomCtrl extends GetxController {
         final clearData = data['chat_cleared'];
         if (clearData is Map && clearData['room_id'] == chat.roomId) {
           messages.clear();
+          chatCleared.value = true;
         }
       }
     });
   }
+
   void _handleMessageDeletedInRoom(Map<String, dynamic> deleteData) {
     try {
       final int messageId;
@@ -341,25 +333,21 @@ class ChatRoomCtrl extends GetxController {
       final lastMessageId = updateData['last_message_id'];
       final currentUserId = app.userModel.value.id;
 
-      print('👁️ [ROOM_READ_UPDATE] Data: roomId=$roomId, userId=$userId, lastMessageId=$lastMessageId, currentUserId=$currentUserId, chatRoomId=${chat.roomId}');
-
       if (roomId != chat.roomId) {
-        print('👁️ [ROOM_READ_UPDATE] Ignoring - different room');
         return;
       }
 
       if (userId == currentUserId) {
-        print('👁️ [ROOM_READ_UPDATE] Ignoring - current user read update');
         return;
       }
-
-      print('✅ [ROOM_READ_UPDATE] Receiver ($userId) read messages up to $lastMessageId - updating to READ status');
 
       bool hasUpdates = false;
 
       for (int i = 0; i < messages.length; i++) {
         final msg = messages[i];
-        if (msg.senderId == currentUserId && msg.status < 3 && msg.id <= lastMessageId) {
+        if (msg.senderId == currentUserId &&
+            msg.status < 3 &&
+            msg.id <= lastMessageId) {
           messages[i] = ChatMessageModel(
             id: msg.id,
             roomId: msg.roomId,
@@ -377,22 +365,14 @@ class ChatRoomCtrl extends GetxController {
             profileImg: msg.profileImg,
           );
           hasUpdates = true;
-          print('✅ Updated message ${msg.id} from status ${msg.status} to 3 (READ)');
         }
       }
 
       if (hasUpdates) {
         messages.refresh();
-        print('✅ [ROOM_READ_UPDATE] Messages updated to READ status (green double tick)');
-      } else {
-        print('ℹ️ [ROOM_READ_UPDATE] No messages to update (lastMessageId=$lastMessageId)');
       }
-    } catch (e) {
-      print('❌ [ROOM_READ_UPDATE] Error: $e');
-    }
+    } catch (e) {}
   }
-
-
 
   Future<void> fetchChatMessages({bool isPagination = false}) async {
     if (isLoading.value || (!hasMoreMessages.value && isPagination)) return;
@@ -429,9 +409,11 @@ class ChatRoomCtrl extends GetxController {
             if (newMessages.isEmpty) {
               hasMoreMessages.value = false;
               messages.clear();
+              chatCleared.value = true;
             } else {
               messages.value = newMessages;
               currentSkip.value = newMessages.length;
+              chatCleared.value = false;
 
               if (newMessages.length < pageLimit) {
                 hasMoreMessages.value = false;
@@ -447,15 +429,76 @@ class ChatRoomCtrl extends GetxController {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      // CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
     } finally {
       isLoading.value = false;
     }
   }
 
   void onSuggestionTap(String text) {
-    messageController.text = htmlUnescape.convert(text);
-    messageFocusNode.requestFocus();
+    final unescapedText = htmlUnescape.convert(text);
+    sendQuickMessage(unescapedText);
+  }
+
+
+  Future<void> sendQuickMessage(String messageText) async {
+    if (messageText.isEmpty) return;
+    if (isRequestPending.value) return;
+    if (isSendingMessage.value) return;
+
+    if (chatCleared.value) {
+      chatCleared.value = false;
+    }
+
+    isSendingMessage.value = true;
+
+    final tempMessageId = DateTime.now().millisecondsSinceEpoch;
+
+    try {
+      final Map<String, dynamic> messageData = {
+        'message_type': 1,
+        'content': messageText,
+      };
+
+      if (chat.roomType == 1 && chat.roomId != null) {
+        messageData['room_id'] = chat.roomId;
+      } else {
+        messageData['receiver_id'] = chat.lastSenderId;
+      }
+
+      final tempMessage = ChatMessageModel(
+        id: tempMessageId,
+        roomId: chat.roomId ?? 0,
+        senderId: app.userModel.value.id,
+        messageType: 1,
+        content: messageText,
+        fileUrl: null,
+        edited: 0,
+        status: 1,
+        createdAt: DateTime.now().toUtc().toIso8601String(),
+        updatedAt: DateTime.now().toUtc().toIso8601String(),
+        fName: app.userModel.value.fName,
+        lName: app.userModel.value.lName,
+        profileImg: app.userModel.value.profileImg,
+      );
+
+      messages.insert(0, tempMessage);
+      _scrollToBottom();
+
+      final response = await chatRepo.sendMessage(data: messageData, file: null);
+
+      messages.removeWhere((msg) => msg.id == tempMessageId);
+
+      if (response.isSuccess) {
+        messagesSentCount.value++;
+      } else {
+        CustomToastMessage.showToast(response.message, ToastType.error);
+      }
+    } catch (e) {
+      messages.removeWhere((msg) => msg.id == tempMessageId);
+    } finally {
+      isSendingMessage.value = false;
+    }
   }
 
   Future<void> onAttachmentTap() async {
@@ -473,11 +516,15 @@ class ChatRoomCtrl extends GetxController {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(Icons.photo_library, color: AppColors.secondaryColor),
+              leading: Icon(
+                Icons.photo_library,
+                color: AppColors.primaryColor,
+              ),
               title: Text(
                 StrConst.chatChooseFromGallery.tr,
-                style: Get.context!.textTheme.titleSmall
-                    ?.copyWith(color: AppColors.secondaryColor),
+                style: Get.context!.textTheme.titleSmall?.copyWith(
+                  color: AppColors.secondaryColor,
+                ),
               ),
               onTap: () {
                 Get.back();
@@ -485,11 +532,12 @@ class ChatRoomCtrl extends GetxController {
               },
             ),
             ListTile(
-              leading: Icon(Icons.camera_alt, color: AppColors.secondaryColor),
+              leading: Icon(Icons.camera_alt, color: AppColors.primaryColor),
               title: Text(
                 StrConst.chatTakePhoto.tr,
-                style: Get.context!.textTheme.titleSmall
-                    ?.copyWith(color: AppColors.secondaryColor),
+                style: Get.context!.textTheme.titleSmall?.copyWith(
+                  color: AppColors.secondaryColor,
+                ),
               ),
               onTap: () {
                 Get.back();
@@ -497,7 +545,7 @@ class ChatRoomCtrl extends GetxController {
               },
             ),
             ListTile(
-              leading: Icon(Icons.video_library, color: Colors.purple),
+              leading: Icon(Icons.video_library, color:AppColors.primaryColor),
               title: Text(StrConst.chatChooseVideo.tr),
               onTap: () {
                 Get.back();
@@ -522,7 +570,10 @@ class ChatRoomCtrl extends GetxController {
         selectedFileType.value = 2;
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.chatFailedToPickImage.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.chatFailedToPickImage.tr,
+        ToastType.error,
+      );
     }
   }
 
@@ -538,20 +589,28 @@ class ChatRoomCtrl extends GetxController {
         selectedFileType.value = 2;
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.chatFailedToTakePhoto.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.chatFailedToTakePhoto.tr,
+        ToastType.error,
+      );
     }
   }
 
   Future<void> pickVideo() async {
     try {
-      final XFile? video = await _imagePicker.pickVideo(source: ImageSource.gallery);
+      final XFile? video = await _imagePicker.pickVideo(
+        source: ImageSource.gallery,
+      );
 
       if (video != null) {
         selectedFile.value = File(video.path);
-        selectedFileType.value = 2;
+        selectedFileType.value = 3;
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.chatFailedToPickVideo.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.chatFailedToPickVideo.tr,
+        ToastType.error,
+      );
     }
   }
 
@@ -636,7 +695,7 @@ class ChatRoomCtrl extends GetxController {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      // CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
     }
   }
 
@@ -695,9 +754,7 @@ class ChatRoomCtrl extends GetxController {
                   lastMessageId: lastMessage.id,
                 );
                 break;
-              } catch (e) {
-                print('Error marking as read: $e');
-              }
+              } catch (e) {}
             }
 
             retryCount++;
@@ -714,7 +771,7 @@ class ChatRoomCtrl extends GetxController {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      // CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
     } finally {
       isProcessingRequest.value = false;
     }
@@ -728,12 +785,20 @@ class ChatRoomCtrl extends GetxController {
 
     if (!hasText && !hasFile) return;
     if (isRequestPending.value) return;
+    if (isSendingMessage.value) return;
 
+    if (chatCleared.value) {
+      chatCleared.value = false;
+    }
+
+    isSendingMessage.value = true;
     messageController.clear();
 
     final file = selectedFile.value;
     final fileType = selectedFileType.value;
     clearSelectedFile();
+
+    final tempMessageId = DateTime.now().millisecondsSinceEpoch;
 
     try {
       final Map<String, dynamic> messageData = {
@@ -753,7 +818,7 @@ class ChatRoomCtrl extends GetxController {
       }
 
       final tempMessage = ChatMessageModel(
-        id: DateTime.now().millisecondsSinceEpoch,
+        id: tempMessageId,
         roomId: chat.roomId ?? 0,
         senderId: app.userModel.value.id,
         messageType: hasFile ? fileType : 1,
@@ -773,24 +838,21 @@ class ChatRoomCtrl extends GetxController {
 
       final response = await chatRepo.sendMessage(data: messageData, file: file);
 
+      messages.removeWhere((msg) => msg.id == tempMessageId);
+
       if (response.isSuccess) {
         messagesSentCount.value++;
-
-        messages.removeWhere((msg) => msg.id == tempMessage.id);
-
-        if (response.data != null && response.data is Map) {
-          final serverMessage = ChatMessageModel.fromJson(response.data);
-          messages.insert(0, serverMessage);
-          messages.refresh();
-        }
       } else {
-        messages.removeWhere((msg) => msg.id == tempMessage.id);
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      messages.removeWhere((msg) => msg.id == tempMessageId);
+      // CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+    } finally {
+      isSendingMessage.value = false;
     }
   }
+
   Future<void> deleteMessage(int messageId, int deleteFor) async {
     try {
       final response = await chatRepo.deleteMessage(
@@ -825,17 +887,34 @@ class ChatRoomCtrl extends GetxController {
           messages.removeWhere((msg) => msg.id == messageId);
         }
 
-        CustomToastMessage.showToast(StrConst.chatMessageDeleted.tr, ToastType.success);
+        CustomToastMessage.showToast(
+          StrConst.chatMessageDeleted.tr,
+          ToastType.success,
+        );
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      // CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
     }
   }
 
   Future<void> clearChatHistory() async {
-    if (messages.isEmpty || chat.roomId == null) return;
+    if (chatCleared.value || messages.isEmpty || chat.roomId == null) {
+      CustomToastMessage.showToast(
+        StrConst.chatNothingToClear.tr,
+        ToastType.info,
+      );
+      return;
+    }
+
+    if (isSendingMessage.value) {
+      CustomToastMessage.showToast(
+        StrConst.chatWaitForUpload.tr,
+        ToastType.info,
+      );
+      return;
+    }
 
     try {
       final lastMessage = messages.first;
@@ -849,12 +928,16 @@ class ChatRoomCtrl extends GetxController {
         messages.clear();
         currentSkip.value = 0;
         hasMoreMessages.value = true;
-        CustomToastMessage.showToast(StrConst.chatHistoryCleared.tr, ToastType.success);
+        chatCleared.value = true;
+        CustomToastMessage.showToast(
+          StrConst.chatHistoryCleared.tr,
+          ToastType.success,
+        );
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      // CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
     }
   }
 
@@ -868,12 +951,15 @@ class ChatRoomCtrl extends GetxController {
       );
 
       if (response.isSuccess) {
-        CustomToastMessage.showToast(StrConst.chatMessageEdited.tr, ToastType.success);
+        CustomToastMessage.showToast(
+          StrConst.chatMessageEdited.tr,
+          ToastType.success,
+        );
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      // CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
     }
   }
 
@@ -897,7 +983,9 @@ class ChatRoomCtrl extends GetxController {
           vertical: height * 0.02,
         ),
         decoration: BoxDecoration(
-          color: Get.isDarkMode ? AppColors.secondaryColor : AppColors.whiteColor,
+          color: Get.isDarkMode
+              ? AppColors.secondaryColor
+              : AppColors.whiteColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SingleChildScrollView(
@@ -972,7 +1060,9 @@ class ChatRoomCtrl extends GetxController {
         child: Container(
           padding: EdgeInsets.all(width * 0.05),
           decoration: BoxDecoration(
-            color: Get.isDarkMode ? AppColors.secondaryColor : AppColors.whiteColor,
+            color: Get.isDarkMode
+                ? AppColors.secondaryColor
+                : AppColors.whiteColor,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -1112,7 +1202,9 @@ class ChatRoomCtrl extends GetxController {
         child: Container(
           padding: EdgeInsets.all(width * 0.05),
           decoration: BoxDecoration(
-            color: Get.isDarkMode ? AppColors.secondaryColor : AppColors.whiteColor,
+            color: Get.isDarkMode
+                ? AppColors.secondaryColor
+                : AppColors.whiteColor,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -1276,11 +1368,7 @@ class _OptionTile extends StatelessWidget {
                 color: iconColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(
-                icon,
-                color: iconColor,
-                size: width * 0.05,
-              ),
+              child: Icon(icon, color: iconColor, size: width * 0.05),
             ),
             SizedBox(width: width * 0.04),
             Expanded(
