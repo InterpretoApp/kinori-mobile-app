@@ -6,103 +6,192 @@ import 'init_service.dart';
 final SocketConnection connectSocket = SocketConnection();
 
 class SocketConnection {
-  late IO.Socket socket;
+  IO.Socket? _socket;
   RxBool isConnected = false.obs;
   RxMap<String, dynamic> socketData = RxMap<String, dynamic>({});
+  bool _isInitializing = false;
+
+  IO.Socket? get socket => _socket;
+
+  bool get hasSocket => _socket != null;
 
   void connectSocket() {
-    final String apiKey = app.userModel.value.userAuth!.apikey;
-    final String token = app.userModel.value.userAuth!.token;
+    if (_isInitializing) return;
 
-    Map<String, String> headers = {
-      'apikey': apiKey,
-      'token': token,
-    };
+    _isInitializing = true;
 
-    socket = IO.io(
-      "https://api.kinoriapp.com/socket",
-      IO.OptionBuilder()
-          .setTransports(['websocket'])
-          .disableAutoConnect()
-          .setExtraHeaders(headers)
-          .enableReconnection()
-          .setReconnectionDelay(1000)
-          .setReconnectionAttempts(5)
-          .build(),
-    );
+    try {
+      final userModel = app.userModel.value;
 
-    setupListeners();
-    socket.connect();
+      if (userModel?.userAuth?.apikey == null ||
+          userModel?.userAuth?.token == null) {
+        logger.e("Cannot connect socket: Missing authentication credentials");
+        _isInitializing = false;
+        return;
+      }
+
+      final String apiKey = userModel!.userAuth!.apikey;
+      final String token = userModel.userAuth!.token;
+
+      Map<String, String> headers = {
+        'apikey': apiKey,
+        'token': token,
+      };
+
+      _socket = IO.io(
+        "https://api.kinoriapp.com/socket",
+        IO.OptionBuilder()
+            .setTransports(['websocket'])
+            .disableAutoConnect()
+            .setExtraHeaders(headers)
+            .enableReconnection()
+            .setReconnectionDelay(1000)
+            .setReconnectionAttempts(5)
+            .build(),
+      );
+
+      setupListeners();
+      _socket?.connect();
+    } catch (e) {
+      logger.e("Error initializing socket: $e");
+      _socket = null;
+    } finally {
+      _isInitializing = false;
+    }
   }
 
   void setupListeners() {
-    socket.onConnectError((data) {
-      logger.e("Socket Connection Error: ${data.toString()}");
-      isConnected.value = false;
-    });
+    if (_socket == null) return;
 
-    socket.onConnect((_) {
-      logger.i("Socket connected successfully");
-      logger.i("Socket ID: ${socket.id}");
-      isConnected.value = true;
-      _onConnectionEstablished();
-    });
+    try {
+      _socket!.onConnectError((data) {
+        try {
+          logger.e("Socket Connection Error: ${data.toString()}");
+          isConnected.value = false;
+        } catch (e) {
+          logger.e("Error handling connect error: $e");
+        }
+      });
 
-    socket.onDisconnect((reason) {
-      logger.i("Socket disconnected. Reason: $reason");
-      isConnected.value = false;
-    });
+      _socket!.onConnect((_) {
+        try {
+          logger.i("Socket connected successfully");
+          logger.i("Socket ID: ${_socket?.id}");
+          isConnected.value = true;
+          _onConnectionEstablished();
+        } catch (e) {
+          logger.e("Error handling connect: $e");
+        }
+      });
 
-    socket.onError((error) {
-      logger.e("Socket Error: $error");
-    });
+      _socket!.onDisconnect((reason) {
+        try {
+          logger.i("Socket disconnected. Reason: $reason");
+          isConnected.value = false;
+        } catch (e) {
+          logger.e("Error handling disconnect: $e");
+        }
+      });
 
-    socket.on("global", (data) {
-      logger.i("Global SocketData: $data");
-      socketData.value = data;
-    });
+      _socket!.onError((error) {
+        try {
+          logger.e("Socket Error: $error");
+        } catch (e) {
+          logger.e("Error handling socket error: $e");
+        }
+      });
 
-    socket.on("new_message", (data) {
-      logger.i("New message received: $data");
-      socketData['new_message'] = data;
-      socketData.refresh();
-    });
+      _socket!.on("global", (data) {
+        try {
+          logger.i("Global SocketData: $data");
+          socketData.value = data;
+        } catch (e) {
+          logger.e("Error handling global event: $e");
+        }
+      });
 
-    socket.on("room_read_update", (data) {
-      logger.i("Room read update: $data");
-      socketData['room_read_update'] = data;
-      socketData.refresh();
-    });
+      _socket!.on("new_message", (data) {
+        try {
+          logger.i("New message received: $data");
+          socketData['new_message'] = data;
+          socketData.refresh();
+        } catch (e) {
+          logger.e("Error handling new_message event: $e");
+        }
+      });
 
-    socket.on("room_created", (data) {
-      logger.i("Room created: $data");
-      socketData['room_created'] = data;
-      socketData.refresh();
-    });
+      _socket!.on("room_read_update", (data) {
+        try {
+          logger.i("Room read update: $data");
+          socketData['room_read_update'] = data;
+          socketData.refresh();
+        } catch (e) {
+          logger.e("Error handling room_read_update event: $e");
+        }
+      });
 
-    socket.on("message_deleted", (data) {
-      logger.i("Message deleted event received: $data");
-      socketData['message_deleted'] = data;
-      socketData.refresh();
-    });
+      _socket!.on("room_created", (data) {
+        try {
+          logger.i("Room created: $data");
+          socketData['room_created'] = data;
+          socketData.refresh();
+        } catch (e) {
+          logger.e("Error handling room_created event: $e");
+        }
+      });
 
-    socket.on("message_edited", (data) {
-      logger.i("Message edited event received: $data");
-      socketData['message_edited'] = data;
-      socketData.refresh();
-    });
+      _socket!.on("message_deleted", (data) {
+        try {
+          logger.i("Message deleted event received: $data");
+          socketData['message_deleted'] = data;
+          socketData.refresh();
+        } catch (e) {
+          logger.e("Error handling message_deleted event: $e");
+        }
+      });
 
-    socket.on("user_online", (data) {
-      logger.i("User online: $data");
-      socketData['user_online'] = data;
-      socketData.refresh();
-    });
+      _socket!.on("message_edited", (data) {
+        try {
+          logger.i("Message edited event received: $data");
+          socketData['message_edited'] = data;
+          socketData.refresh();
+        } catch (e) {
+          logger.e("Error handling message_edited event: $e");
+        }
+      });
 
-    socket.on("user_offline", (data) {
-      logger.i("User offline: $data");
-      socketData['user_offline'] = data;
-      socketData.refresh();
-    });
+      _socket!.on("chat_cleared", (data) {
+        try {
+          logger.i("Chat cleared event received: $data");
+          socketData['chat_cleared'] = data;
+          socketData.refresh();
+        } catch (e) {
+          logger.e("Error handling chat_cleared event: $e");
+        }
+      });
+
+      _socket!.on("user_online", (data) {
+        try {
+          logger.i("User online: $data");
+          socketData['user_online'] = data;
+          socketData.refresh();
+        } catch (e) {
+          logger.e("Error handling user_online event: $e");
+        }
+      });
+
+      _socket!.on("user_offline", (data) {
+        try {
+          logger.i("User offline: $data");
+          socketData['user_offline'] = data;
+          socketData.refresh();
+        } catch (e) {
+          logger.e("Error handling user_offline event: $e");
+        }
+      });
+    } catch (e) {
+      logger.e("Error setting up socket listeners: $e");
+    }
   }
 
   void _onConnectionEstablished() {
@@ -110,41 +199,80 @@ class SocketConnection {
   }
 
   void initialize() {
-    if (app.userModel.value!.id != 0) {
-      connectSocket();
+    try {
+      final userModel = app.userModel.value;
+      if (userModel != null && userModel.id != 0) {
+        connectSocket();
+      }
+    } catch (e) {
+      logger.e("Error during socket initialization: $e");
     }
   }
 
   void joinRoom(int roomId) {
-    if (socket.connected) {
+    if (!hasSocket) {
+      logger.w("Socket not initialized, attempting to connect...");
+      initialize();
+      Future.delayed(const Duration(seconds: 2), () {
+        if (hasSocket && _socket!.connected) {
+          _socket!.emit("join_room", {"roomId": roomId});
+          logger.i("Joined room after reconnection: $roomId");
+        } else {
+          logger.e("Failed to join room after reconnection attempt");
+        }
+      });
+      return;
+    }
+
+    if (_socket!.connected) {
       logger.i("Joining room: $roomId");
-      socket.emit("join_room", {"roomId": roomId});
+      _socket!.emit("join_room", {"roomId": roomId});
     } else {
       logger.e("Cannot join room - socket not connected");
     }
   }
 
   void leaveRoom(int roomId) {
-    if (socket.connected) {
+    if (!hasSocket || !_socket!.connected) {
+      logger.w("Cannot leave room - socket not available or not connected");
+      return;
+    }
+
+    try {
       logger.i("Leaving room: $roomId");
-      socket.emit("leave_room", {"roomId": roomId});
-    } else {
-      logger.e("Cannot leave room - socket not connected");
+      _socket!.emit("leave_room", {"roomId": roomId});
+    } catch (e) {
+      logger.e("Error leaving room: $e");
     }
   }
 
   void emitEvent(String event, dynamic data) {
-    if (socket.connected) {
+    if (!hasSocket) {
+      logger.e("Cannot emit $event - socket not initialized");
+      return;
+    }
+
+    if (_socket!.connected) {
       logger.i("Emitting $event with data: $data");
-      socket.emit(event, data);
+      _socket!.emit(event, data);
     } else {
       logger.e("Cannot emit $event - socket not connected");
     }
   }
 
   void disconnect() {
-    if (socket.connected) {
-      socket.disconnect();
+    try {
+      if (hasSocket) {
+        if (_socket!.connected) {
+          _socket!.disconnect();
+        }
+        _socket!.dispose();
+      }
+      isConnected.value = false;
+      _socket = null;
+    } catch (e) {
+      logger.e("Error disconnecting socket: $e");
+      _socket = null;
       isConnected.value = false;
     }
   }

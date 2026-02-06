@@ -103,7 +103,9 @@ class ChatScr extends StatelessWidget {
                           return await DeleteChatDialog.confirm();
                         },
                         onDismissed: (direction) {
-                          c.deleteDirectChat(chat.roomId!);
+
+                          final deleteId = chat.roomId ?? chat.requestId!;
+                          c.deleteDirectChat(deleteId);
                         },
                         background: Container(
                           margin: EdgeInsets.only(bottom: 15),
