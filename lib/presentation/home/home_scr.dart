@@ -69,7 +69,6 @@ class HomeScr extends StatelessWidget {
   }
 }
 
-
 class TopBar extends StatelessWidget {
   const TopBar({super.key});
 
@@ -556,11 +555,12 @@ class _UserInfo extends StatelessWidget {
               Flexible(
                 child: Text(
                   '$fullName, ',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: context.textTheme.headlineLarge?.copyWith(
                     color: AppColors.primaryColor,
                     fontSize: 24.sp,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               Text(

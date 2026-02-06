@@ -48,11 +48,11 @@ class EditLanguageScr extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: isSelected && !app.isDarkMode()
+                            color: isSelected && !Get.isDarkMode
                                 ? AppColors.primaryColor
                                 : Colors.transparent,
                           ),
-                          gradient: isSelected && app.isDarkMode()
+                          gradient: isSelected && Get.isDarkMode
                               ? LinearGradient(
                             colors: [
                               AppColors.primary2,
@@ -62,9 +62,9 @@ class EditLanguageScr extends StatelessWidget {
                             end: Alignment.centerRight,
                           )
                               : null,
-                          color: !app.isDarkMode()
+                          color: !Get.isDarkMode
                               ? Colors.white.withValues(alpha: 0.5)
-                              : app.isDarkMode() && !isSelected
+                              : Get.isDarkMode && !isSelected
                               ? Colors.white.withValues(alpha: 0.1)
                               : null,
                         ),
@@ -74,7 +74,7 @@ class EditLanguageScr extends StatelessWidget {
                             fontSize: 16.sp,
                             color: isSelected
                                 ? AppColors.secondaryColor
-                                : app.isDarkMode()
+                                : Get.isDarkMode
                                 ? AppColors.warmColor
                                 : AppColors.secondaryColor.withValues(
                               alpha: 0.7,

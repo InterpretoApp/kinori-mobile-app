@@ -224,7 +224,7 @@ class EditLocationCtrl extends GetxController{
   }
 
   Future<void> submitAddresses() async {
-    CustomLoaderMessage.showLoader(false);
+    CustomLoaderMessage.showLoader(true);
     try {
       final payload = buildAddressPayload();
 

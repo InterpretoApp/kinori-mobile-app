@@ -32,7 +32,7 @@ class LanguagePreferencesCtrl extends GetxController {
   }
 
   Future<void> submitLanguagePreference() async {
-    CustomLoaderMessage.showLoader(false);
+    CustomLoaderMessage.showLoader(true);
     try {
       final payload = {
         'lang_preference': languageCodeMap[selectedLanguage.value] ?? 'en-US',

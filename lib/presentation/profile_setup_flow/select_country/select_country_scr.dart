@@ -367,7 +367,7 @@ class DropdownFieldComponent extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               color: isDisabled
-                  ? app.isDarkMode()
+                  ? Get.isDarkMode
                         ? AppColors.whiteColor.withValues(alpha: 0.1)
                         : AppColors.secondaryColor.withValues(alpha: 0.05)
                   : null,

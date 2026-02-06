@@ -137,7 +137,7 @@ class SetupProfileCtrl extends GetxController {
         return;
       }
 
-      CustomLoaderMessage.showLoader(false);
+      CustomLoaderMessage.showLoader(true);
 
       final Map<String, dynamic> payload = {
         'f_name': fullNameCtrl.text.trim(),

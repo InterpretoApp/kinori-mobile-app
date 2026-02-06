@@ -137,19 +137,21 @@ class UserLocationChipRow extends StatelessWidget {
 
     if (locations.isEmpty) return const SizedBox.shrink();
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: locations.map((location) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: ProfileChip(
-              title: location,
-              isSelected: false,
-              onTap: () {},
-            ),
-          );
-        }).toList(),
+    return Center(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: locations.map((location) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ProfileChip(
+                title: location,
+                isSelected: false,
+                onTap: () {},
+              ),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
