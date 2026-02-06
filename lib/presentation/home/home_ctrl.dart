@@ -836,12 +836,12 @@ class HomeCtrl extends GetxController {
       }
     } catch (e) {
       logger.e('Error loading users: $e');
-      if (!silent) {
-        CustomToastMessage.showToast(
-          StrConst.homeFailedToLoadUsers.tr,
-          ToastType.error,
-        );
-      }
+      // if (!silent) {
+      //   CustomToastMessage.showToast(
+      //     StrConst.homeFailedToLoadUsers.tr,
+      //     ToastType.error,
+      //   );
+      // }
     } finally {
       if (silent) {
         isLoadingInBackground.value = false;
