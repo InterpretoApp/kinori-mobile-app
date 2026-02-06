@@ -260,6 +260,7 @@ class StrConst {
   static const String groupApprovalLabel = "group_approval";
   static const String groupApprovalDesc = "group_approval_desc";
   static const String createGroup = "create_group";
+  static const String joinGroupToSendMessage = "join_group_to_send_message";
 
   /* -------------------- PROFILE -------------------- */
   static const String profileTitle = "profile_title";

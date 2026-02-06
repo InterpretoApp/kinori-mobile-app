@@ -199,6 +199,12 @@ class Russian {
     StrConst.chatDeletedSuccessfully: "Чат успешно удален",
     StrConst.delete: "Удалить",
     StrConst.chatRequestRejected: "Запрос успешно отклонен",
+    StrConst.chatNothingToClear: 'Нет сообщений для очистки',
+    StrConst.chatWaitForUpload: 'Пожалуйста, дождитесь завершения загрузки файла',
+
+    StrConst.joinGroupToSendMessage: "Присоединитесь к группе, чтобы отправлять сообщения",
+
+
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Пользователи не найдены",
     StrConst.homeNoMoreUsers: "Больше пользователей нет",
@@ -240,6 +246,8 @@ class Russian {
     StrConst.groupCreatedSuccessfully: "Группа успешно создана!",
     StrConst.creating: "Создание...",
     StrConst.communitySelectAtLeastOneMember: "Пожалуйста, выберите хотя бы одного участника",
+    StrConst.communityLeaveGroupConfirmation: "Вы уверены, что хотите покинуть эту группу?",
+    StrConst.leave: "Покинуть",
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "Группы",

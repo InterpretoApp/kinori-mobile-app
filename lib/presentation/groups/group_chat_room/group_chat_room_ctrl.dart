@@ -82,7 +82,7 @@ class GroupChatRoomCtrl extends GetxController {
         connectSocket.joinRoom(chat.roomId);
         socketInitialized.value = true;
       } else {
-        logger.w('Socket not initialized, will retry...');
+        logger.w('⚠️ [JOIN_ROOM] Socket not initialized, initializing...');
         connectSocket.initialize();
 
         Future.delayed(const Duration(seconds: 2), () {
@@ -91,12 +91,12 @@ class GroupChatRoomCtrl extends GetxController {
             connectSocket.joinRoom(chat.roomId);
             socketInitialized.value = true;
           } else {
-            logger.e('Socket initialization failed');
+            logger.e('❌ [JOIN_ROOM] Socket initialization failed');
           }
         });
       }
     } catch (e) {
-      logger.e('Error joining room: $e');
+      logger.e('❌ [JOIN_ROOM] Error: $e');
     }
   }
 
@@ -532,10 +532,27 @@ class GroupChatRoomCtrl extends GetxController {
     }
   }
 
-  void onSuggestionTap(String text) {
+  Future<void> onSuggestionTap(String text) async {
     try {
-      messageController.text = htmlUnescape.convert(text);
-      messageFocusNode.requestFocus();
+      final unescapedText = htmlUnescape.convert(text);
+
+      final Map<String, dynamic> messageData = {
+        'message_type': 1,
+        'room_id': chat.roomId,
+        'content': unescapedText,
+      };
+
+      final response = await chatRepo.sendMessage(
+        data: messageData,
+        file: null,
+      );
+
+      if (!response.isSuccess && response.message.isNotEmpty) {
+        CustomToastMessage.showToast(
+          response.message,
+          ToastType.error,
+        );
+      }
     } catch (e) {
       logger.e('Error on suggestion tap: $e');
     }
@@ -820,9 +837,23 @@ class GroupChatRoomCtrl extends GetxController {
   }
 
   Future<void> clearChatHistory() async {
-    if (messages.isEmpty) return;
-
     try {
+      if (messages.isEmpty) {
+        CustomToastMessage.showToast(
+          'No messages to clear',
+          ToastType.info,
+        );
+        return;
+      }
+
+      if (selectedFile.value != null) {
+        CustomToastMessage.showToast(
+          'Please wait for file upload to complete',
+          ToastType.info,
+        );
+        return;
+      }
+
       final lastMessage = messages.first;
 
       final response = await chatRepo.clearChatHistory(
@@ -834,10 +865,6 @@ class GroupChatRoomCtrl extends GetxController {
         messages.clear();
         currentSkip.value = 0;
         hasMoreMessages.value = true;
-        CustomToastMessage.showToast(
-          StrConst.chatHistoryCleared.tr,
-          ToastType.success,
-        );
       } else if (response.message.isNotEmpty) {
         CustomToastMessage.showToast(
           response.message,
@@ -846,6 +873,10 @@ class GroupChatRoomCtrl extends GetxController {
       }
     } catch (e) {
       logger.e('Error clearing chat history: $e');
+      /*CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );*/
     }
   }
 
@@ -1163,6 +1194,7 @@ class _OptionTile extends StatelessWidget {
     required this.icon,
     required this.iconColor,
     required this.title,
+
     required this.onTap,
   });
 

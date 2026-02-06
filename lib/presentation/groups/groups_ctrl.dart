@@ -336,6 +336,15 @@ class GroupsCtrl extends GetxController {
           logger.f('📊 [NEW_MESSAGE] Incrementing unread: ${chat.unreadCount} → $newUnreadCount');
         }
 
+        DateTime parsedTime;
+        try {
+          final timeString = messageData['created_at'];
+          parsedTime = timeString is String ? DateTime.parse(timeString) : (timeString is DateTime ? timeString : DateTime.now());
+        } catch (e) {
+          logger.w('⚠️ [NEW_MESSAGE] Failed to parse time: $e');
+          parsedTime = DateTime.now();
+        }
+
         final updatedChat = GroupChatModel(
           roomId: chat.roomId,
           roomType: chat.roomType,
@@ -347,7 +356,7 @@ class GroupsCtrl extends GetxController {
           lastMessageId: messageData['id'],
           lastMessage: messageData['content'] ?? '',
           lastMessageType: messageData['message_type'],
-          lastMessageTime: messageData['created_at'],
+          lastMessageTime: parsedTime,
           lastSenderId: senderId,
           senderFName: messageData['f_name'] ?? '',
           senderLName: messageData['l_name'],
@@ -364,7 +373,7 @@ class GroupsCtrl extends GetxController {
         _applySearch();
         filteredChatList.refresh();
 
-        logger.f('✅ [NEW_MESSAGE] Chat list updated');
+        logger.f('✅ [NEW_MESSAGE] Chat list updated with unread: $newUnreadCount');
       } else {
         logger.w('⚠️ [NEW_MESSAGE] Room not found, fetching all chats');
         fetchChatLists();

@@ -199,6 +199,8 @@ class Japanese {
     StrConst.chatDeletedSuccessfully: "チャットが正常に削除されました",
     StrConst.delete: "削除",
     StrConst.chatRequestRejected: "リクエストが正常に拒否されました",
+    StrConst.chatNothingToClear: 'クリアするメッセージがありません',
+    StrConst.chatWaitForUpload: 'ファイルのアップロードが完了するまでお待ちください',
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "ユーザーが見つかりません",
     StrConst.homeNoMoreUsers: "これ以上ユーザーはいません",
@@ -240,6 +242,8 @@ class Japanese {
     StrConst.groupCreatedSuccessfully: "グループが作成されました！",
     StrConst.creating: "作成中...",
     StrConst.communitySelectAtLeastOneMember: "少なくとも1人のメンバーを選択してください",
+    StrConst.communityLeaveGroupConfirmation: "本当にこのグループを退出しますか？",
+    StrConst.leave: "退出",
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "グループ",
@@ -256,6 +260,7 @@ class Japanese {
     StrConst.groupApprovalLabel: "承認",
     StrConst.groupApprovalDesc: "このグループには承認が必要ですか？",
     StrConst.createGroup: "グループ作成",
+    StrConst.joinGroupToSendMessage: "メッセージを送信するにはグループに参加してください",
 
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "プロフィール",

@@ -268,5 +268,7 @@ class Italian {
     StrConst.successProfileUpdate: "Profilo Aggiornato con Successo",
     StrConst.successChangePassword: "Password Cambiata con Successo",
     StrConst.successAddress: "Indirizzo aggiornato con successo",
+    StrConst.chatNothingToClear: 'Nessun messaggio da cancellare',
+    StrConst.chatWaitForUpload: 'Attendi il completamento del caricamento del file',
   };
 }

@@ -374,6 +374,12 @@ class ChatRoomCtrl extends GetxController {
     } catch (e) {}
   }
 
+  void _checkVerificationBanner() {
+    if (messagesSentCount.value >= verificationMessageThreshold && !showVerificationBanner.value) {
+      showVerificationBanner.value = true;
+    }
+  }
+
   Future<void> fetchChatMessages({bool isPagination = false}) async {
     if (isLoading.value || (!hasMoreMessages.value && isPagination)) return;
 
@@ -491,6 +497,7 @@ class ChatRoomCtrl extends GetxController {
 
       if (response.isSuccess) {
         messagesSentCount.value++;
+        _checkVerificationBanner();
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
@@ -500,6 +507,9 @@ class ChatRoomCtrl extends GetxController {
       isSendingMessage.value = false;
     }
   }
+
+
+
 
   Future<void> onAttachmentTap() async {
     messageFocusNode.unfocus();
@@ -674,6 +684,8 @@ class ChatRoomCtrl extends GetxController {
 
   Future<void> submitVerification(int action) async {
     try {
+      showVerificationBanner.value = false;
+
       final response = await chatRepo.submitVerification(
         userId: chat.lastSenderId,
         action: action,
@@ -695,7 +707,6 @@ class ChatRoomCtrl extends GetxController {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      // CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
     }
   }
 
@@ -842,6 +853,7 @@ class ChatRoomCtrl extends GetxController {
 
       if (response.isSuccess) {
         messagesSentCount.value++;
+        _checkVerificationBanner();
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }

@@ -203,6 +203,8 @@ class Hindi {
     StrConst.chatDeletedSuccessfully: "चैट सफलतापूर्वक हटा दी गई",
     StrConst.delete: "हटाएं",
     StrConst.chatRequestRejected: "अनुरोध सफलतापूर्वक अस्वीकार कर दिया गया",
+    StrConst.chatNothingToClear: 'साफ करने के लिए कोई संदेश नहीं हैं',
+    StrConst.chatWaitForUpload: 'कृपया फ़ाइल अपलोड पूर्ण होने की प्रतीक्षा करें',
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "कोई उपयोगकर्ता नहीं मिला",
     StrConst.homeNoMoreUsers: "कोई और उपयोगकर्ता उपलब्ध नहीं",
@@ -244,6 +246,8 @@ class Hindi {
     StrConst.groupCreatedSuccessfully: "समूह सफलतापूर्वक बनाया गया!",
     StrConst.creating: "बना रहे हैं...",
     StrConst.communitySelectAtLeastOneMember: "कृपया कम से कम एक सदस्य चुनें",
+    StrConst.communityLeaveGroupConfirmation: "क्या आप वाकई इस समूह को छोड़ना चाहते हैं?",
+    StrConst.leave: "छोड़ें",
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "समूह",
@@ -260,6 +264,7 @@ class Hindi {
     StrConst.groupApprovalLabel: "अनुमोदन",
     StrConst.groupApprovalDesc: "क्या इस समूह को अनुमोदन की आवश्यकता है",
     StrConst.createGroup: "समूह बनाएं",
+    StrConst.joinGroupToSendMessage: "संदेश भेजने के लिए समूह में शामिल हों",
 
 
     /* -------------------- PROFILE -------------------- */

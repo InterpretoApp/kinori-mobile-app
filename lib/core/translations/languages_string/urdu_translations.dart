@@ -205,6 +205,8 @@ class Urdu {
     StrConst.chatDeletedSuccessfully: "چیٹ کامیابی سے حذف ہو گئی",
     StrConst.delete: "حذف کریں",
     StrConst.chatRequestRejected: "درخواست کامیابی سے مسترد کر دی گئی",
+    StrConst.chatNothingToClear: 'صاف کرنے کے لیے کوئی پیغامات نہیں ہیں',
+    StrConst.chatWaitForUpload: 'براہ کرم فائل اپ لوڈ مکمل ہونے کا انتظار کریں',
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "کوئی صارفین نہیں ملے",
     StrConst.homeNoMoreUsers: "مزید کوئی صارفین دستیاب نہیں",
@@ -248,6 +250,8 @@ class Urdu {
     StrConst.communitySelectAtLeastOneMember:
         "براہ کرم کم از کم ایک رکن منتخب کریں",
 
+    StrConst.communityLeaveGroupConfirmation: "کیا آپ واقعی اس گروپ کو چھوڑنا چاہتے ہیں؟",
+    StrConst.leave: "چھوڑیں",
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "گروپس",
     StrConst.allGroups: "تمام گروپس",
@@ -263,6 +267,7 @@ class Urdu {
     StrConst.groupApprovalLabel: "منظوری",
     StrConst.groupApprovalDesc: "کیا اس گروپ کو منظوری کی ضرورت ہے",
     StrConst.createGroup: "گروپ بنائیں",
+    StrConst.joinGroupToSendMessage: "پیغامات بھیجنے کے لیے گروپ میں شامل ہوں",
 
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "پروفائل",

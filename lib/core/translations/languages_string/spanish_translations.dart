@@ -201,6 +201,9 @@ class Spanish {
     StrConst.homeInSameState: "mismo estado",
     StrConst.homeInSameCountry: "mismo país",
     StrConst.homeInNewArrivals: "recién llegados",
+    StrConst.chatNothingToClear: 'No hay mensajes para borrar',
+    StrConst.chatWaitForUpload: 'Por favor espera a que se complete la carga del archivo',
+
 
     /* -------------------- COMMUNITY -------------------- */
     StrConst.communityTitle: "Comunidades",
@@ -229,7 +232,8 @@ class Spanish {
     StrConst.groupCreatedSuccessfully: "¡Grupo creado exitosamente!",
     StrConst.creating: "Creando...",
     StrConst.communitySelectAtLeastOneMember: "Por favor selecciona al menos un miembro",
-
+    StrConst.communityLeaveGroupConfirmation: "¿Estás seguro de que quieres salir de este grupo?",
+    StrConst.leave: "Salir",
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "Grupos",
     StrConst.allGroups: "Todos los Grupos",
@@ -245,6 +249,7 @@ class Spanish {
     StrConst.groupApprovalLabel: "Aprobación",
     StrConst.groupApprovalDesc: "¿Este grupo requiere aprobación?",
     StrConst.createGroup: "Crear Grupo",
+    StrConst.joinGroupToSendMessage: "Únete al grupo para enviar mensajes",
 
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "Perfil",

@@ -188,6 +188,8 @@ class Portuguese {
     StrConst.chatDeletedSuccessfully: "Chat excluído com sucesso",
     StrConst.delete: "Excluir",
     StrConst.chatRequestRejected: "Solicitação rejeitada com sucesso",
+    StrConst.chatNothingToClear: 'Não há mensagens para limpar',
+    StrConst.chatWaitForUpload: 'Por favor, aguarde a conclusão do upload do arquivo',
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Nenhum usuário encontrado",
     StrConst.homeNoMoreUsers: "Não há mais usuários disponíveis",
@@ -229,6 +231,8 @@ class Portuguese {
     StrConst.groupCreatedSuccessfully: "Grupo criado com sucesso!",
     StrConst.creating: "Criando...",
     StrConst.communitySelectAtLeastOneMember: "Por favor, selecione pelo menos um membro",
+    StrConst.communityLeaveGroupConfirmation: "Tem certeza de que deseja sair deste grupo?",
+    StrConst.leave: "Sair",
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "Grupos",
@@ -245,6 +249,7 @@ class Portuguese {
     StrConst.groupApprovalLabel: "Aprovação",
     StrConst.groupApprovalDesc: "Este grupo requer aprovação",
     StrConst.createGroup: "Criar Grupo",
+    StrConst.joinGroupToSendMessage: "Entre no grupo para enviar mensagens",
 
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "Perfil",
