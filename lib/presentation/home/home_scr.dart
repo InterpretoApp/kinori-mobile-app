@@ -386,7 +386,7 @@ class _UserFeedCard extends StatelessWidget {
               Expanded(
                 child: _UserImageSection(
                   user: user,
-                  isVerified: user.isVerifiedOrigin == 1,
+                  isVerified: user.isVerified == 1,
                 ),
               ),
               15.h.verticalSpace,
@@ -790,8 +790,10 @@ class MapViewContent extends StatelessWidget {
                     mapToolbarEnabled: false,
                     markers: Set<Marker>.from(c.markers),
                     onMapCreated: c.onMapCreated,
-                    onTap: (_) {
+                    onCameraMove: c.onCameraMove,
+                    onTap: (latLng) async {
                       c.hideUserCard();
+                      await c.zoomInAtTap(latLng);
                     },
                   );
                 }),

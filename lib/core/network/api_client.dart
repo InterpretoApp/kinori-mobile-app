@@ -5,6 +5,9 @@ import 'package:flutter_kinori/core/constants/api_error_constants.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/core/utils/logger.dart';
 
+import '../../presentation/utils/custom_toast_and_loader_component.dart';
+import '../../presentation/utils/toast_view.dart';
+
 final apiService = _ApiService();
 
 class _ApiService {
@@ -146,6 +149,8 @@ class _ApiService {
 }
 
 class ApiInterceptor extends Interceptor {
+  static bool _isLoggingOut = false;
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     try {
@@ -214,6 +219,8 @@ class ApiInterceptor extends Interceptor {
           case 401:
           case 403:
             error = UnauthorizedException(err.requestOptions);
+            logger.e('Unauthorized! Status Code: ${err.response?.statusCode}');
+            _handleUnauthorizedError();
             break;
           case 404:
             error = NotFoundException(err.requestOptions);
@@ -235,5 +242,35 @@ class ApiInterceptor extends Interceptor {
     }
     logger.e('API Error: ${error.message}');
     handler.next(error);
+  }
+
+  /// Handles unauthorized error and performs logout
+  void _handleUnauthorizedError() {
+    // Prevent multiple simultaneous logout calls
+    if (_isLoggingOut) {
+      logger.w('Logout already in progress, skipping duplicate logout');
+      return;
+    }
+
+    _isLoggingOut = true;
+
+    // Use Future.microtask to ensure this runs after the current event loop
+    Future.microtask(() async {
+      try {
+        logger.i('Logout already in progress, skipping duplicate logout');
+
+        // Perform logout
+        await app.logout(isBlocked: true);
+
+        logger.i('Forced logout completed successfully');
+      } catch (e, stackTrace) {
+        logger.e('Error during forced logout: $e', stackTrace);
+      } finally {
+        // Reset the flag after a short delay to allow for retry if needed
+        Future.delayed(const Duration(seconds: 2), () {
+          _isLoggingOut = false;
+        });
+      }
+    });
   }
 }

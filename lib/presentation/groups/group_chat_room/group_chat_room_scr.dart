@@ -17,6 +17,7 @@ import 'package:html_unescape/html_unescape.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../data/models/community_model.dart';
 import '../../chat/chat_room/chat_room_scr.dart';
+import '../../utils/clear_chat_dialog.dart';
 import 'group_chat_bubble.dart';
 import '../../utils/enums.dart';
 import 'group_chat_room_ctrl.dart';
@@ -101,7 +102,11 @@ class GroupChatRoomScr extends StatelessWidget {
                   Row(
                     children: [
                       GestureDetector(
-                        onTap: () => c.showClearChatDialog(),
+                        onTap: (){
+                          ClearChatDialog.show(
+                            onClear: c.clearChatHistory,
+                          );
+                        },
                         child: Image.asset(
                           AppAssets.moreIcon,
                           width: 20,
