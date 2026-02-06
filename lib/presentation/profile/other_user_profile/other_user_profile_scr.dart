@@ -110,6 +110,7 @@ class UserProfileAvatar extends StatelessWidget {
                   : null,
             ),
           ),
+          if(user.isVerified == 1)
           Positioned(
             bottom: 6,
             right: 8,

@@ -35,7 +35,7 @@ class OtherUserProfileCtrl extends GetxController {
         throw response.message;
       }
     } catch (e, stackTrace) {
-      CustomToastMessage.showToast('Failed to load user data', ToastType.error);
+     // CustomToastMessage.showToast('Failed to load user data', ToastType.error);
       logger.e(e.toString(), stackTrace);
     } finally {
       isLoading(false);

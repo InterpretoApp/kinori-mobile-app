@@ -15,6 +15,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 import 'package:html_unescape/html_unescape.dart';
+import '../../utils/clear_chat_dialog.dart';
 import '../../utils/enums.dart';
 import 'chat_room_ctrl.dart';
 import 'chat_bubble.dart';
@@ -80,7 +81,11 @@ class ChatRoomScr extends StatelessWidget {
                   Row(
                     children: [
                       GestureDetector(
-                        onTap: () => c.showClearChatDialog(),
+                        onTap: (){
+                          ClearChatDialog.show(
+                            onClear: c.clearChatHistory,
+                          );
+                        },
                         child: Image.asset(
                           AppAssets.moreIcon,
                           width: 20,
@@ -1158,3 +1163,4 @@ class _VerificationChip extends StatelessWidget {
     );
   }
 }
+

@@ -219,6 +219,10 @@ class _InitService {
         Get.offAllNamed(AppRoutes.loginScr);
       } else if (userModel().isOnboardingComplete == 0) {
         Get.offAllNamed(AppRoutes.profileSetupFlowScr);
+      }else if (userModel().status ==2) {
+        CustomToastMessage.showToast("Account Deleted or Blocked.", ToastType.error);
+        await logout();
+        return;
       } else {
         Get.offAllNamed(AppRoutes.bottomNavigationScr);
         connectSocket.initialize();
@@ -242,7 +246,7 @@ class _InitService {
         throw response.message;
       }
     } catch (e, stackTrace) {
-      CustomToastMessage.showToast('Failed to load user data', ToastType.error);
+     // CustomToastMessage.showToast('Failed to load user data', ToastType.error);
       logger.e('Failed to load user data---${e.toString()}', stackTrace);
     }
   }
@@ -310,7 +314,7 @@ class _InitService {
     return major * 10000 + minor * 100 + patch;
   }
 
-  Future<void> logout() async {
+  Future<void> logout({bool isBlocked = false}) async {
     try {
       await addFcmTokenApi(isLogout: true);
 
@@ -321,7 +325,15 @@ class _InitService {
 
       Get.offAllNamed(AppRoutes.loginScr);
 
-      CustomToastMessage.showToast(StrConst.successLogout.tr, ToastType.success);
+      if(isBlocked){
+        CustomToastMessage.showToast(
+          'Your account has been blocked. Please contact support',
+          ToastType.error,
+        );
+      }else{
+        CustomToastMessage.showToast(StrConst.successLogout.tr, ToastType.success);
+      }
+
       logger.i('User logged out successfully');
     } catch (e, stackTrace) {
       logger.e('Logout failed: $e', stackTrace);

@@ -37,6 +37,8 @@ class HomeCtrl extends GetxController {
 
   final Rx<LatLng> currentLatLng = const LatLng(28.4595, 77.0266).obs;
 
+  RxDouble currentZoom = 13.0.obs;
+
   final RxSet<Marker> markers = <Marker>{}.obs;
   final RxBool isMapLoading = true.obs;
 
@@ -186,6 +188,31 @@ class HomeCtrl extends GetxController {
       CameraUpdate.newLatLngZoom(currentLatLng.value, 13),
     );
   }
+
+  void onCameraMove(CameraPosition position) {
+    currentZoom.value = position.zoom;
+  }
+
+  Future<void> zoomInAtTap(LatLng target) async {
+    if (mapController == null) return;
+
+    const double zoomStep = 1.8;   // Google-like zoom step
+    const double maxZoom = 18.0;   // Safe max zoom
+
+    final double newZoom =
+    (currentZoom.value + zoomStep).clamp(currentZoom.value, maxZoom);
+
+    await mapController!.animateCamera(
+      CameraUpdate.newCameraPosition(
+        CameraPosition(
+          target: target,
+          zoom: newZoom,
+        ),
+      ),
+    );
+  }
+
+
 
   void hideUserCard() async {
     showUserCard.value = false;

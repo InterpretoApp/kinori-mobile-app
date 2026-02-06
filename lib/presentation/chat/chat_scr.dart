@@ -12,6 +12,7 @@ import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:html_unescape/html_unescape.dart';
+import '../utils/button_component.dart';
 import '../utils/main_scaffold.dart';
 
 class ChatScr extends StatelessWidget {
@@ -99,30 +100,13 @@ class ChatScr extends StatelessWidget {
                         key: Key('chat_${chat.roomId}'),
                         direction: DismissDirection.endToStart,
                         confirmDismiss: (direction) async {
-                          return await Get.dialog<bool>(
-                            AlertDialog(
-                              title: Text(StrConst.deleteChat.tr),
-                              content: Text(StrConst.deleteChatConfirmation.tr),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Get.back(result: false),
-                                  child: Text(StrConst.cancel.tr),
-                                ),
-                                TextButton(
-                                  onPressed: () => Get.back(result: true),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: AppColors.primaryColor,
-                                  ),
-                                  child: Text(StrConst.delete.tr),
-                                ),
-                              ],
-                            ),
-                          ) ?? false;
+                          return await DeleteChatDialog.confirm();
                         },
                         onDismissed: (direction) {
                           c.deleteDirectChat(chat.roomId!);
                         },
                         background: Container(
+                          margin: EdgeInsets.only(bottom: 15),
                           alignment: Alignment.centerRight,
                           padding: EdgeInsets.only(right: 20),
                           decoration: BoxDecoration(
@@ -242,6 +226,86 @@ class ChatScr extends StatelessWidget {
           ],
         ).paddingSymmetric(horizontal: 20),
       ),
+    );
+  }
+}
+
+class DeleteChatDialog extends StatelessWidget {
+  const DeleteChatDialog({super.key});
+
+  /// ✅ Used by Dismissible (returns true / false)
+  static Future<bool> confirm() async {
+    final result = await Get.dialog<bool>(
+      const DeleteChatDialog(),
+    );
+    return result ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: AppColors.dialogBgColor,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          /// Icon (same style as LogoutDialog)
+          Icon(
+            Icons.delete,
+            color: AppColors.primaryColor,
+            size: 45,
+          ),
+
+          10.h.verticalSpace,
+
+          /// Title
+          Text(
+            StrConst.deleteChat.tr,
+            textAlign: TextAlign.center,
+            style: context.textTheme.headlineMedium,
+          ),
+
+          5.h.verticalSpace,
+
+          /// Subtitle
+          Text(
+            StrConst.deleteChatConfirmation.tr,
+            textAlign: TextAlign.center,
+            style: context.textTheme.bodyMedium,
+          ),
+
+          20.h.verticalSpace,
+
+          /// Buttons
+          Row(
+            children: [
+              Expanded(
+                child: OutlineButtonComponent(
+                  btnText: StrConst.cancel.tr,
+                  onBtnPressed: () {
+                    Get.back(result: false);
+                  },
+                ),
+              ),
+
+              6.w.horizontalSpace,
+
+              Expanded(
+                child: ButtonComponent(
+                  StrConst.delete.tr,
+                  onBtnPressed: () {
+                    Get.back(result: true);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ).paddingAll(20),
     );
   }
 }

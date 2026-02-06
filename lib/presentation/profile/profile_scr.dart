@@ -235,6 +235,7 @@ class ProfileAvatar extends StatelessWidget {
               );
             }),
           ),
+          if(app.userModel().isVerified == 1)
           Positioned(
             bottom: 6,
             right: 8,
