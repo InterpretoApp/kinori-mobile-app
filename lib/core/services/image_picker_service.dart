@@ -1,8 +1,12 @@
 import 'dart:io';
 
+import 'package:flutter_kinori/core/constants/app_colors.dart';
+import 'package:get/get.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
+
+import '../constants/string_constants.dart';
 
 class ImagePickerService {
   ImagePickerService._privateConstructor();
@@ -71,28 +75,38 @@ class ImagePickerService {
     if (context == null) return null;
 
     final ImageSource? source = await showModalBottomSheet<ImageSource>(
+      backgroundColor: AppColors.dialogBgColor,
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: const Text('Gallery'),
+              leading: const Icon(Icons.photo_library, color: AppColors.primaryColor,),
+              title: Text(
+                StrConst.chatChooseFromGallery.tr,
+                style: Get.context!.textTheme.titleSmall,
+              ),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt),
-              title: const Text('Camera'),
+              leading: const Icon(Icons.camera_alt, color: AppColors.primaryColor),
+              title: Text(
+                StrConst.chatTakePhoto.tr,
+                style: Get.context!.textTheme.titleSmall,
+              ),
               onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.cancel),
-              title: const Text('Cancel'),
+              leading: const Icon(Icons.cancel, color: AppColors.primaryColor),
+              title: Text(
+                StrConst.cancel.tr,
+                style: Get.context!.textTheme.titleSmall,
+              ),
               onTap: () => Navigator.pop(ctx),
             ),
           ],
-        ),
+        ).paddingAll(20),
       ),
     );
 
