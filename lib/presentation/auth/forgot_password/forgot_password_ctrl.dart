@@ -25,7 +25,7 @@ class ForgotPasswordCtrl extends GetxController {
   }
 
   void forgotPasswordSendMail() async {
-    CustomLoaderMessage.showLoader(false);
+    CustomLoaderMessage.showLoader(true);
 
     try {
       ApiResponse response = await authRepo.forgotPasswordApi(

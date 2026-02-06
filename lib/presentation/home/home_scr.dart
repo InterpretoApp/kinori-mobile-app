@@ -512,9 +512,11 @@ class _UserInfo extends StatelessWidget {
         if (user.age != null && user.age! > 0)
           Row(
             children: [
-              Expanded(
+              Flexible(
                 child: Text(
                   '$fullName, ',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: context.textTheme.headlineLarge?.copyWith(
                     color: AppColors.primaryColor,
                     fontSize: 24.sp,

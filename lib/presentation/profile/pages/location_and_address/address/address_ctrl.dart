@@ -310,7 +310,7 @@ class EditAddressCtrl extends GetxController{
   }
 
   Future<void> submitLocation() async {
-    CustomLoaderMessage.showLoader(false);
+    CustomLoaderMessage.showLoader(true);
     try {
       // Basic validation
       if (addressController.text.trim().isEmpty) {
