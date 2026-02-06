@@ -265,6 +265,7 @@ class English {
     StrConst.groupApprovalLabel: "Approval",
     StrConst.groupApprovalDesc: "Does this group require approval",
     StrConst.createGroup: "Create Group",
+    StrConst.joinGroupToSendMessage: "Join the group to send messages",
 
 
     /* -------------------- PROFILE -------------------- */

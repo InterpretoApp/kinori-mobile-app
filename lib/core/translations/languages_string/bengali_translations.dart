@@ -203,6 +203,9 @@ class Bengali {
     StrConst.chatDeletedSuccessfully: "চ্যাট সফলভাবে মুছে ফেলা হয়েছে",
     StrConst.delete: "মুছুন",
     StrConst.chatRequestRejected: "অনুরোধ সফলভাবে প্রত্যাখ্যান করা হয়েছে",
+    StrConst.chatNothingToClear: 'মুছে ফেলার জন্য কোনো বার্তা নেই',
+    StrConst.chatWaitForUpload: 'ফাইল আপলোড সম্পন্ন হওয়া পর্যন্ত অপেক্ষা করুন',
+
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "কোনো ব্যবহারকারী পাওয়া যায়নি",
     StrConst.homeNoMoreUsers: "আর কোনো ব্যবহারকারী উপলব্ধ নেই",
@@ -244,6 +247,8 @@ class Bengali {
     StrConst.groupCreatedSuccessfully: "গ্রুপ সফলভাবে তৈরি হয়েছে!",
     StrConst.creating: "তৈরি হচ্ছে...",
     StrConst.communitySelectAtLeastOneMember: "অনুগ্রহ করে কমপক্ষে একজন সদস্য নির্বাচন করুন",
+    StrConst.communityLeaveGroupConfirmation: 'আপনি কি নিশ্চিত যে আপনি এই গ্রুপটি ছেড়ে যেতে চান?',
+    StrConst.leave: 'গ্রুপ ছাড়ুন',
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "গ্রুপ",
@@ -260,6 +265,7 @@ class Bengali {
     StrConst.groupApprovalLabel: "অনুমোদন",
     StrConst.groupApprovalDesc: "এই গ্রুপে কি অনুমোদনের প্রয়োজন আছে",
     StrConst.createGroup: "গ্রুপ তৈরি করুন",
+    StrConst.joinGroupToSendMessage: 'বার্তা পাঠাতে গ্রুপে যোগ দিন',
 
 
     /* -------------------- PROFILE -------------------- */

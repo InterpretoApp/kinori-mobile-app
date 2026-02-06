@@ -199,6 +199,9 @@ class Chinese {
     StrConst.chatDeletedSuccessfully: "聊天已成功删除",
     StrConst.delete: "删除",
     StrConst.chatRequestRejected: "请求已成功拒绝",
+    StrConst.chatNothingToClear: '没有可清除的消息',
+    StrConst.chatWaitForUpload: '请等待文件上传完成',
+
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "未找到用户",
     StrConst.homeNoMoreUsers: "没有更多用户",
@@ -240,6 +243,8 @@ class Chinese {
     StrConst.groupCreatedSuccessfully: "群组创建成功！",
     StrConst.creating: "创建中...",
     StrConst.communitySelectAtLeastOneMember: "请至少选择一名成员",
+    StrConst.communityLeaveGroupConfirmation: '您确定要退出该群组吗？',
+    StrConst.leave: '退出',
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "群组",
@@ -256,6 +261,8 @@ class Chinese {
     StrConst.groupApprovalLabel: "审批",
     StrConst.groupApprovalDesc: "该群组是否需要审批？",
     StrConst.createGroup: "创建群组",
+    StrConst.joinGroupToSendMessage: '加入群组以发送消息',
+
 
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "个人资料",
