@@ -512,11 +512,13 @@ class _UserInfo extends StatelessWidget {
         if (user.age != null && user.age! > 0)
           Row(
             children: [
-              Text(
-                '$fullName, ',
-                style: context.textTheme.headlineLarge?.copyWith(
-                  color: AppColors.primaryColor,
-                  fontSize: 24.sp,
+              Expanded(
+                child: Text(
+                  '$fullName, ',
+                  style: context.textTheme.headlineLarge?.copyWith(
+                    color: AppColors.primaryColor,
+                    fontSize: 24.sp,
+                  ),
                 ),
               ),
               Text(
