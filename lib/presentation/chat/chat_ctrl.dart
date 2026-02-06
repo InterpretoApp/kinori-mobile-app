@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:async';
 
 import '../../core/services/chat_event_service.dart';
+import '../../core/utils/logger.dart';
 
 class ChatCtrl extends GetxController {
   final ChatRepo chatRepo;
@@ -516,18 +517,27 @@ class ChatCtrl extends GetxController {
     await fetchChatLists();
   }
 
-  Future<void> refreshChatList() async {
-    await refreshChatLists();
-  }
-
-  Future<void> deleteDirectChat(int roomId) async {
+  Future<void> deleteDirectChat({
+    int? roomId,
+    int? requestId,
+  }) async {
     try {
-      final response = await chatRepo.deleteDirectChat(roomId: roomId);
+      final response = await chatRepo.deleteDirectChat(
+        roomId: roomId,
+        requestId: requestId,
+      );
 
       if (response.isSuccess) {
-        chatList.removeWhere((chat) => chat.roomId == roomId);
+        chatList.removeWhere(
+              (chat) =>
+          chat.roomId == roomId ||
+              chat.requestId == requestId,
+        );
+
         chatList.refresh();
+        refreshChatLists();
         _applySearch();
+
         CustomToastMessage.showToast(
           response.message ?? StrConst.chatDeletedSuccessfully.tr,
           ToastType.success,
@@ -536,7 +546,8 @@ class ChatCtrl extends GetxController {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-
+      logger.e('Delete chat failed: $e');
     }
   }
+
 }

@@ -519,7 +519,7 @@ class ChatRoomCtrl extends GetxController {
       Container(
         padding: EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColors.warmColor,
+          color: AppColors.dialogBgColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -532,9 +532,7 @@ class ChatRoomCtrl extends GetxController {
               ),
               title: Text(
                 StrConst.chatChooseFromGallery.tr,
-                style: Get.context!.textTheme.titleSmall?.copyWith(
-                  color: AppColors.secondaryColor,
-                ),
+                style: Get.context!.textTheme.titleSmall,
               ),
               onTap: () {
                 Get.back();
@@ -545,9 +543,7 @@ class ChatRoomCtrl extends GetxController {
               leading: Icon(Icons.camera_alt, color: AppColors.primaryColor),
               title: Text(
                 StrConst.chatTakePhoto.tr,
-                style: Get.context!.textTheme.titleSmall?.copyWith(
-                  color: AppColors.secondaryColor,
-                ),
+                style: Get.context!.textTheme.titleSmall
               ),
               onTap: () {
                 Get.back();
@@ -556,7 +552,7 @@ class ChatRoomCtrl extends GetxController {
             ),
             ListTile(
               leading: Icon(Icons.video_library, color:AppColors.primaryColor),
-              title: Text(StrConst.chatChooseVideo.tr),
+              title: Text(StrConst.chatChooseVideo.tr,style: Get.context!.textTheme.titleSmall),
               onTap: () {
                 Get.back();
                 pickVideo();

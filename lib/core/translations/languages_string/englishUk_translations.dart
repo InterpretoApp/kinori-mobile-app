@@ -203,6 +203,9 @@ class EnglishUK {
     StrConst.chatDeletedSuccessfully: "Chat deleted successfully",
     StrConst.delete: "Delete",
     StrConst.chatRequestRejected: "Request rejected successfully",
+    StrConst.chatNothingToClear: 'No messages to clear',
+    StrConst.chatWaitForUpload: 'Please wait for file upload to complete',
+
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",
     StrConst.homeNoMoreUsers: "No more users available",
@@ -245,6 +248,8 @@ class EnglishUK {
     StrConst.creating: "Creating...",
     StrConst.communitySelectAtLeastOneMember:
         "Please select at least one member",
+    StrConst.communityLeaveGroupConfirmation: "Are you sure you want to leave this group?",
+    StrConst.leave: "Leave",
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "Groups",
@@ -261,6 +266,7 @@ class EnglishUK {
     StrConst.groupApprovalLabel: "Approval",
     StrConst.groupApprovalDesc: "Does this group require approval",
     StrConst.createGroup: "Create Group",
+    StrConst.joinGroupToSendMessage: "Join the group to send messages",
 
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "Profile",

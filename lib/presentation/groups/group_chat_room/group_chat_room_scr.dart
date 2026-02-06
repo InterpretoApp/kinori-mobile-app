@@ -260,15 +260,17 @@ class GroupChatRoomScr extends StatelessWidget {
                     }
                     return SizedBox.shrink();
                   }),
+                  if(c.chat.memberStatus==1)
                   ChatSuggestionChips(
                     suggestions: [
                       _unescape.convert(StrConst.chatHi.tr),
-                      _unescape.convert(StrConst.chatWhereAreYouFrom.tr),
+                      _unescape.convert(StrConst.communityJoin.tr),
                       _unescape.convert(StrConst.chatLetsConnect.tr),
                     ],
                     onTap: c.onSuggestionTap,
                   ),
                   10.h.verticalSpace,
+                  if(c.chat.memberStatus==1)
                   Row(
                     children: [
                       Expanded(
@@ -283,6 +285,8 @@ class GroupChatRoomScr extends StatelessWidget {
                       SendButton(onTap: c.sendMessage),
                     ],
                   ),
+                  if(c.chat.memberStatus!=1)
+                  Text(StrConst.joinGroupToSendMessage.tr, style: context.textTheme.bodyMedium),
                   Obx(() {
                     if (c.isEmojiPickerVisible.value) {
                       return c.buildEmojiPicker();

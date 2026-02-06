@@ -4,6 +4,7 @@ import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/core/routes/app_routes.dart';
+import 'package:flutter_kinori/core/utils/logger.dart';
 import 'package:flutter_kinori/presentation/chat/chat_ctrl.dart';
 import 'package:flutter_kinori/presentation/utils/common_appbar.dart';
 import 'package:flutter_kinori/presentation/utils/common_list_card.dart';
@@ -105,7 +106,13 @@ class ChatScr extends StatelessWidget {
                         onDismissed: (direction) {
 
                           final deleteId = chat.roomId ?? chat.requestId!;
-                          c.deleteDirectChat(deleteId);
+
+                          logger.w("Deleting chat with ID: ${chat.requestId}, Room ID: ${chat.roomId}");
+                          c.deleteDirectChat(
+                            roomId: chat.roomId,
+                            requestId: chat.roomId == null ? chat.requestId : null,
+                          );
+
                         },
                         background: Container(
                           margin: EdgeInsets.only(bottom: 15),

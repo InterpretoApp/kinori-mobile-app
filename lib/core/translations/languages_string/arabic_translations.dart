@@ -203,6 +203,8 @@ class Arabic {
     StrConst.deleteChatConfirmation: "هل أنت متأكد أنك تريد حذف هذه المحادثة؟",
     StrConst.chatDeletedSuccessfully: "تم حذف المحادثة بنجاح",
     StrConst.delete: "حذف",
+    StrConst.chatNothingToClear: 'لا توجد رسائل لمسحها',
+    StrConst.chatWaitForUpload: 'يرجى الانتظار حتى يكتمل رفع الملف',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "لم يتم العثور على مستخدمين",
@@ -245,6 +247,8 @@ class Arabic {
     StrConst.groupCreatedSuccessfully: "تم إنشاء المجموعة بنجاح!",
     StrConst.creating: "جاري الإنشاء...",
     StrConst.communitySelectAtLeastOneMember: "الرجاء اختيار عضو واحد على الأقل",
+    StrConst.communityLeaveGroupConfirmation: 'هل أنت متأكد أنك تريد مغادرة هذه المجموعة؟',
+    StrConst.leave: 'مغادرة',
 
     /* -------------------- GROUPS -------------------- */
     StrConst.groupsTitle: "المجموعات",
@@ -261,6 +265,7 @@ class Arabic {
     StrConst.groupApprovalLabel: "الموافقة",
     StrConst.groupApprovalDesc: "هل تتطلب هذه المجموعة موافقة",
     StrConst.createGroup: "إنشاء مجموعة",
+    StrConst.joinGroupToSendMessage: 'انضم إلى المجموعة لإرسال الرسائل',
 
 
     /* -------------------- PROFILE -------------------- */
