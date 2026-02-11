@@ -20,7 +20,7 @@ class UserImpl extends UserRepo{
       if (response.isSuccess) {
         return response;
       }
-      return ApiResponse(message: response.message);
+      return response;
     } catch (e) {
       logger.e('Error get user by id: ${e.toString()}');
       rethrow;
@@ -42,7 +42,7 @@ class UserImpl extends UserRepo{
         return response;
       }
 
-      return ApiResponse(message: response.message);
+      return response;
     } catch (e) {
 
       logger.e('Error get update user: ${e.toString()}');
@@ -62,7 +62,7 @@ class UserImpl extends UserRepo{
       if (response.isSuccess) {
         return response;
       }
-      return ApiResponse(message: response.message);
+      return response;
     } catch (e) {
       logger.e('Error get interests list: ${e.toString()}');
       rethrow;

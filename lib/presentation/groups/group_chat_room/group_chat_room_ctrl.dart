@@ -1042,7 +1042,7 @@ class GroupChatRoomCtrl extends GetxController {
                     ),
                     SizedBox(width: width * 0.03),
                     Text(
-                      'Edit Message',
+                      StrConst.chatEditMessage.tr,
                       style: context.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: Get.isDarkMode ? AppColors.warmColor : AppColors.secondaryColor,
