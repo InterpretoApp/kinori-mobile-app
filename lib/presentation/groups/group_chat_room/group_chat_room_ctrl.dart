@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/app_colors.dart';
@@ -13,8 +14,8 @@ import 'package:flutter_kinori/presentation/utils/toast_view.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:html_unescape/html_unescape.dart';
-
 import '../../../core/utils/logger.dart';
+import '../../chat/message_queue_service.dart';
 
 class GroupChatRoomCtrl extends GetxController {
   final ChatRepo chatRepo;
@@ -41,8 +42,13 @@ class GroupChatRoomCtrl extends GetxController {
 
   RxBool isEmojiPickerVisible = false.obs;
   RxBool socketInitialized = false.obs;
+  RxBool isSocketConnected = true.obs;
+  RxBool hasNetworkConnection = true.obs;
+  RxBool isSendingMessage = false.obs;
 
   Worker? _socketWorker;
+  Timer? _networkCheckTimer;
+  Timer? _reconnectTimer;
 
   @override
   void onInit() {
@@ -63,15 +69,107 @@ class GroupChatRoomCtrl extends GetxController {
     try {
       app.setActiveRoom(chat.roomId);
 
+      _initializeMessageQueue();
       _setupScrollListener();
       _setupFocusListener();
       _setupSocketListener();
+      _setupSocketStatusListener();
+      _startNetworkMonitoring();
 
       fetchChatMessages();
-
       _joinRoomSafely();
+      _processPendingMessages();
     } catch (e) {
       logger.e("Error initializing controller: $e");
+    }
+  }
+
+  void _initializeMessageQueue() {
+    MessageQueueService.instance.initialize(
+      sendCallback: (message) async {
+        try {
+          final response = await chatRepo.sendMessage(
+            data: message.data,
+            file: message.filePath != null ? File(message.filePath!) : null,
+          );
+
+          if (response.isSuccess) {
+            messages.removeWhere((msg) => msg.id == message.tempMessageId);
+            messages.refresh();
+          } else {
+            throw Exception(response.message);
+          }
+        } catch (e) {
+          rethrow;
+        }
+      },
+    );
+  }
+
+  void _startNetworkMonitoring() {
+    _networkCheckTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
+      final hasNetwork = await _checkNetworkConnection();
+      if (hasNetworkConnection.value != hasNetwork) {
+        hasNetworkConnection.value = hasNetwork;
+
+        if (hasNetwork) {
+          _onNetworkRestored();
+        }
+      }
+    });
+  }
+
+  Future<bool> _checkNetworkConnection() async {
+    try {
+      final result = await InternetAddress.lookup('google.com').timeout(
+        const Duration(seconds: 3),
+      );
+      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _onNetworkRestored() {
+    if (!connectSocket.isConnected.value) {
+      _reconnectTimer?.cancel();
+      _reconnectTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+        if (connectSocket.isConnected.value) {
+          timer.cancel();
+          connectSocket.joinRoom(chat.roomId);
+          _processPendingMessages();
+        }
+      });
+
+      Future.delayed(const Duration(seconds: 5), () {
+        _reconnectTimer?.cancel();
+      });
+    } else {
+      _processPendingMessages();
+    }
+  }
+
+  void _setupSocketStatusListener() {
+    ever(connectSocket.isConnected, (connected) {
+      isSocketConnected.value = connected;
+      if (connected && hasNetworkConnection.value) {
+        _processPendingMessages();
+        Future.delayed(const Duration(milliseconds: 800), () {
+          if (connectSocket.isConnected.value) {
+            connectSocket.joinRoom(chat.roomId);
+          }
+        });
+      }
+    });
+  }
+
+  Future<void> _processPendingMessages() async {
+    if (!isSocketConnected.value || !hasNetworkConnection.value) return;
+
+    final queueService = MessageQueueService.instance;
+    if (queueService.hasMessages) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      await queueService.processQueue();
     }
   }
 
@@ -115,6 +213,8 @@ class GroupChatRoomCtrl extends GetxController {
       messageController.dispose();
       scrollController.dispose();
       messageFocusNode.dispose();
+      _networkCheckTimer?.cancel();
+      _reconnectTimer?.cancel();
 
       _socketWorker?.dispose();
     } catch (e) {
@@ -254,6 +354,8 @@ class GroupChatRoomCtrl extends GetxController {
       if (castedMessage['room_id'] != chat.roomId) return;
 
       final messageId = castedMessage['id'];
+      final senderId = castedMessage['sender_id'];
+      final currentUserId = app.userModel.value?.id ?? 0;
 
       if (deletedMessageIds.contains(messageId)) {
         logger.f('⚠️ [NEW_MESSAGE] Skipping deleted message: $messageId');
@@ -265,6 +367,10 @@ class GroupChatRoomCtrl extends GetxController {
         return;
       }
 
+      if (senderId == currentUserId) {
+        messages.removeWhere((msg) => msg.senderId == currentUserId && msg.id > 1000000000000);
+      }
+
       final exists = messages.any((msg) => msg.id == messageId);
       if (exists) {
         logger.f('⚠️ [NEW_MESSAGE] Message already exists in list, skipping');
@@ -272,7 +378,6 @@ class GroupChatRoomCtrl extends GetxController {
       }
 
       final newMessage = ChatMessageModel.fromJson(castedMessage);
-      final currentUserId = app.userModel.value?.id ?? 0;
 
       logger.f('✅ [NEW_MESSAGE] Adding message to list');
       messages.insert(0, newMessage);
@@ -439,7 +544,10 @@ class GroupChatRoomCtrl extends GetxController {
     try {
       logger.f('✅ [ROOM_READ_UPDATE] Updating message status to READ');
 
+      final userId = updateData['user_id'];
       final currentUserId = app.userModel.value?.id ?? 0;
+
+      if (userId == currentUserId) return;
 
       for (var i = 0; i < messages.length; i++) {
         final msg = messages[i];
@@ -533,28 +641,156 @@ class GroupChatRoomCtrl extends GetxController {
   }
 
   Future<void> onSuggestionTap(String text) async {
+    if (isSendingMessage.value) return;
+
     try {
       final unescapedText = htmlUnescape.convert(text);
-
-      final Map<String, dynamic> messageData = {
-        'message_type': 1,
-        'room_id': chat.roomId,
-        'content': unescapedText,
-      };
-
-      final response = await chatRepo.sendMessage(
-        data: messageData,
-        file: null,
-      );
-
-      if (!response.isSuccess && response.message.isNotEmpty) {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.error,
-        );
-      }
+      await _sendMessageInternal(messageText: unescapedText);
     } catch (e) {
       logger.e('Error on suggestion tap: $e');
+    }
+  }
+
+  Future<void> sendMessage() async {
+    final rawText = messageController.text.trim();
+    final messageText = htmlUnescape.convert(rawText);
+    final hasText = messageText.isNotEmpty;
+    final hasFile = selectedFile.value != null;
+
+    if ((!hasText && !hasFile) || isSendingMessage.value) return;
+
+    messageController.clear();
+    final file = selectedFile.value;
+    final fileType = selectedFileType.value;
+    clearSelectedFile();
+
+    await _sendMessageInternal(
+      messageText: hasText ? messageText : null,
+      file: file,
+      fileType: hasFile ? fileType : null,
+    );
+  }
+
+  Future<void> _sendMessageInternal({
+    String? messageText,
+    File? file,
+    int? fileType,
+  }) async {
+    isSendingMessage.value = true;
+    final tempMessageId = DateTime.now().millisecondsSinceEpoch;
+
+    final Map<String, dynamic> messageData = {
+      'message_type': file != null ? fileType! : 1,
+      'room_id': chat.roomId,
+    };
+
+    if (messageText != null && messageText.isNotEmpty) {
+      messageData['content'] = messageText;
+    } else if (file == null) {
+      messageData['content'] = '';
+    }
+
+    try {
+      final canSendNow = isSocketConnected.value && hasNetworkConnection.value;
+
+      final tempMessage = ChatMessageModel(
+        id: tempMessageId,
+        roomId: chat.roomId,
+        senderId: app.userModel.value?.id ?? 0,
+        messageType: file != null ? fileType! : 1,
+        content: messageText ?? '',
+        fileUrl: file?.path,
+        edited: 0,
+        status: canSendNow ? 1 : 0,
+        createdAt: DateTime.now().toUtc().toIso8601String(),
+        updatedAt: DateTime.now().toUtc().toIso8601String(),
+        fName: app.userModel.value?.fName ?? '',
+        lName: app.userModel.value?.lName,
+        profileImg: app.userModel.value?.profileImg?? '',
+      );
+
+      messages.insert(0, tempMessage);
+      messages.refresh();
+      _scrollToBottom();
+
+      if (!canSendNow) {
+        MessageQueueService.instance.addMessage(
+          messageData,
+          tempMessageId: tempMessageId,
+          filePath: file?.path,
+        );
+        return;
+      }
+
+      final response = await chatRepo.sendMessage(data: messageData, file: file);
+
+      if (response.isSuccess) {
+        messages.removeWhere((msg) => msg.id == tempMessageId);
+        messages.refresh();
+      } else {
+        final index = messages.indexWhere((msg) => msg.id == tempMessageId);
+        if (index != -1) {
+          final msg = messages[index];
+          messages[index] = ChatMessageModel(
+            id: msg.id,
+            roomId: msg.roomId,
+            senderId: msg.senderId,
+            messageType: msg.messageType,
+            content: msg.content,
+            fileUrl: msg.fileUrl,
+            replyTo: msg.replyTo,
+            edited: msg.edited,
+            status: 0,
+            createdAt: msg.createdAt,
+            updatedAt: msg.updatedAt,
+            fName: msg.fName,
+            lName: msg.lName,
+            profileImg: msg.profileImg,
+          );
+          messages.refresh();
+        }
+
+        MessageQueueService.instance.addMessage(
+          messageData,
+          tempMessageId: tempMessageId,
+          filePath: file?.path,
+        );
+
+        if (response.message.isNotEmpty) {
+          CustomToastMessage.showToast(response.message, ToastType.error);
+        }
+      }
+    } catch (e) {
+      final index = messages.indexWhere((msg) => msg.id == tempMessageId);
+      if (index != -1) {
+        final msg = messages[index];
+        messages[index] = ChatMessageModel(
+          id: msg.id,
+          roomId: msg.roomId,
+          senderId: msg.senderId,
+          messageType: msg.messageType,
+          content: msg.content,
+          fileUrl: msg.fileUrl,
+          replyTo: msg.replyTo,
+          edited: msg.edited,
+          status: 0,
+          createdAt: msg.createdAt,
+          updatedAt: msg.updatedAt,
+          fName: msg.fName,
+          lName: msg.lName,
+          profileImg: msg.profileImg,
+        );
+        messages.refresh();
+      }
+
+      MessageQueueService.instance.addMessage(
+        messageData,
+        tempMessageId: tempMessageId,
+        filePath: file?.path,
+      );
+      logger.e('Error sending message: $e');
+    } finally {
+      isSendingMessage.value = false;
     }
   }
 
@@ -745,48 +981,6 @@ class GroupChatRoomCtrl extends GetxController {
     );
   }
 
-  Future<void> sendMessage() async {
-    try {
-      final rawText = messageController.text.trim();
-      final messageText = htmlUnescape.convert(rawText);
-      final hasText = messageText.isNotEmpty;
-      final hasFile = selectedFile.value != null;
-
-      if (!hasText && !hasFile) return;
-
-      messageController.clear();
-
-      final file = selectedFile.value;
-      final fileType = selectedFileType.value;
-      clearSelectedFile();
-
-      final Map<String, dynamic> messageData = {
-        'message_type': hasFile ? fileType : 1,
-        'room_id': chat.roomId,
-      };
-
-      if (hasText) {
-        messageData['content'] = messageText;
-      } else if (!hasFile) {
-        messageData['content'] = '';
-      }
-
-      final response = await chatRepo.sendMessage(
-        data: messageData,
-        file: file,
-      );
-
-      if (!response.isSuccess && response.message.isNotEmpty) {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.error,
-        );
-      }
-    } catch (e) {
-      logger.e('Error sending message: $e');
-    }
-  }
-
   Future<void> deleteMessage(int messageId, int deleteFor) async {
     try {
       final response = await chatRepo.deleteMessage(
@@ -873,10 +1067,6 @@ class GroupChatRoomCtrl extends GetxController {
       }
     } catch (e) {
       logger.e('Error clearing chat history: $e');
-      /*CustomToastMessage.showToast(
-        StrConst.somethingWentWrong.tr,
-        ToastType.error,
-      );*/
     }
   }
 

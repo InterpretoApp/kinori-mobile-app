@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
@@ -21,21 +23,88 @@ class GroupsCtrl extends GetxController {
   RxList<GroupChatModel> chatList = <GroupChatModel>[].obs;
   RxList<GroupChatModel> filteredChatList = <GroupChatModel>[].obs;
   RxBool isLoading = false.obs;
+  RxBool hasNetworkConnection = true.obs;
 
   final TextEditingController searchController = TextEditingController();
+
+  Timer? _networkCheckTimer;
+  Timer? _debounceTimer;
 
   @override
   void onInit() {
     fetchChatLists();
     _setupSocketListener();
     _setupFCMListener();
+    _startNetworkMonitoring();
     super.onInit();
   }
 
   @override
   void onClose() {
     searchController.dispose();
+    _networkCheckTimer?.cancel();
+    _debounceTimer?.cancel();
     super.onClose();
+  }
+
+  void _startNetworkMonitoring() {
+    _networkCheckTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
+      final hasNetwork = await _checkNetworkConnection();
+      if (hasNetworkConnection.value != hasNetwork) {
+        hasNetworkConnection.value = hasNetwork;
+
+        if (hasNetwork) {
+          _onNetworkRestored();
+        }
+      }
+    });
+  }
+
+  Future<bool> _checkNetworkConnection() async {
+    try {
+      final result = await InternetAddress.lookup('google.com').timeout(
+        const Duration(seconds: 3),
+      );
+      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _onNetworkRestored() {
+    _debouncedRefresh();
+  }
+
+  void _debouncedRefresh() {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(seconds: 2), () {
+      if (!isLoading.value) {
+        _silentRefresh();
+      }
+    });
+  }
+
+  Future<void> _silentRefresh() async {
+    try {
+      final queryParams = {
+        'skip': 0,
+        'limit': 100,
+      };
+
+      final response = await chatRepo.getChatLists(queryParams: queryParams);
+
+      if (response.isSuccess && response.data != null) {
+        if (response.data is List) {
+          chatList.value = (response.data as List)
+              .map((json) => GroupChatModel.fromJson(json))
+              .toList();
+
+          _applySearch();
+        }
+      }
+    } catch (e) {
+      logger.e('Error in silent refresh: $e');
+    }
   }
 
   void _setupSocketListener() {
@@ -223,7 +292,7 @@ class GroupsCtrl extends GetxController {
           if (app.currentActiveRoomId != roomId) {
             ChatEventService.instance.scheduleRefresh(() {
               if (!isLoading.value) {
-                fetchChatLists();
+                _silentRefresh();
               }
             });
           }
@@ -376,7 +445,7 @@ class GroupsCtrl extends GetxController {
         logger.f('✅ [NEW_MESSAGE] Chat list updated with unread: $newUnreadCount');
       } else {
         logger.w('⚠️ [NEW_MESSAGE] Room not found, fetching all chats');
-        fetchChatLists();
+        _debouncedRefresh();
       }
     } catch (e) {
       logger.e('❌ [NEW_MESSAGE] Error: $e');
@@ -460,10 +529,6 @@ class GroupsCtrl extends GetxController {
         );
       }
     } catch (e) {
-      /*CustomToastMessage.showToast(
-        StrConst.somethingWentWrong.tr,
-        ToastType.error,
-      );*/
     } finally {
       isLoading.value = false;
     }

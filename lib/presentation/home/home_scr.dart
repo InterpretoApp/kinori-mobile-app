@@ -23,6 +23,31 @@ import '../utils/svg_icon_component.dart';
 import 'home_ctrl.dart';
 import 'notification/notification_ctrl.dart';
 
+import 'dart:ui';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_card_swiper/flutter_card_swiper.dart';
+import 'package:flutter_kinori/core/constants/string_constants.dart';
+import 'package:flutter_kinori/core/constants/url_const.dart';
+import 'package:flutter_kinori/core/routes/app_routes.dart';
+import 'package:flutter_kinori/core/services/init_service.dart';
+import 'package:flutter_kinori/data/models/home_feed_model.dart';
+import 'package:flutter_kinori/presentation/utils/button_component.dart';
+import 'package:flutter_kinori/presentation/utils/common_chip.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+import '../../core/constants/app_assets.dart';
+import '../../core/constants/app_colors.dart';
+import '../../data/models/map_user_model.dart';
+import '../utils/loader_view.dart';
+import '../utils/main_scaffold.dart';
+import '../utils/svg_icon_component.dart';
+import 'home_ctrl.dart';
+import 'notification/notification_ctrl.dart';
+
 class HomeScr extends StatelessWidget {
   HomeScr({super.key});
 
@@ -321,10 +346,11 @@ class ListViewContent extends StatelessWidget {
       }
 
       return CardSwiper(
+        key: ValueKey('swiper_${c.feedUsers.length}_${c.feedUsers.firstOrNull?.id ?? 0}'),
         controller: c.swiperController,
         cardsCount: c.feedUsers.length,
         numberOfCardsDisplayed: c.feedUsers.length >= 3 ? 3 : 1,
-        isLoop: c.feedUsers.length > 1,
+        isLoop: false,
         padding: EdgeInsets.zero,
         duration: const Duration(milliseconds: 500),
         allowedSwipeDirection: c.feedUsers.length > 1

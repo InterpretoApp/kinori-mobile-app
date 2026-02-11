@@ -58,7 +58,7 @@ class ChatBubble extends StatelessWidget {
         !fileUrl!.startsWith('http') &&
         !fileUrl!.startsWith('/uploads');
 
-    final isUploading = status == MessageStatus.sent && isLocalFile;
+    final isUploading = status == MessageStatus.pending && isLocalFile;
 
     return Column(
       crossAxisAlignment:
@@ -209,6 +209,12 @@ class ChatBubble extends StatelessWidget {
 
   Widget _buildStatusIcon() {
     switch (status) {
+      case MessageStatus.pending:
+        return Icon(
+          Icons.schedule,
+          size: 10,
+          color: AppColors.subtitleColor,
+        );
       case MessageStatus.sent:
         return SvgIconComponent(
           icon: AppAssets.messageDeliveredIcon,
