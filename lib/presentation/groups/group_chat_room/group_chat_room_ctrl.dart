@@ -384,9 +384,7 @@ class GroupChatRoomCtrl extends GetxController {
       messages.refresh();
       _scrollToBottom();
 
-      if (!newMessage.isMyMessage(currentUserId)) {
-        markRoomAsRead();
-      }
+
     } catch (e) {
       logger.e('Error handling new message: $e');
     }

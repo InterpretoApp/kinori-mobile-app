@@ -320,10 +320,10 @@ class ChatRoomCtrl extends GetxController {
       messages.insert(0, newMessage);
       messages.refresh();
       _scrollToBottom();
-
+/*
       if (!newMessage.isMyMessage(currentUserId)) {
         markRoomAsRead();
-      }
+      }*/
     } catch (_) {}
   }
 
