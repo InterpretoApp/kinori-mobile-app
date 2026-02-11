@@ -116,7 +116,7 @@ class UserModel {
             .map((x) => UserInterestsModel.fromJson(x)),
       ),
       mutualConnections: List<MutualConnections>.from(
-        (json["mutual_connections"] ?? [])
+        (json["mutual_connection"] ?? [])
             .map((x) => MutualConnections.fromJson(x)),
       ),
       userAuth: UserAuth.fromJson(json["user_auth"] ?? {}),
@@ -159,7 +159,7 @@ class UserModel {
     List<dynamic>.from(addresses.map((x) => x.toJson())),
     "interests":
     List<dynamic>.from(interests.map((x) => x.toJson())),
-    "mutual_connections":
+    "mutual_connection":
     List<dynamic>.from(mutualConnections.map((x) => x.toJson())),
     "user_auth": userAuth?.toJson(),
   };

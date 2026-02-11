@@ -188,8 +188,8 @@ class SetupProfileScr extends StatelessWidget {
                             bottom:
                                 ScreenUtil().deviceType(context) ==
                                     DeviceType.tablet
-                                ? 140.h
-                                : 90.h,
+                                ? 150.h
+                                : 100.h,
                           ),
                     ),
 

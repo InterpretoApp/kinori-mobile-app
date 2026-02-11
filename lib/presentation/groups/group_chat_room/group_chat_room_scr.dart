@@ -264,7 +264,7 @@ class GroupChatRoomScr extends StatelessWidget {
                   ChatSuggestionChips(
                     suggestions: [
                       _unescape.convert(StrConst.chatHi.tr),
-                      _unescape.convert(StrConst.communityJoin.tr),
+                      _unescape.convert(StrConst.chatWhereAreYouFrom.tr),
                       _unescape.convert(StrConst.chatLetsConnect.tr),
                     ],
                     onTap: c.onSuggestionTap,
