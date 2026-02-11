@@ -105,7 +105,11 @@ class BottomNavigationCtrl extends GetxController {
     bottomIndex.value = index;
 
     if (bottomIndex.value == 0) {
-      Get.find<HomeCtrl>().resetToListView();
+      if (Get.isRegistered<HomeCtrl>()) {
+        final homeCtrl = Get.find<HomeCtrl>();
+        homeCtrl.resetToListView();
+        homeCtrl.refreshData();
+      }
     }
 
     if (bottomIndex.value == 1) {

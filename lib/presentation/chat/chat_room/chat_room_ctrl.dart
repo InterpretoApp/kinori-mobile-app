@@ -30,7 +30,12 @@ class ChatRoomCtrl extends GetxController {
   RxBool isLoading = false.obs;
   RxBool hasMoreMessages = true.obs;
   RxInt currentSkip = 0.obs;
-  final int pageLimit = 50;
+  final int pageLimit = 30;
+  RxInt messagesSentCount = 0.obs;
+  RxBool showVerificationBanner = false.obs;
+  final int verificationMessageThreshold = 5;
+  RxInt verificationStatus = 0.obs;
+  RxInt lastVerificationMessageCount = 0.obs;
 
   final TextEditingController messageController = TextEditingController();
   final ScrollController scrollController = ScrollController();
@@ -43,9 +48,6 @@ class ChatRoomCtrl extends GetxController {
 
   RxBool isEmojiPickerVisible = false.obs;
 
-  RxInt messagesSentCount = 0.obs;
-  RxBool showVerificationBanner = false.obs;
-  final int verificationMessageThreshold = 5;
 
   RxBool isRequestPending = false.obs;
   RxBool isProcessingRequest = false.obs;
@@ -57,6 +59,11 @@ class ChatRoomCtrl extends GetxController {
 
   Timer? _networkCheckTimer;
   Timer? _reconnectTimer;
+  Timer? _roomJoinRetryTimer;
+
+  final Set<int> _processedMessageIds = {};
+  bool _isRoomJoined = false;
+  bool _shouldFetchAfterAccept = false;
 
   @override
   void onInit() {
@@ -65,7 +72,7 @@ class ChatRoomCtrl extends GetxController {
 
     if (chat.roomId != null) {
       app.setActiveRoom(chat.roomId);
-      connectSocket.joinRoom(chat.roomId!);
+      _joinRoomWithRetry(chat.roomId!);
     }
 
     _initializeMessageQueue();
@@ -95,8 +102,35 @@ class ChatRoomCtrl extends GetxController {
     messageFocusNode.dispose();
     _networkCheckTimer?.cancel();
     _reconnectTimer?.cancel();
+    _roomJoinRetryTimer?.cancel();
 
     super.onClose();
+  }
+
+  void _joinRoomWithRetry(int roomId) async {
+    _isRoomJoined = false;
+    int retryCount = 0;
+    const maxRetries = 5;
+    const retryDelay = Duration(milliseconds: 500);
+
+    while (!_isRoomJoined && retryCount < maxRetries) {
+      try {
+        connectSocket.joinRoom(roomId);
+        _isRoomJoined = true;
+        break;
+      } catch (_) {
+        retryCount++;
+        if (retryCount < maxRetries) {
+          await Future.delayed(retryDelay);
+        }
+      }
+    }
+
+    if (_isRoomJoined && _shouldFetchAfterAccept) {
+      _shouldFetchAfterAccept = false;
+      await Future.delayed(const Duration(milliseconds: 300));
+      await _refreshMessagesAfterAccept();
+    }
   }
 
   void _initializeMessageQueue() {
@@ -109,8 +143,20 @@ class ChatRoomCtrl extends GetxController {
           );
 
           if (response.isSuccess) {
-            messages.removeWhere((msg) => msg.id == message.tempMessageId);
-            messages.refresh();
+            final messageData = response.data;
+            if (messageData != null && messageData is Map<String, dynamic>) {
+              final actualMessageId = messageData['id'];
+
+              messages.removeWhere((msg) => msg.id == message.tempMessageId);
+
+              if (!_processedMessageIds.contains(actualMessageId) &&
+                  !messages.any((msg) => msg.id == actualMessageId)) {
+                final newMessage = ChatMessageModel.fromJson(messageData);
+                messages.insert(0, newMessage);
+                _processedMessageIds.add(actualMessageId);
+                messages.refresh();
+              }
+            }
           } else {
             throw Exception(response.message);
           }
@@ -149,7 +195,7 @@ class ChatRoomCtrl extends GetxController {
     if (!connectSocket.isConnected.value && chat.roomId != null) {
       _reconnectTimer?.cancel();
       _reconnectTimer = Timer(const Duration(milliseconds: 500), () {
-        connectSocket.joinRoom(chat.roomId!);
+        _joinRoomWithRetry(chat.roomId!);
         _processPendingMessages();
       });
     } else {
@@ -170,9 +216,9 @@ class ChatRoomCtrl extends GetxController {
       isSocketConnected.value = connected;
       if (connected && hasNetworkConnection.value) {
         _processPendingMessages();
-        if (chat.roomId != null) {
+        if (chat.roomId != null && !_isRoomJoined) {
           Future.delayed(const Duration(milliseconds: 300), () {
-            connectSocket.joinRoom(chat.roomId!);
+            _joinRoomWithRetry(chat.roomId!);
           });
         }
       }
@@ -212,18 +258,16 @@ class ChatRoomCtrl extends GetxController {
   }
 
   void _setupSocketListener() {
-    final Set<int> processedMessageIds = {};
-
     ever(connectSocket.socketData, (data) {
-      _handleSocketEvent('message_deleted', data, processedMessageIds, _handleMessageDeletedInRoom);
-      _handleSocketEvent('new_message', data, processedMessageIds, _handleNewMessage);
-      _handleSocketEvent('room_read_update', data, processedMessageIds, _updateMessageStatus);
-      _handleSocketEvent('message_edited', data, processedMessageIds, _handleMessageEditedInRoom);
+      _handleSocketEvent('message_deleted', data, _handleMessageDeletedInRoom);
+      _handleSocketEvent('new_message', data, _handleNewMessage);
+      _handleSocketEvent('room_read_update', data, _updateMessageStatus);
+      _handleSocketEvent('message_edited', data, _handleMessageEditedInRoom);
       _handleChatCleared(data);
     });
   }
 
-  void _handleSocketEvent(String eventKey, Map<dynamic, dynamic> data, Set<int> processedIds, Function(Map<String, dynamic>) handler) {
+  void _handleSocketEvent(String eventKey, Map<dynamic, dynamic> data, Function(Map<String, dynamic>) handler) {
     if (!data.containsKey(eventKey)) return;
 
     final eventData = data[eventKey];
@@ -240,9 +284,9 @@ class ChatRoomCtrl extends GetxController {
 
     if (eventMap != null && eventMap['room_id'] == chat.roomId) {
       final messageId = eventMap['id'] ?? eventMap['message_id'];
-      if (messageId != null && processedIds.contains(messageId)) return;
+      if (messageId != null && _processedMessageIds.contains(messageId)) return;
 
-      if (messageId != null) processedIds.add(messageId);
+      if (messageId != null) _processedMessageIds.add(messageId);
       handler(eventMap);
     }
   }
@@ -252,6 +296,7 @@ class ChatRoomCtrl extends GetxController {
       final clearData = data['chat_cleared'];
       if (clearData is Map && clearData['room_id'] == chat.roomId) {
         messages.clear();
+        _processedMessageIds.clear();
         chatCleared.value = true;
       }
     }
@@ -382,9 +427,39 @@ class ChatRoomCtrl extends GetxController {
   }
 
   void _checkVerificationBanner() {
-    if (messagesSentCount.value >= verificationMessageThreshold && !showVerificationBanner.value) {
-      showVerificationBanner.value = true;
+    if (verificationStatus.value == 1 || verificationStatus.value == 3) {
+      return;
     }
+
+    if (verificationStatus.value == 2) {
+      final messagesSinceLastCheck = messagesSentCount.value - lastVerificationMessageCount.value;
+      if (messagesSinceLastCheck >= verificationMessageThreshold && !showVerificationBanner.value) {
+        showVerificationBanner.value = true;
+      }
+    } else {
+      if (messagesSentCount.value >= verificationMessageThreshold && !showVerificationBanner.value) {
+        showVerificationBanner.value = true;
+      }
+    }
+  }
+
+  Future<void> submitVerification(int action) async {
+    try {
+      showVerificationBanner.value = false;
+      verificationStatus.value = action;
+      lastVerificationMessageCount.value = messagesSentCount.value;
+
+      final response = await chatRepo.submitVerification(userId: chat.lastSenderId, action: action);
+
+      if (response.isSuccess) {
+        CustomToastMessage.showToast(
+          action == 1 ? StrConst.chatVerificationSubmitted.tr : StrConst.chatReportSubmitted.tr,
+          ToastType.success,
+        );
+      } else {
+        CustomToastMessage.showToast(response.message, ToastType.error);
+      }
+    } catch (_) {}
   }
 
   Future<void> fetchChatMessages({bool isPagination = false}) async {
@@ -410,7 +485,12 @@ class ChatRoomCtrl extends GetxController {
           if (newMessages.isEmpty) {
             hasMoreMessages.value = false;
           } else {
-            messages.addAll(newMessages);
+            for (var msg in newMessages) {
+              if (!messages.any((m) => m.id == msg.id)) {
+                messages.add(msg);
+                _processedMessageIds.add(msg.id);
+              }
+            }
             currentSkip.value += newMessages.length;
             if (newMessages.length < pageLimit) hasMoreMessages.value = false;
           }
@@ -418,9 +498,14 @@ class ChatRoomCtrl extends GetxController {
           if (newMessages.isEmpty) {
             hasMoreMessages.value = false;
             messages.clear();
+            _processedMessageIds.clear();
             chatCleared.value = true;
           } else {
             messages.value = newMessages;
+            _processedMessageIds.clear();
+            for (var msg in newMessages) {
+              _processedMessageIds.add(msg.id);
+            }
             currentSkip.value = newMessages.length;
             chatCleared.value = false;
             if (newMessages.length < pageLimit) hasMoreMessages.value = false;
@@ -529,8 +614,24 @@ class ChatRoomCtrl extends GetxController {
       final response = await chatRepo.sendMessage(data: messageData, file: file);
 
       if (response.isSuccess) {
-        messages.removeWhere((msg) => msg.id == tempMessageId);
-        messages.refresh();
+        final responseData = response.data;
+        if (responseData != null && responseData is Map<String, dynamic>) {
+          final actualMessageId = responseData['id'];
+
+          messages.removeWhere((msg) => msg.id == tempMessageId);
+
+          if (!_processedMessageIds.contains(actualMessageId) &&
+              !messages.any((msg) => msg.id == actualMessageId)) {
+            final actualMessage = ChatMessageModel.fromJson(responseData);
+            messages.insert(0, actualMessage);
+            _processedMessageIds.add(actualMessageId);
+            messages.refresh();
+          }
+        } else {
+          messages.removeWhere((msg) => msg.id == tempMessageId);
+          messages.refresh();
+        }
+
         messagesSentCount.value++;
         _checkVerificationBanner();
       } else {
@@ -722,7 +823,7 @@ class ChatRoomCtrl extends GetxController {
     );
   }
 
-  Future<void> submitVerification(int action) async {
+  /*Future<void> submitVerification(int action) async {
     try {
       showVerificationBanner.value = false;
       final response = await chatRepo.submitVerification(userId: chat.lastSenderId, action: action);
@@ -736,7 +837,7 @@ class ChatRoomCtrl extends GetxController {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (_) {}
-  }
+  }*/
 
   Future<void> respondToRequest(int status) async {
     if (isProcessingRequest.value || chat.requestId == null) return;
@@ -756,31 +857,16 @@ class ChatRoomCtrl extends GetxController {
           int? newRoomId;
           if (response.data != null && response.data['roomId'] != null) {
             newRoomId = response.data['roomId'];
-            if (chat.roomId != null) connectSocket.leaveRoom(chat.roomId!);
+
+            if (chat.roomId != null && chat.roomId != newRoomId) {
+              connectSocket.leaveRoom(chat.roomId!);
+            }
+
+            chat = chat.copyWith(roomId: newRoomId);
             app.setActiveRoom(newRoomId);
-            connectSocket.joinRoom(newRoomId!);
-          }
 
-          currentSkip.value = 0;
-          hasMoreMessages.value = true;
-          messages.clear();
-          await Future.delayed(const Duration(milliseconds: 500));
-
-          int retryCount = 0;
-          while (retryCount < 3) {
-            await fetchChatMessages();
-            if (messages.isNotEmpty && newRoomId != null) {
-              try {
-                await chatRepo.markRoomAsRead(roomId: newRoomId, lastMessageId: messages.first.id);
-                break;
-              } catch (_) {}
-            }
-            retryCount++;
-            if (retryCount < 3 && messages.isEmpty) {
-              await Future.delayed(const Duration(milliseconds: 500));
-            } else {
-              break;
-            }
+            _shouldFetchAfterAccept = true;
+            _joinRoomWithRetry(newRoomId!);
           }
         } else {
           Get.back();
@@ -791,6 +877,34 @@ class ChatRoomCtrl extends GetxController {
     } catch (_) {
     } finally {
       isProcessingRequest.value = false;
+    }
+  }
+
+  Future<void> _refreshMessagesAfterAccept() async {
+    currentSkip.value = 0;
+    hasMoreMessages.value = true;
+    messages.clear();
+    _processedMessageIds.clear();
+
+    int retryCount = 0;
+    const maxRetries = 3;
+
+    while (retryCount < maxRetries) {
+      await fetchChatMessages();
+
+      if (messages.isNotEmpty && chat.roomId != null) {
+        try {
+          await chatRepo.markRoomAsRead(roomId: chat.roomId!, lastMessageId: messages.first.id);
+          break;
+        } catch (_) {}
+      }
+
+      retryCount++;
+      if (retryCount < maxRetries && messages.isEmpty) {
+        await Future.delayed(const Duration(milliseconds: 500));
+      } else {
+        break;
+      }
     }
   }
 
@@ -823,6 +937,7 @@ class ChatRoomCtrl extends GetxController {
           }
         } else {
           messages.removeWhere((msg) => msg.id == messageId);
+          _processedMessageIds.remove(messageId);
         }
         CustomToastMessage.showToast(StrConst.chatMessageDeleted.tr, ToastType.success);
       } else {
@@ -847,6 +962,7 @@ class ChatRoomCtrl extends GetxController {
 
       if (response.isSuccess) {
         messages.clear();
+        _processedMessageIds.clear();
         currentSkip.value = 0;
         hasMoreMessages.value = true;
         chatCleared.value = true;
@@ -1172,6 +1288,7 @@ class ChatRoomCtrl extends GetxController {
     currentSkip.value = 0;
     hasMoreMessages.value = true;
     messages.clear();
+    _processedMessageIds.clear();
     await fetchChatMessages();
   }
 
@@ -1245,4 +1362,34 @@ class _OptionTile extends StatelessWidget {
 
 extension on ChatMessageModel {
   bool isMyMessage(int userId) => senderId == userId;
+}
+
+extension on ChatModel {
+  ChatModel copyWith({int? roomId}) {
+    return ChatModel(
+      roomId: roomId ?? this.roomId,
+      roomType: this.roomType,
+      name: this.name,
+      description: this.description,
+      groupCoverImage: this.groupCoverImage,
+      createdAt: this.createdAt,
+      memberStatus: this.memberStatus,
+      lastMessageId: this.lastMessageId,
+      lastMessage: this.lastMessage,
+      lastMessageType: this.lastMessageType,
+      lastMessageTime: this.lastMessageTime,
+      lastSenderId: this.lastSenderId,
+      senderFName: this.senderFName,
+      senderLName: this.senderLName,
+      senderProfileImg: this.senderProfileImg,
+      unreadCount: this.unreadCount,
+      isSocketConnected: this.isSocketConnected,
+      isOnlineStatus: this.isOnlineStatus,
+      lastSeen: this.lastSeen,
+      hometownCity: this.hometownCity,
+      birthplaceCity: this.birthplaceCity,
+      currentCity: this.currentCity,
+      familyCity: this.familyCity,
+    );
+  }
 }

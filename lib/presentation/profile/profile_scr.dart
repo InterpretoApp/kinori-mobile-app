@@ -27,10 +27,10 @@ class ProfileScr extends StatelessWidget {
     return MainScaffold(
       appBar: CommonPageAppBar(
         title: StrConst.profileTitle.tr,
-        actionIcon: AppAssets.notificationBellIcon,
+        /*actionIcon: AppAssets.notificationBellIcon,
         onActionPressed: () {
           Get.toNamed(AppRoutes.notificationScr);
-        },
+        },*/
       ),
       body: SafeArea(
         child: SingleChildScrollView(

@@ -45,74 +45,82 @@ class BottomNavigationScr extends StatelessWidget {
         ),
         padding: const EdgeInsets.only(top: 15, bottom: 10),
         child: SafeArea(
-          maintainBottomViewPadding: true,          child: Obx(() => Row(
+          maintainBottomViewPadding: true,
+          child: Obx(() => Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(c.icons.length, (index) {
               final bool isSelected = c.bottomIndex.value == index;
               final int unreadCount = c.getUnreadCount(index);
 
               return Expanded(
-                child: GestureDetector(
+                child: InkWell(
                   onTap: () {
                     c.changeBottomIndex(index);
                   },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          SvgIconComponent(
-                            icon: c.icons[index],
-                            color: isSelected ? selectedColor : unselectedColor,
-                            width: 20,
-                            height: 20,
-                          ),
-                          if (unreadCount > 0)
-                            Positioned(
-                              right: -8,
-                              top: -8,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: unreadCount > 9 ? 4 : 5,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryColor,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: backgroundTint,
-                                    width: 1.5,
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: 4.h),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            SvgIconComponent(
+                              icon: c.icons[index],
+                              color: isSelected ? selectedColor : unselectedColor,
+                              width: 20,
+                              height: 20,
+                            ),
+                            if (unreadCount > 0)
+                              Positioned(
+                                right: -8,
+                                top: -8,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: unreadCount > 9 ? 4 : 5,
+                                    vertical: 2,
                                   ),
-                                ),
-                                constraints: BoxConstraints(
-                                  minWidth: 16,
-                                  minHeight: 16,
-                                ),
-                                child: Text(
-                                  unreadCount > 99 ? '99+' : unreadCount.toString(),
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 9.sp,
-                                    fontWeight: FontWeight.bold,
-                                    height: 1,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryColor,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: backgroundTint,
+                                      width: 1.5,
+                                    ),
                                   ),
-                                  textAlign: TextAlign.center,
+                                  constraints: BoxConstraints(
+                                    minWidth: 16,
+                                    minHeight: 16,
+                                  ),
+                                  child: Text(
+                                    unreadCount > 99 ? '99+' : unreadCount.toString(),
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9.sp,
+                                      fontWeight: FontWeight.bold,
+                                      height: 1,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
-                      4.h.verticalSpace,
-                      Text(
-                        c.titles[index],
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: isSelected ? selectedColor : unselectedColor,
+                          ],
                         ),
-                      ),
-                    ],
+                        4.h.verticalSpace,
+                        Text(
+                          c.titles[index],
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: isSelected ? selectedColor : unselectedColor,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );

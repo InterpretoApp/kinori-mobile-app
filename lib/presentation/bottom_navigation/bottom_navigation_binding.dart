@@ -23,7 +23,7 @@ class BottomNavigationBinding extends Bindings {
 
     HomeRepo homeRepository = Get.put(HomeImpl());
     NotificationRepo notificationRepository = Get.put(NotificationImpl());
-    Get.lazyPut(() => HomeCtrl(homeRepository));
+    Get.put(HomeCtrl(homeRepository), permanent: true);
     Get.put(NotificationCtrl(notificationRepository));
 
     ChatRepo chatRepository = Get.put(ChatImpl());
