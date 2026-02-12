@@ -11,6 +11,7 @@ class AppRoutes {
   static const String privacyPolicyScr = '/privacyPolicyScr';
 
   static const String bottomNavigationScr = '/bottomNavigationScr';
+  static const String termsOfServicesScr = '/termsOfServicesScr';
 
   // Profile setup flow
   static const String profileSetupFlowScr = '/profileSetupFlowScr';

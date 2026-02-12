@@ -2,8 +2,6 @@ import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password
 import 'package:flutter_kinori/presentation/auth/forgot_password/forgot_password_scr.dart';
 import 'package:flutter_kinori/presentation/chat/chat_room/chat_room_binding.dart';
 import 'package:flutter_kinori/presentation/chat/chat_room/chat_room_scr.dart';
-import 'package:flutter_kinori/presentation/common/privacy_policy.dart';
-import 'package:flutter_kinori/presentation/common/terms_of_service.dart';
 import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_binding.dart';
 import 'package:flutter_kinori/presentation/bottom_navigation/bottom_navigation_scr.dart';
 import 'package:flutter_kinori/presentation/chat/chat_binding.dart';
@@ -47,6 +45,8 @@ import '../../presentation/profile/pages/notification_settings/notification_sett
 import '../../presentation/profile/pages/notification_settings/notification_settings_scr.dart';
 import '../../presentation/profile/pages/safety_mode/safety_mode_binding.dart';
 import '../../presentation/profile/pages/safety_mode/safety_mode_scr.dart';
+import '../../presentation/profile/pages/terms_and_privacy/terms_and_peivacy_bindings.dart';
+import '../../presentation/profile/pages/terms_and_privacy/terms_of_services_scr.dart';
 
 class AppPages {
   static Transition downUp = Transition.downToUp;
@@ -78,7 +78,7 @@ class AppPages {
       binding: SignUpBinding(),
       transition: downUp,
     ),
-    GetPage(
+    /*GetPage(
       name: AppRoutes.termsOfServiceScr,
       page: () => TermsOfService(),
       binding: SignUpBinding(),
@@ -89,7 +89,7 @@ class AppPages {
       page: () => PrivacyPolicyScreen(),
       binding: SignUpBinding(),
       transition: downUp,
-    ),
+    ),*/
     GetPage(
       name: AppRoutes.forgotPasswordScr,
       page: () => ForgotPasswordScr(),
@@ -191,6 +191,20 @@ class AppPages {
       name: AppRoutes.noInternetConnectionScr,
       page: () => NoInternetScreen(),
       transition: rightLeft,
+    ),
+
+
+    GetPage(
+      name: AppRoutes.termsOfServicesScr,
+      page: () => TermsOfServicesScr(),
+      binding: TermsAndPolicyBindings(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: AppRoutes.privacyPolicyScr,
+      page: () => TermsOfServicesScr(),
+      binding: TermsAndPolicyBindings(),
+      transition: Transition.cupertino,
     ),
   ];
 }

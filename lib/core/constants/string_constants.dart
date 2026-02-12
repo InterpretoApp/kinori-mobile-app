@@ -199,6 +199,11 @@ class StrConst {
   static const String delete = 'delete';
   static const String chatNothingToClear = 'chat_nothing_to_clear';
   static const String chatWaitForUpload = 'chat_wait_for_upload';
+  static const String chatClearChat = 'chatClearChat';
+  static const String chatBlock = 'chatBlock';
+  static const String loading = 'loading';
+  static const String retry = 'retry';
+  static const String noContentAvailable = 'noContentAvailable';
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";

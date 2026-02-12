@@ -23,6 +23,7 @@ class CommonPageAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final isRTL = Directionality.of(context) == TextDirection.rtl;
 
+
     return AppBar(
       automaticallyImplyLeading: false,
       surfaceTintColor: Colors.transparent,
@@ -96,7 +97,7 @@ class CommonScreenAppBar extends StatelessWidget implements PreferredSizeWidget 
       surfaceTintColor: Colors.transparent,
       title: Text(
         title,
-        style: context.textTheme.displayMedium?.copyWith(
+        style: context.textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
         ),
       ),

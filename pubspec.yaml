@@ -131,6 +131,7 @@ dependencies:
   internet_connection_checker_plus: ^2.9.1+2
   lottie: ^3.3.2
   html_unescape: ^2.0.0
+  flutter_html: ^3.0.0
 
 
 #  app_boilerplate:

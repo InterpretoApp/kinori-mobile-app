@@ -47,11 +47,8 @@ class ChatRoomCtrl extends GetxController {
   RxInt selectedFileType = 0.obs;
 
   RxBool isEmojiPickerVisible = false.obs;
-
-
   RxBool isRequestPending = false.obs;
   RxBool isProcessingRequest = false.obs;
-
   RxBool isSendingMessage = false.obs;
   RxBool chatCleared = false.obs;
   RxBool isSocketConnected = true.obs;
@@ -60,10 +57,12 @@ class ChatRoomCtrl extends GetxController {
   Timer? _networkCheckTimer;
   Timer? _reconnectTimer;
   Timer? _roomJoinRetryTimer;
+  Timer? _markAsReadTimer;
 
   final Set<int> _processedMessageIds = {};
   bool _isRoomJoined = false;
   bool _shouldFetchAfterAccept = false;
+  bool _isDisposed = false;
 
   @override
   void onInit() {
@@ -88,6 +87,14 @@ class ChatRoomCtrl extends GetxController {
 
   @override
   void onClose() {
+    _cleanupOnExit();
+    _isDisposed = true;
+    super.onClose();
+  }
+
+  void _cleanupOnExit() {
+    if (_isDisposed) return;
+
     if (messages.isNotEmpty && chat.roomId != null) {
       markRoomAsRead();
     }
@@ -103,8 +110,14 @@ class ChatRoomCtrl extends GetxController {
     _networkCheckTimer?.cancel();
     _reconnectTimer?.cancel();
     _roomJoinRetryTimer?.cancel();
+    _markAsReadTimer?.cancel();
+  }
 
-    super.onClose();
+  Future<bool> handleBackPress() async {
+    if (!_isDisposed && messages.isNotEmpty && chat.roomId != null) {
+      await markRoomAsRead();
+    }
+    return true;
   }
 
   void _joinRoomWithRetry(int roomId) async {
@@ -240,11 +253,42 @@ class ChatRoomCtrl extends GetxController {
 
     try {
       final lastMessage = messages.first;
-      await chatRepo.markRoomAsRead(
+      final currentUserId = app.userModel.value.id;
+
+      if (lastMessage.senderId == currentUserId) return;
+
+      logger.i("📖 Marking room ${chat.roomId} as read - msgId: ${lastMessage.id}");
+
+      final response = await chatRepo.markRoomAsRead(
         roomId: chat.roomId!,
         lastMessageId: lastMessage.id,
       );
-    } catch (_) {}
+
+      if (response.isSuccess) {
+        logger.i("✅ Room marked as read");
+      } else {
+        logger.e("❌ Mark as read failed: ${response.message}");
+      }
+    } catch (e) {
+      logger.e("❌ Mark as read error: $e");
+    }
+  }
+
+  void _scheduleMarkAsRead() {
+    _markAsReadTimer?.cancel();
+
+    if (messages.isEmpty || chat.roomId == null) return;
+
+    final currentUserId = app.userModel.value.id;
+    final lastMessage = messages.first;
+
+    if (lastMessage.senderId == currentUserId) return;
+
+    _markAsReadTimer = Timer(const Duration(milliseconds: 500), () {
+      if (!_isDisposed) {
+        markRoomAsRead();
+      }
+    });
   }
 
   void _setupScrollListener() {
@@ -283,10 +327,12 @@ class ChatRoomCtrl extends GetxController {
     }
 
     if (eventMap != null && eventMap['room_id'] == chat.roomId) {
-      final messageId = eventMap['id'] ?? eventMap['message_id'];
-      if (messageId != null && _processedMessageIds.contains(messageId)) return;
+      if (eventKey != 'room_read_update') {
+        final messageId = eventMap['id'] ?? eventMap['message_id'];
+        if (messageId != null && _processedMessageIds.contains(messageId)) return;
+        if (messageId != null) _processedMessageIds.add(messageId);
+      }
 
-      if (messageId != null) _processedMessageIds.add(messageId);
       handler(eventMap);
     }
   }
@@ -320,11 +366,59 @@ class ChatRoomCtrl extends GetxController {
       messages.insert(0, newMessage);
       messages.refresh();
       _scrollToBottom();
-/*
+
       if (!newMessage.isMyMessage(currentUserId)) {
-        markRoomAsRead();
-      }*/
+        _scheduleMarkAsRead();
+      }
     } catch (_) {}
+  }
+
+  void _updateMessageStatus(Map<String, dynamic> updateData) {
+    try {
+      final userId = updateData['user_id'];
+      final lastMessageId = updateData['last_message_id'];
+      final currentUserId = app.userModel.value.id;
+
+      logger.i("📖 Read update - userId: $userId, lastMsgId: $lastMessageId");
+
+      if (userId == currentUserId) return;
+
+      bool hasUpdates = false;
+      int updatedCount = 0;
+
+      for (int i = 0; i < messages.length; i++) {
+        final msg = messages[i];
+
+        if (msg.senderId == currentUserId && msg.status < 3 && msg.id <= lastMessageId) {
+          messages[i] = ChatMessageModel(
+            id: msg.id,
+            roomId: msg.roomId,
+            senderId: msg.senderId,
+            messageType: msg.messageType,
+            content: msg.content,
+            fileUrl: msg.fileUrl,
+            replyTo: msg.replyTo,
+            edited: msg.edited,
+            status: 3,
+            createdAt: msg.createdAt,
+            updatedAt: msg.updatedAt,
+            fName: msg.fName,
+            lName: msg.lName,
+            profileImg: msg.profileImg,
+          );
+
+          hasUpdates = true;
+          updatedCount++;
+        }
+      }
+
+      if (hasUpdates) {
+        messages.refresh();
+        logger.i("✅ Updated $updatedCount messages to READ");
+      }
+    } catch (e) {
+      logger.e("❌ Update status error: $e");
+    }
   }
 
   void _handleMessageDeletedInRoom(Map<String, dynamic> deleteData) {
@@ -387,42 +481,6 @@ class ChatRoomCtrl extends GetxController {
         profileImg: msg.profileImg,
       );
       messages.refresh();
-    } catch (_) {}
-  }
-
-  void _updateMessageStatus(Map<String, dynamic> updateData) {
-    try {
-      final userId = updateData['user_id'];
-      final lastMessageId = updateData['last_message_id'];
-      final currentUserId = app.userModel.value.id;
-
-      if (userId == currentUserId) return;
-
-      bool hasUpdates = false;
-      for (int i = 0; i < messages.length; i++) {
-        final msg = messages[i];
-        if (msg.senderId == currentUserId && msg.status < 3 && msg.id <= lastMessageId) {
-          messages[i] = ChatMessageModel(
-            id: msg.id,
-            roomId: msg.roomId,
-            senderId: msg.senderId,
-            messageType: msg.messageType,
-            content: msg.content,
-            fileUrl: msg.fileUrl,
-            replyTo: msg.replyTo,
-            edited: msg.edited,
-            status: 3,
-            createdAt: msg.createdAt,
-            updatedAt: msg.updatedAt,
-            fName: msg.fName,
-            lName: msg.lName,
-            profileImg: msg.profileImg,
-          );
-          hasUpdates = true;
-        }
-      }
-
-      if (hasUpdates) messages.refresh();
     } catch (_) {}
   }
 
@@ -509,7 +567,15 @@ class ChatRoomCtrl extends GetxController {
             currentSkip.value = newMessages.length;
             chatCleared.value = false;
             if (newMessages.length < pageLimit) hasMoreMessages.value = false;
+
             Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
+
+            final currentUserId = app.userModel.value.id;
+            final shouldMarkAsRead = newMessages.any((msg) => msg.senderId != currentUserId);
+
+            if (shouldMarkAsRead) {
+              _scheduleMarkAsRead();
+            }
           }
         }
       } else {
@@ -617,6 +683,9 @@ class ChatRoomCtrl extends GetxController {
         final responseData = response.data;
         if (responseData != null && responseData is Map<String, dynamic>) {
           final actualMessageId = responseData['id'];
+          final serverStatus = responseData['status'] ?? 1;
+
+          logger.i("✅ Message sent - ID: $actualMessageId, status: $serverStatus");
 
           messages.removeWhere((msg) => msg.id == tempMessageId);
 
@@ -822,22 +891,6 @@ class ChatRoomCtrl extends GetxController {
       ),
     );
   }
-
-  /*Future<void> submitVerification(int action) async {
-    try {
-      showVerificationBanner.value = false;
-      final response = await chatRepo.submitVerification(userId: chat.lastSenderId, action: action);
-
-      if (response.isSuccess) {
-        CustomToastMessage.showToast(
-          action == 1 ? StrConst.chatVerificationSubmitted.tr : StrConst.chatReportSubmitted.tr,
-          ToastType.success,
-        );
-      } else {
-        CustomToastMessage.showToast(response.message, ToastType.error);
-      }
-    } catch (_) {}
-  }*/
 
   Future<void> respondToRequest(int status) async {
     if (isProcessingRequest.value || chat.requestId == null) return;

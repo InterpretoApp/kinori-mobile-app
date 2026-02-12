@@ -205,6 +205,8 @@ class English {
     StrConst.delete: "Delete",
     StrConst.chatNothingToClear: 'No messages to clear',
     StrConst.chatWaitForUpload: 'Please wait for file upload to complete',
+    StrConst.chatClearChat: 'Clear Chat',
+    StrConst.chatBlock: 'Block',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",

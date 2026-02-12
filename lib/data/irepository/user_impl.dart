@@ -69,4 +69,24 @@ class UserImpl extends UserRepo{
     }
   }
 
+  @override
+  Future<ApiResponse> getDocumentBySlug({required String slug}) async {
+    try {
+      final res = await apiService.get(
+        url: UrlConst.getDocumentBySlug,
+        queryParameters: {'slug': slug},
+      );
+
+      ApiResponse response = ApiResponse.fromJson(res.data);
+
+      if (response.isSuccess) {
+        return response;
+      }
+      return response;
+    } catch (e) {
+      logger.e('Error get document by slug: ${e.toString()}');
+      rethrow;
+    }
+  }
+
 }

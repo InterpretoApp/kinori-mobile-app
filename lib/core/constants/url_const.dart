@@ -25,6 +25,7 @@ class UrlConst {
   static String getUser = '$baseUrl/user/get-user';
   static String updateUser = '$baseUrl/user/update-user';
   static String getUserInterests = '$baseUrl/interests/get-all-interests';
+  static String getDocumentBySlug = '$baseUrl/general-docs/document';
 
   //notification
   static String registerFcmToken = '$baseUrl/notification/register-token';

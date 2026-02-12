@@ -6,4 +6,6 @@ abstract class UserRepo {
   Future<ApiResponse> getUserById({required int userId});
   Future<ApiResponse> updateUser({required int userId, Map<String, dynamic>? data});
   Future<ApiResponse> getUserInterests();
+  Future<ApiResponse> getDocumentBySlug({required String slug});
+
 }

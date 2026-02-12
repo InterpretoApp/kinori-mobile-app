@@ -165,16 +165,15 @@ class ProfileScr extends StatelessWidget {
                       icon: AppAssets.privacyPolicyIcon,
                       title: StrConst.profilePrivacyPolicy.tr,
                       onTap: () {
-                        Get.toNamed(AppRoutes.privacyPolicyScr);
-                      },
+                        Get.toNamed(AppRoutes.privacyPolicyScr, arguments: 'privacy-policy');
+                        },
                     ),
                     ProfileDivider(),
                     ProfileMenuItem(
                       icon: AppAssets.termsAndConditionsIcon,
                       title: StrConst.profileTermsConditions.tr,
                       onTap: () {
-                        Get.toNamed(AppRoutes.termsOfServiceScr);
-                      },
+                        Get.toNamed(AppRoutes.termsOfServicesScr, arguments: 'terms-conditions');                      },
                     ),
                     8.h.verticalSpace,
                   ],
