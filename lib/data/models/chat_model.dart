@@ -25,6 +25,7 @@ class ChatModel {
   final int? requestId;
   final int? requestStatus;
   final int? isRequest;
+  final int isBlocked;
 
   ChatModel({
     this.roomId,
@@ -53,6 +54,7 @@ class ChatModel {
     this.requestId,
     this.requestStatus,
     this.isRequest,
+    this.isBlocked = 0,
   });
 
   factory ChatModel.fromJson(Map<String, dynamic> json, {bool isSocketConnected = false}) {
@@ -83,6 +85,7 @@ class ChatModel {
       requestId: json['request_id'],
       requestStatus: json['request_status'],
       isRequest: json['is_request'],
+      isBlocked: json['is_blocked'] ?? 0,
     );
   }
 
@@ -173,6 +176,7 @@ class ChatModel {
     int? requestId,
     int? requestStatus,
     int? isRequest,
+    int? isBlocked,
   }) {
     return ChatModel(
       roomId: roomId ?? this.roomId,
@@ -201,6 +205,7 @@ class ChatModel {
       requestId: requestId ?? this.requestId,
       requestStatus: requestStatus ?? this.requestStatus,
       isRequest: isRequest ?? this.isRequest,
+      isBlocked: isBlocked ?? this.isBlocked,
     );
   }
 }

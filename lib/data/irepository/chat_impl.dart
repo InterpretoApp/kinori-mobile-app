@@ -283,4 +283,31 @@ class ChatImpl extends ChatRepo {
     }
   }
 
+
+  @override
+  Future<ApiResponse> blockUnblockUser({
+    required int userId,
+    required int action,
+  }) async {
+    try {
+      final res = await apiService.post(
+        url: UrlConst.blockUnblockUser,
+        body: {
+          'target_user_id': userId,
+          'action': action,
+        },
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("User ${action == 1 ? 'blocked' : 'unblocked'} successfully");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Block/unblock user Error: $e");
+      rethrow;
+    }
+  }
+
 }

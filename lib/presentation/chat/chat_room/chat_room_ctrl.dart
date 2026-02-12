@@ -25,7 +25,7 @@ class ChatRoomCtrl extends GetxController {
   ChatRoomCtrl(this.chatRepo);
 
   late ChatModel chat;
-
+  RxBool isBlockProcessing = false.obs;
   RxList<ChatMessageModel> messages = <ChatMessageModel>[].obs;
   RxBool isLoading = false.obs;
   RxBool hasMoreMessages = true.obs;
@@ -36,7 +36,7 @@ class ChatRoomCtrl extends GetxController {
   final int verificationMessageThreshold = 5;
   RxInt verificationStatus = 0.obs;
   RxInt lastVerificationMessageCount = 0.obs;
-
+  RxInt isBlockedStatus = 0.obs;
   final TextEditingController messageController = TextEditingController();
   final ScrollController scrollController = ScrollController();
   final FocusNode messageFocusNode = FocusNode();
@@ -68,6 +68,7 @@ class ChatRoomCtrl extends GetxController {
   void onInit() {
     chat = Get.arguments as ChatModel;
     isRequestPending.value = chat.isPendingRequest;
+    isBlockedStatus.value = chat.isBlocked;
 
     if (chat.roomId != null) {
       app.setActiveRoom(chat.roomId);
@@ -95,7 +96,7 @@ class ChatRoomCtrl extends GetxController {
   void _cleanupOnExit() {
     if (_isDisposed) return;
 
-    if (messages.isNotEmpty && chat.roomId != null) {
+    if (messages.isNotEmpty && chat.roomId != null && isBlockedStatus.value == 0) {
       markRoomAsRead();
     }
 
@@ -114,7 +115,7 @@ class ChatRoomCtrl extends GetxController {
   }
 
   Future<bool> handleBackPress() async {
-    if (!_isDisposed && messages.isNotEmpty && chat.roomId != null) {
+    if (!_isDisposed && messages.isNotEmpty && chat.roomId != null && isBlockedStatus.value == 0) {
       await markRoomAsRead();
     }
     return true;
@@ -143,6 +144,54 @@ class ChatRoomCtrl extends GetxController {
       _shouldFetchAfterAccept = false;
       await Future.delayed(const Duration(milliseconds: 300));
       await _refreshMessagesAfterAccept();
+    }
+  }
+
+  Future<void> toggleBlockUser() async {
+    if (isBlockProcessing.value) return;
+
+    try {
+      isBlockProcessing.value = true;
+      final isCurrentlyBlocked = isBlockedStatus.value == 1;
+      final action = isCurrentlyBlocked ? 0 : 1;
+
+      if (action == 1 && messages.isNotEmpty && chat.roomId != null) {
+        final currentUserId = app.userModel.value.id;
+        final lastMessage = messages.first;
+
+        if (lastMessage.senderId != currentUserId) {
+          try {
+            await chatRepo.markRoomAsRead(
+              roomId: chat.roomId!,
+              lastMessageId: lastMessage.id,
+            );
+            logger.i("✅ Marked room as read before blocking");
+          } catch (e) {
+            logger.e("❌ Failed to mark as read before blocking: $e");
+          }
+        }
+      }
+
+      final response = await chatRepo.blockUnblockUser(
+        userId: chat.lastSenderId,
+        action: action,
+      );
+
+      if (response.isSuccess) {
+        chat = chat.copyWith(isBlocked: action);
+        isBlockedStatus.value = action;
+
+        CustomToastMessage.showToast(
+          isCurrentlyBlocked ? StrConst.chatUserUnblocked.tr : StrConst.chatUserBlocked.tr,
+          ToastType.success,
+        );
+      } else {
+        CustomToastMessage.showToast(response.message, ToastType.error);
+      }
+    } catch (e) {
+      logger.e("Toggle block user error: $e");
+    } finally {
+      isBlockProcessing.value = false;
     }
   }
 
@@ -178,6 +227,26 @@ class ChatRoomCtrl extends GetxController {
         }
       },
     );
+  }
+
+  Future<void> _checkAndUpdateBlockStatus() async {
+    if (chat.roomId == null) return;
+
+    try {
+      final response = await chatRepo.getChatMessages(queryParams: {
+        'chat_user_id': chat.lastSenderId,
+        'skip': 0,
+        'limit': 1,
+      });
+
+      if (!response.isSuccess && response.message.contains("Access denied")) {
+        logger.i("🚫 Detected blocked status from API error");
+        isBlockedStatus.value = 1;
+        chat = chat.copyWith(isBlocked: 1);
+      }
+    } catch (e) {
+      logger.e("Error checking block status: $e");
+    }
   }
 
   void _startNetworkMonitoring() {
@@ -249,7 +318,9 @@ class ChatRoomCtrl extends GetxController {
   }
 
   Future<void> markRoomAsRead() async {
-    if (messages.isEmpty || chat.roomId == null) return;
+    if (messages.isEmpty || chat.roomId == null || isBlockedStatus.value == 1) {
+      return;
+    }
 
     try {
       final lastMessage = messages.first;
@@ -267,7 +338,15 @@ class ChatRoomCtrl extends GetxController {
       if (response.isSuccess) {
         logger.i("✅ Room marked as read");
       } else {
-        logger.e("❌ Mark as read failed: ${response.message}");
+        if (response.message.toLowerCase().contains("access denied") ||
+            response.message.toLowerCase().contains("blocked")) {
+          logger.i("🚫 Detected blocked status from mark-as-read error - updating status");
+          isBlockedStatus.value = 1;
+          chat = chat.copyWith(isBlocked: 1);
+          _markAsReadTimer?.cancel();
+        } else {
+          logger.e("❌ Mark as read failed: ${response.message}");
+        }
       }
     } catch (e) {
       logger.e("❌ Mark as read error: $e");
@@ -277,7 +356,9 @@ class ChatRoomCtrl extends GetxController {
   void _scheduleMarkAsRead() {
     _markAsReadTimer?.cancel();
 
-    if (messages.isEmpty || chat.roomId == null) return;
+    if (messages.isEmpty || chat.roomId == null || isBlockedStatus.value == 1) {
+      return;
+    }
 
     final currentUserId = app.userModel.value.id;
     final lastMessage = messages.first;
@@ -367,7 +448,7 @@ class ChatRoomCtrl extends GetxController {
       messages.refresh();
       _scrollToBottom();
 
-      if (!newMessage.isMyMessage(currentUserId)) {
+      if (!newMessage.isMyMessage(currentUserId) && isBlockedStatus.value == 0) {
         _scheduleMarkAsRead();
       }
     } catch (_) {}
@@ -573,13 +654,22 @@ class ChatRoomCtrl extends GetxController {
             final currentUserId = app.userModel.value.id;
             final shouldMarkAsRead = newMessages.any((msg) => msg.senderId != currentUserId);
 
-            if (shouldMarkAsRead) {
+            if (shouldMarkAsRead && isBlockedStatus.value == 0) {
               _scheduleMarkAsRead();
             }
           }
         }
       } else {
-        CustomToastMessage.showToast(response.message, ToastType.error);
+        if (response.message.toLowerCase().contains("access denied") ||
+            response.message.toLowerCase().contains("blocked")) {
+          logger.i("🚫 Detected blocked status from fetch error");
+          isBlockedStatus.value = 1;
+          chat = chat.copyWith(isBlocked: 1);
+          messages.clear();
+          chatCleared.value = true;
+        } else {
+          CustomToastMessage.showToast(response.message, ToastType.error);
+        }
       }
     } catch (_) {
     } finally {
@@ -1237,6 +1327,118 @@ class ChatRoomCtrl extends GetxController {
     );
   }
 
+  void showBlockConfirmDialog() {
+    final context = Get.context!;
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+    final isCurrentlyBlocked = isBlockedStatus.value == 1;
+
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: EdgeInsets.all(width * 0.05),
+          decoration: BoxDecoration(
+            color: Get.isDarkMode ? AppColors.secondaryColor : AppColors.whiteColor,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.all(width * 0.04),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryColor.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isCurrentlyBlocked ? Icons.check_circle_outline : Icons.block,
+                  color: AppColors.primaryColor,
+                  size: 32,
+                ),
+              ),
+              SizedBox(height: height * 0.02),
+              Text(
+                isCurrentlyBlocked
+                    ? StrConst.chatUnblockTitle.tr
+                    : StrConst.chatBlockTitle.tr,
+                style: context.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Get.isDarkMode ? AppColors.warmColor : AppColors.secondaryColor,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: height * 0.015),
+              Text(
+                isCurrentlyBlocked
+                    ? StrConst.chatUnblockMessage.tr
+                    : StrConst.chatBlockMessage.tr,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: Get.isDarkMode ? AppColors.warmColor.withValues(alpha: 0.7) : AppColors.greyColor,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: height * 0.025),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Get.back(),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: height * 0.015),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(
+                            color: Get.isDarkMode
+                                ? AppColors.warmColor.withValues(alpha: 0.3)
+                                : AppColors.greyColor.withValues(alpha: 0.3),
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        StrConst.chatCancel.tr,
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: Get.isDarkMode ? AppColors.warmColor : AppColors.greyColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: width * 0.03),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Get.back();
+                        toggleBlockUser();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryColor,
+                        foregroundColor: AppColors.whiteColor,
+                        padding: EdgeInsets.symmetric(vertical: height * 0.015),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        elevation: 0,
+                      ),
+                      child: Text(
+                        isCurrentlyBlocked
+                            ? StrConst.chatUnblock.tr
+                            : StrConst.chatBlock.tr,
+                        style: context.textTheme.titleSmall?.copyWith(
+                          color: AppColors.whiteColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+
   void showClearChatDialog() {
     final context = Get.context!;
     final width = MediaQuery.of(context).size.width;
@@ -1418,7 +1620,7 @@ extension on ChatMessageModel {
 }
 
 extension on ChatModel {
-  ChatModel copyWith({int? roomId}) {
+  ChatModel copyWith({int? roomId, int? isBlocked}) {
     return ChatModel(
       roomId: roomId ?? this.roomId,
       roomType: this.roomType,
@@ -1443,6 +1645,13 @@ extension on ChatModel {
       birthplaceCity: this.birthplaceCity,
       currentCity: this.currentCity,
       familyCity: this.familyCity,
+      isBlocked: isBlocked ?? this.isBlocked,
+      requestId: this.requestId,
+      requestStatus: this.requestStatus,
+      isRequest: this.isRequest,
     );
   }
+
+
+
 }

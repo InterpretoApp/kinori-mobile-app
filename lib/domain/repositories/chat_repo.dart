@@ -51,4 +51,10 @@ abstract class ChatRepo {
     int? roomId,
     int? requestId,
   });
+
+
+  Future<ApiResponse> blockUnblockUser({
+    required int userId,
+    required int action,
+  });
 }

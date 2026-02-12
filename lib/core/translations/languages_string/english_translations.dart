@@ -207,6 +207,11 @@ class English {
     StrConst.chatWaitForUpload: 'Please wait for file upload to complete',
     StrConst.chatClearChat: 'Clear Chat',
     StrConst.chatBlock: 'Block',
+    StrConst.chatUserBlockedMessage: 'You blocked this contact. Unblock to send messages.',
+    StrConst.chatBlockTitle: 'Block this contact?',
+    StrConst.chatBlockMessage: 'You will no longer receive messages from this contact.',
+  StrConst.chatUnblockTitle: 'Unblock this contact?',
+  StrConst.chatUnblockMessage: 'You will be able to receive messages from this contact again.',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",

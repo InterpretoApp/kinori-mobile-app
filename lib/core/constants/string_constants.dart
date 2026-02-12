@@ -204,6 +204,14 @@ class StrConst {
   static const String loading = 'loading';
   static const String retry = 'retry';
   static const String noContentAvailable = 'noContentAvailable';
+  static const String chatUserBlocked = 'chatUserBlocked';
+  static const String chatUserUnblocked = 'chatUserUnblocked';
+  static const String chatUnblock = 'chatUnblock';
+  static const String chatUserBlockedMessage = 'chatUserBlockedMessage';
+  static const String chatBlockTitle = 'chatBlockTitle';
+  static const String chatBlockMessage = 'chatBlockMessage';
+  static const String chatUnblockTitle = 'chatUnblockTitle';
+  static const String chatUnblockMessage = 'chatUnblockMessage';
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";
