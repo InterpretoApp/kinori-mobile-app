@@ -37,28 +37,13 @@ class SplashScr extends StatelessWidget {
                 child: child,
               );
             },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                /// Logo
-                Image.asset(
-                  Get.isDarkMode
-                      ? AppAssets.appNameLogoDarkImg
-                      : AppAssets.appNameLogoImg,
-                  height: 100.h,
-                  width: 260.w,
-                  fit: BoxFit.contain,
-                ),
-
-                /// Slogan
-                Text(
-                  'Connect with familiarity',
-                  style: context.textTheme.titleMedium?.copyWith(
-                    color: AppColors.subtitleColor
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+            child: Image.asset(
+              Get.isDarkMode
+                  ? AppAssets.splashLogoDarkImg
+                  : AppAssets.splashLogoLightImg,
+              height: 100.h,
+              width: 260.w,
+              fit: BoxFit.contain,
             ),
           ),
         ),
