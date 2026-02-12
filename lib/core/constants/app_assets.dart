@@ -11,6 +11,8 @@ class AppAssets {
   // Images Here
   static const String appNameLogoImg = "$baseImgPath/app_name_logo.png";
   static const String appNameLogoDarkImg = "$baseImgPath/app_name_logo_dark_theme.png";
+  static const String splashLogoLightImg = "$baseImgPath/splash_logo_light.png";
+  static const String splashLogoDarkImg = "$baseImgPath/splash_logo_dark.png";
   static const String splashBgLightImg = "$baseImgPath/splash_bg_light_img.png";
   static const String splashBgDarkImg = "$baseImgPath/splash_bg_dark_img.png";
   static const String scaffoldBgLightImg = "$baseImgPath/scaffold_bg_light_img.png";

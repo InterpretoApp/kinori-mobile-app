@@ -349,6 +349,7 @@ class ListViewContent extends StatelessWidget {
         key: ValueKey('swiper_${c.feedUsers.length}_${c.feedUsers.firstOrNull?.id ?? 0}'),
         controller: c.swiperController,
         cardsCount: c.feedUsers.length,
+        backCardOffset: const Offset(0, 0),
         numberOfCardsDisplayed: c.feedUsers.length >= 3 ? 3 : 1,
         isLoop: false,
         padding: EdgeInsets.zero,
@@ -390,13 +391,13 @@ class _UserFeedCard extends StatelessWidget {
     return Stack(
       alignment: Alignment.topCenter,
       children: [
-        Image.asset(
-          Get.isDarkMode
-              ? AppAssets.cardShadowDarkImg
-              : AppAssets.cardShadowLightImg,
-          fit: BoxFit.cover,
-        ),
-        Container(
+        // Image.asset(
+        //   Get.isDarkMode
+        //       ? AppAssets.cardShadowDarkImg
+        //       : AppAssets.cardShadowLightImg,
+        //   fit: BoxFit.cover,
+        // ),
+        /*Container(
           margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w),
           padding: EdgeInsets.all(15.w),
           decoration: BoxDecoration(
@@ -417,6 +418,32 @@ class _UserFeedCard extends StatelessWidget {
               15.h.verticalSpace,
               _SwipeActionButtons(onClose: onClose, onSayHi: onSayHi),
             ],
+          ),
+        ),*/
+        Card(
+          margin: EdgeInsets.only(top: 15.h, left: 0.w, right: 0.w, bottom: 10.h),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          elevation: 4,
+          color: Get.isDarkMode
+              ? AppColors.warmColor
+              : Colors.white,
+          child: Padding(
+            padding: EdgeInsets.all(15.w),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Expanded(
+                  child: _UserImageSection(
+                    user: user,
+                    isVerified: user.isVerified == 1,
+                  ),
+                ),
+                15.h.verticalSpace,
+                _SwipeActionButtons(onClose: onClose, onSayHi: onSayHi),
+              ],
+            ),
           ),
         ),
       ],
@@ -807,7 +834,7 @@ class MapViewContent extends StatelessWidget {
                   return GoogleMap(
                     initialCameraPosition: CameraPosition(
                       target: c.currentLatLng.value,
-                      zoom: 13,
+                      zoom: 14,
                     ),
                     style: Get.isDarkMode ? app.mapStyleDark : app.mapStyle,
                     myLocationEnabled: false,

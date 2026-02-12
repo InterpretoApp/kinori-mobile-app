@@ -394,7 +394,9 @@ class MutualAvatarStack extends StatelessWidget {
               backgroundColor: Colors.white,
               child: CircleAvatar(
                 radius: 14,
-                backgroundImage: AssetImage(images[index]),
+                backgroundImage: images[index].startsWith('http')
+                    ? CachedNetworkImageProvider(images[index])
+                    : AssetImage(AppAssets.profilePlaceholderImg),
               ),
             ),
           );

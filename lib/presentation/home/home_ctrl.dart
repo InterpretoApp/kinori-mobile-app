@@ -437,7 +437,9 @@ class HomeCtrl extends GetxController {
     required bool isSelected,
   }) async {
     try {
-      const double markerSize = 60;
+      // Increased size for better clarity (3x for high DPI screens)
+      const double markerSize = 150;
+      const double devicePixelRatio = 3.0;
 
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
@@ -471,6 +473,8 @@ class HomeCtrl extends GetxController {
 
       return BitmapDescriptor.bytes(
         byteData!.buffer.asUint8List(),
+        width: (markerSize / devicePixelRatio),
+        height: (markerSize / devicePixelRatio),
       );
     } catch (e) {
       logger.e('Error creating custom marker: $e');
@@ -482,7 +486,7 @@ class HomeCtrl extends GetxController {
 
   void _drawDefaultAvatar(Canvas canvas, double markerSize) {
     final Offset imageCenter = Offset(markerSize / 2, markerSize * 0.35);
-    const double imageRadius = 16;
+    final double imageRadius = markerSize * 0.27; // Proportional
 
     final backgroundPaint = Paint()
       ..color = Colors.grey[300]!
@@ -494,24 +498,27 @@ class HomeCtrl extends GetxController {
       ..color = Colors.grey[600]!
       ..style = PaintingStyle.fill;
 
+    // Head (proportional)
     canvas.drawCircle(
-      Offset(imageCenter.dx, imageCenter.dy - 3),
-      5,
+      Offset(imageCenter.dx, imageCenter.dy - imageRadius * 0.2),
+      imageRadius * 0.3,
       iconPaint,
     );
 
+    // Body (proportional)
     final bodyPath = Path();
-    bodyPath.moveTo(imageCenter.dx - 8, imageCenter.dy + 12);
-    bodyPath.lineTo(imageCenter.dx - 5, imageCenter.dy + 4);
-    bodyPath.lineTo(imageCenter.dx + 5, imageCenter.dy + 4);
-    bodyPath.lineTo(imageCenter.dx + 8, imageCenter.dy + 12);
+    bodyPath.moveTo(imageCenter.dx - imageRadius * 0.5, imageCenter.dy + imageRadius * 0.75);
+    bodyPath.lineTo(imageCenter.dx - imageRadius * 0.3, imageCenter.dy + imageRadius * 0.25);
+    bodyPath.lineTo(imageCenter.dx + imageRadius * 0.3, imageCenter.dy + imageRadius * 0.25);
+    bodyPath.lineTo(imageCenter.dx + imageRadius * 0.5, imageCenter.dy + imageRadius * 0.75);
     bodyPath.close();
     canvas.drawPath(bodyPath, iconPaint);
 
+    // Thicker border
     final borderPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
+      ..strokeWidth = 5; // Increased from 3
 
     canvas.drawCircle(imageCenter, imageRadius, borderPaint);
   }
@@ -521,21 +528,25 @@ class HomeCtrl extends GetxController {
       ..color = pinColor
       ..style = PaintingStyle.fill;
 
+    // Enhanced shadow
     final shadowPaint = Paint()
-      ..color = Colors.black.withOpacity(0.3)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+      ..color = Colors.black.withOpacity(0.4) // Increased opacity
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5); // Increased blur
 
     final double circleRadius = size * 0.35;
     final Offset circleCenter = Offset(size / 2, size * 0.35);
 
+    // Draw shadow
     canvas.drawCircle(
       Offset(circleCenter.dx + 2, circleCenter.dy + 2),
       circleRadius,
       shadowPaint,
     );
 
+    // Draw main circle
     canvas.drawCircle(circleCenter, circleRadius, paint);
 
+    // Draw pin triangle
     final trianglePath = Path();
     trianglePath.moveTo(size / 2, size * 0.65);
     trianglePath.lineTo(size * 0.35, size * 0.50);
@@ -544,6 +555,7 @@ class HomeCtrl extends GetxController {
 
     canvas.drawPath(trianglePath, paint);
 
+    // Draw pin tip
     final triangleTip = Path();
     triangleTip.moveTo(size / 2, size * 0.85);
     triangleTip.lineTo(size * 0.45, size * 0.70);
@@ -553,11 +565,12 @@ class HomeCtrl extends GetxController {
     canvas.drawPath(triangleTip, paint);
   }
 
+
   Future<ui.Image> _loadCachedNetworkImage(String url) async {
     final imageProvider = CachedNetworkImageProvider(
       url,
-      maxWidth: 60,
-      maxHeight: 60,
+      maxWidth: 150,  // Increased from 60
+      maxHeight: 150, // Increased from 60
       errorListener: (exception) {
         logger.w('Image load error for URL: $url, Error: $exception');
       },
@@ -567,7 +580,7 @@ class HomeCtrl extends GetxController {
     ImageStreamListener? listener;
 
     final stream = imageProvider.resolve(const ImageConfiguration(
-      size: Size(32, 32),
+      size: Size(100, 100), // Increased from Size(32, 32)
     ));
 
     listener = ImageStreamListener(
@@ -605,7 +618,7 @@ class HomeCtrl extends GetxController {
 
   void _drawProfileImage(Canvas canvas, double markerSize, ui.Image profileImage) {
     final Offset imageCenter = Offset(markerSize / 2, markerSize * 0.35);
-    const double imageRadius = 16;
+    final double imageRadius = markerSize * 0.27; // Proportional to marker size
 
     final clipPath = Path()
       ..addOval(
@@ -620,14 +633,16 @@ class HomeCtrl extends GetxController {
       rect: Rect.fromCircle(center: imageCenter, radius: imageRadius),
       image: profileImage,
       fit: BoxFit.cover,
+      filterQuality: FilterQuality.high, // Added for better quality
     );
 
     canvas.restore();
 
+    // Thicker white border for better visibility
     final borderPaint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
+      ..strokeWidth = 5; // Increased from 3
 
     canvas.drawCircle(imageCenter, imageRadius, borderPaint);
   }
