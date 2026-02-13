@@ -234,6 +234,7 @@ class ChatRoomCtrl extends GetxController {
     final result = await ReportBottomSheet.show(
       userId: chat.lastSenderId,
       chatRepo: chatRepo,
+      reportType: ReportType.user,
     );
 
     if (result != null && result is Map) {
@@ -495,6 +496,7 @@ class ChatRoomCtrl extends GetxController {
             fileUrl: msg.fileUrl,
             replyTo: msg.replyTo,
             edited: msg.edited,
+            isReported: msg.isReported,
             status: 3,
             createdAt: msg.createdAt,
             updatedAt: msg.updatedAt,
@@ -539,6 +541,7 @@ class ChatRoomCtrl extends GetxController {
         fileUrl: null,
         replyTo: msg.replyTo,
         edited: 0,
+        isReported: msg.isReported,
         status: msg.status,
         createdAt: msg.createdAt,
         updatedAt: msg.updatedAt,
@@ -569,6 +572,7 @@ class ChatRoomCtrl extends GetxController {
         fileUrl: msg.fileUrl,
         replyTo: msg.replyTo,
         edited: 1,
+        isReported: msg.isReported,
         status: msg.status,
         createdAt: msg.createdAt,
         updatedAt: msg.updatedAt,
@@ -761,6 +765,7 @@ class ChatRoomCtrl extends GetxController {
         content: messageText ?? '',
         fileUrl: file?.path,
         edited: 0,
+        isReported: 0,
         status: canSendNow ? 1 : 0,
         createdAt: DateTime.now().toUtc().toIso8601String(),
         updatedAt: DateTime.now().toUtc().toIso8601String(),
@@ -821,6 +826,7 @@ class ChatRoomCtrl extends GetxController {
             fileUrl: msg.fileUrl,
             replyTo: msg.replyTo,
             edited: msg.edited,
+            isReported: msg.isReported,
             status: 0,
             createdAt: msg.createdAt,
             updatedAt: msg.updatedAt,
@@ -851,6 +857,7 @@ class ChatRoomCtrl extends GetxController {
           fileUrl: msg.fileUrl,
           replyTo: msg.replyTo,
           edited: msg.edited,
+          isReported: msg.isReported,
           status: 0,
           createdAt: msg.createdAt,
           updatedAt: msg.updatedAt,
@@ -1084,6 +1091,7 @@ class ChatRoomCtrl extends GetxController {
               fileUrl: null,
               replyTo: msg.replyTo,
               edited: 0,
+              isReported: msg.isReported,
               status: msg.status,
               createdAt: msg.createdAt,
               updatedAt: msg.updatedAt,
@@ -1207,6 +1215,33 @@ class ChatRoomCtrl extends GetxController {
                     deleteMessage(message.id, 1);
                   },
                 ),
+              if (!isMyMessage(message.senderId) && !isDeletedMessage)
+                _OptionTile(
+                  icon: Icons.report_outlined,
+                  iconColor: AppColors.primaryColor,
+                  title: StrConst.chatReport.tr,
+                  onTap: () async{
+                    Get.back();
+
+                    final result = await ReportBottomSheet.show(
+                      userId: message.senderId,
+                      chatRepo: chatRepo,
+                      reportType: ReportType.message,
+                      messageId: message.id,
+                    );
+
+                    if (result == true) {
+                      final index = messages.indexWhere((m) => m.id == message.id);
+
+                      if (index != -1) {
+                        messages[index].isReported = 1;   // 👈 mark reported
+                        messages.refresh();               // 👈 force rebuild
+                      }
+                    }
+
+                  },
+                ),
+
               SizedBox(height: height * 0.02),
             ],
           ),

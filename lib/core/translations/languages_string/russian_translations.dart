@@ -215,6 +215,7 @@ class Russian {
     StrConst.chatUnblockTitle: 'Разблокировать этот контакт?',
     StrConst.chatUnblockMessage: 'Вы снова сможете получать сообщения от этого контакта.',
     StrConst.chatReportUser: 'Пожаловаться на пользователя',
+    StrConst.chatReportMessage: "Пожаловаться на сообщение",
     StrConst.selectReportReason: 'Выберите причину жалобы',
     StrConst.pleaseSelectReason: 'Пожалуйста, выберите причину',
     StrConst.provideDetails: 'Предоставьте дополнительные сведения',
@@ -222,6 +223,7 @@ class Russian {
     StrConst.pleaseProvideDetails: 'Пожалуйста, укажите подробности',
     StrConst.reportSubmitted: 'Жалоба успешно отправлена',
     StrConst.somethingWentWrong: 'Что-то пошло не так',
+    StrConst.reported: "Отмечено",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Пользователи не найдены",

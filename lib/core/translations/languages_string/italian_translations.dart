@@ -2,7 +2,6 @@ import '../../constants/string_constants.dart';
 
 class Italian {
   static const Map<String, String> data = {
-
     /* -------------------- LOGIN -------------------- */
     StrConst.loginTitle: "Accedi per Connetterti con i Tuoi Parenti",
     StrConst.loginSubtitle:
@@ -137,7 +136,96 @@ class Italian {
     StrConst.notificationYesterday: "Ieri",
 
     /* -------------------- CHAT -------------------- */
-    // (Chat section already structured above — keeping exact order identical)
+    StrConst.chatTitle: "Chat",
+    StrConst.allChat: "Tutte le Chat",
+    StrConst.chatSearchHint: "Cerca chat",
+    StrConst.chatTypeMessage: "Scrivi Messaggio",
+    StrConst.noChatFound: "Nessuna chat trovata",
+    StrConst.chatHi: "Ciao!",
+    StrConst.chatWhereAreYouFrom: "Da dove vieni esattamente?",
+    StrConst.chatLetsConnect: "Connettiamoci!",
+    StrConst.chatVerifyOriginTitle: "Questa persona condivide la tua origine?",
+    StrConst.chatVerify: "Verifica",
+    StrConst.chatNotSure: "Non sicuro",
+    StrConst.chatReport: "Segnala",
+    StrConst.chatReportMessage: "Segnala messaggio",
+    StrConst.chatProfileVerification: "Verifica Profilo",
+    StrConst.chatProfileVerifiedTitle: "Verificato",
+    StrConst.chatProfileVerifiedSubtitle:
+        "La tua Origine è stata Verificata da persone della tua origine",
+    StrConst.chatProfileOrigin: "Origine",
+
+    StrConst.noMessagesYet: "Ancora nessun messaggio",
+    StrConst.chatEditMessage: "Modifica Messaggio",
+    StrConst.chatDeleteForMe: "Elimina per me",
+    StrConst.chatDeleteForEveryone: "Elimina per tutti",
+    StrConst.chatClearHistory: "Cancella Chat",
+    StrConst.chatClearHistoryTitle: "Cancella Cronologia Chat",
+    StrConst.chatClearHistoryMessage:
+        "Sei sicuro di voler cancellare tutta la cronologia della chat? Questa azione non può essere annullata.",
+    StrConst.chatMessageDeleted: "Questo messaggio è stato eliminato",
+    StrConst.chatMessageEdited: "Messaggio modificato con successo",
+    StrConst.chatHistoryCleared: "Cronologia chat cancellata con successo",
+    StrConst.chatVerificationSubmitted: "Verifica inviata con successo",
+    StrConst.chatReportSubmitted: "Segnalazione inviata con successo",
+    StrConst.chatEnterMessage: "Inserisci il tuo messaggio...",
+    StrConst.chatCancel: "Annulla",
+    StrConst.chatSave: "Salva",
+    StrConst.chatClear: "Cancella",
+    StrConst.chatEdited: "Modificato",
+
+    StrConst.chatVideoSelected: "Video selezionato",
+    StrConst.chatImageSelected: "Immagine selezionata",
+    StrConst.chatChooseFromGallery: "Scegli dalla Galleria",
+    StrConst.chatTakePhoto: "Scatta Foto",
+    StrConst.chatChooseVideo: "Scegli Video",
+    StrConst.chatFailedToPickImage: "Impossibile selezionare l'immagine",
+    StrConst.chatFailedToTakePhoto: "Impossibile scattare la foto",
+    StrConst.chatFailedToPickVideo: "Impossibile selezionare il video",
+    StrConst.chatUploading: "Caricamento...",
+    StrConst.chatVideoUnavailable: "Video non disponibile",
+    StrConst.chatFailedToLoadVideo: "Impossibile caricare il video",
+
+    StrConst.chatRequestTitle: "Richiesta Messaggio",
+    StrConst.chatRequestSubtitle: "Vuoi permettere loro di inviarti messaggi?",
+    StrConst.chatAccept: "Accetta",
+    StrConst.chatReject: "Rifiuta",
+    StrConst.chatRequestAccepted: "Richiesta accettata con successo",
+    StrConst.chatRequestRejected: "Richiesta rifiutata con successo",
+
+    StrConst.deleteChat: "Elimina chat",
+    StrConst.deleteChatConfirmation:
+        "Sei sicuro di voler eliminare questa chat?",
+    StrConst.chatDeletedSuccessfully: "Chat eliminata con successo",
+    StrConst.delete: "Elimina",
+
+    StrConst.chatNothingToClear: 'Nessun messaggio da cancellare',
+    StrConst.chatWaitForUpload:
+        'Attendi il completamento del caricamento del file',
+    StrConst.chatClearChat: 'Cancella chat',
+    StrConst.chatBlock: 'Blocca',
+    StrConst.loading: 'Caricamento in corso',
+    StrConst.retry: 'Riprova',
+    StrConst.noContentAvailable: 'Nessun contenuto disponibile',
+    StrConst.chatUserBlocked: 'Utente bloccato',
+    StrConst.chatUserUnblocked: 'Utente sbloccato',
+    StrConst.chatUnblock: 'Sblocca',
+    StrConst.chatUserBlockedMessage:
+        'Hai bloccato questo contatto. Sbloccalo per inviare messaggi.',
+    StrConst.chatBlockTitle: 'Bloccare questo contatto?',
+    StrConst.chatBlockMessage: 'Non riceverai più messaggi da questo contatto.',
+    StrConst.chatUnblockTitle: 'Sbloccare questo contatto?',
+    StrConst.chatUnblockMessage:
+        'Potrai nuovamente ricevere messaggi da questo contatto.',
+    StrConst.chatReportUser: "Segnala utente",
+    StrConst.selectReportReason: "Seleziona un motivo per la segnalazione",
+    StrConst.pleaseSelectReason: "Seleziona un motivo",
+    StrConst.provideDetails: "Fornisci dettagli aggiuntivi",
+    StrConst.enterDetails: "Inserisci i dettagli qui...",
+    StrConst.pleaseProvideDetails: "Fornisci i dettagli",
+    StrConst.reportSubmitted: "Segnalazione inviata con successo",
+    StrConst.somethingWentWrong: "Qualcosa è andato storto",
+    StrConst.reported: "Segnalato",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Nessun utente trovato",

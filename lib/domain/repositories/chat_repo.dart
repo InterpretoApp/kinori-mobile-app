@@ -65,4 +65,11 @@ abstract class ChatRepo {
     required int reasonId,
     String? details,
   });
+
+  Future<ApiResponse> reportMessage({
+    required int messageId,
+    required int reasonId,
+    String? details,
+  });
+
 }

@@ -215,6 +215,7 @@ class Chinese {
     StrConst.chatUnblockTitle: '要取消拉黑该联系人吗？',
     StrConst.chatUnblockMessage: '您将可以再次接收该联系人的消息。',
     StrConst.chatReportUser: '举报用户',
+    StrConst.chatReportMessage: "举报消息",
     StrConst.selectReportReason: '请选择举报原因',
     StrConst.pleaseSelectReason: '请选择一个原因',
     StrConst.provideDetails: '提供更多详细信息',
@@ -222,6 +223,7 @@ class Chinese {
     StrConst.pleaseProvideDetails: '请提供详细信息',
     StrConst.reportSubmitted: '举报提交成功',
     StrConst.somethingWentWrong: '出现错误',
+    StrConst.reported: "已举报",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "未找到用户",

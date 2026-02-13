@@ -184,6 +184,7 @@ class GroupChatRoomScr extends StatelessWidget {
                           isMe: isMe,
                           status: messageStatus,
                           isEdited: msg.isEdited,
+                          isReported: msg.isReportedMsg,
                           senderName: msg.senderName,
                           senderId: msg.senderId,
                           senderProfileImg: msg.profileImg,

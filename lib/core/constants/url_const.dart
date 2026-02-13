@@ -51,11 +51,9 @@ class UrlConst {
   static  String blockUnblockUser = '$baseUrl/chat/block-unblock';
   static  String getAllReportReasons = '$baseUrl/common-lists/get-all-report-reasons';
   static  String reportUser = '$baseUrl/user/report-user';
-
-
+  static  String reportMessage = '$baseUrl/chat/report-message';
 
   // community
-
   static  String getRecommendedCommunities = '$baseUrl/communities/recommended';
   static  String joinCommunity = '$baseUrl/group/join-request';
   static  String getChatRoomMembers = '$baseUrl/chat/members';

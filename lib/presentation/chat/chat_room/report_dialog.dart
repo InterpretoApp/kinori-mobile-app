@@ -3,9 +3,12 @@ import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/string_constants.dart';
 import 'package:flutter_kinori/presentation/utils/common_chip.dart';
 import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
+import 'package:flutter_kinori/presentation/utils/text_field_component.dart';
 import 'package:flutter_kinori/presentation/utils/toast_view.dart';
 import 'package:get/get.dart';
 import '../../../domain/repositories/chat_repo.dart';
+
+enum ReportType { user, message }
 
 class ReportReason {
   final int id;
@@ -14,24 +17,29 @@ class ReportReason {
   ReportReason({required this.id, required this.reason});
 
   factory ReportReason.fromJson(Map<String, dynamic> json) {
-    return ReportReason(
-      id: json['id'] ?? 0,
-      reason: json['reason'] ?? '',
-    );
+    return ReportReason(id: json['id'] ?? 0, reason: json['reason'] ?? '');
   }
 }
 
 class ReportDialogController extends GetxController {
   final ChatRepo chatRepo;
   final int userId;
+  final int? messageId;
+  final ReportType reportType;
 
-  ReportDialogController({required this.chatRepo, required this.userId});
+  ReportDialogController({
+    required this.chatRepo,
+    required this.userId,
+    required this.reportType,
+    this.messageId,
+  });
 
   RxList<ReportReason> reportReasons = <ReportReason>[].obs;
   RxBool isLoadingReasons = true.obs;
   Rx<int?> selectedReasonId = Rx<int?>(null);
   RxBool isOtherSelected = false.obs;
   final TextEditingController detailsController = TextEditingController();
+  final FocusNode detailFocus = FocusNode();
   RxBool isSubmittingReport = false.obs;
   RxBool isSubmittingBlock = false.obs;
 
@@ -54,12 +62,17 @@ class ReportDialogController extends GetxController {
 
       if (response.isSuccess && response.data != null) {
         final List<dynamic> data = response.data as List;
-        reportReasons.value = data.map((json) => ReportReason.fromJson(json)).toList();
+        reportReasons.value = data
+            .map((json) => ReportReason.fromJson(json))
+            .toList();
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
     } finally {
       isLoadingReasons.value = false;
     }
@@ -76,32 +89,54 @@ class ReportDialogController extends GetxController {
 
   Future<void> submitReport() async {
     if (selectedReasonId.value == null) {
-      CustomToastMessage.showToast(StrConst.pleaseSelectReason.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.pleaseSelectReason.tr,
+        ToastType.error,
+      );
       return;
     }
 
     if (isOtherSelected.value && detailsController.text.trim().isEmpty) {
-      CustomToastMessage.showToast(StrConst.pleaseProvideDetails.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.pleaseProvideDetails.tr,
+        ToastType.error,
+      );
       return;
     }
 
     try {
       isSubmittingReport.value = true;
 
-      final response = await chatRepo.reportUser(
-        reportedUserId: userId,
-        reasonId: selectedReasonId.value!,
-        details: isOtherSelected.value ? detailsController.text.trim() : null,
-      );
+      late final response;
+
+      if (reportType == ReportType.user) {
+        response = await chatRepo.reportUser(
+          reportedUserId: userId,
+          reasonId: selectedReasonId.value!,
+          details: isOtherSelected.value ? detailsController.text.trim() : null,
+        );
+      } else {
+        response = await chatRepo.reportMessage(
+          messageId: messageId!,
+          reasonId: selectedReasonId.value!,
+          details: isOtherSelected.value ? detailsController.text.trim() : null,
+        );
+      }
 
       if (response.isSuccess) {
-        CustomToastMessage.showToast(StrConst.reportSubmitted.tr, ToastType.success);
+        CustomToastMessage.showToast(
+          StrConst.reportSubmitted.tr,
+          ToastType.success,
+        );
         Get.back(result: true);
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
     } finally {
       isSubmittingReport.value = false;
     }
@@ -110,16 +145,25 @@ class ReportDialogController extends GetxController {
   Future<void> blockUser() async {
     try {
       isSubmittingBlock.value = true;
-      final response = await chatRepo.blockUnblockUser(userId: userId, action: 1);
+      final response = await chatRepo.blockUnblockUser(
+        userId: userId,
+        action: 1,
+      );
 
       if (response.isSuccess) {
-        CustomToastMessage.showToast(StrConst.chatUserBlocked.tr, ToastType.success);
+        CustomToastMessage.showToast(
+          StrConst.chatUserBlocked.tr,
+          ToastType.success,
+        );
         Get.back(result: {'blocked': true});
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
-      CustomToastMessage.showToast(StrConst.somethingWentWrong.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.somethingWentWrong.tr,
+        ToastType.error,
+      );
     } finally {
       isSubmittingBlock.value = false;
     }
@@ -128,20 +172,31 @@ class ReportDialogController extends GetxController {
 
 class ReportBottomSheet extends StatelessWidget {
   final int userId;
+  final int? messageId;
   final ChatRepo chatRepo;
+  final ReportType reportType;
 
   const ReportBottomSheet({
     super.key,
     required this.userId,
     required this.chatRepo,
+    required this.reportType,
+    this.messageId,
   });
 
   static Future<dynamic> show({
     required int userId,
     required ChatRepo chatRepo,
+    required ReportType reportType,
+    int? messageId,
   }) {
     return Get.bottomSheet(
-      ReportBottomSheet(userId: userId, chatRepo: chatRepo),
+      ReportBottomSheet(
+        userId: userId,
+        chatRepo: chatRepo,
+        reportType: reportType,
+        messageId: messageId,
+      ),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
     );
@@ -150,8 +205,13 @@ class ReportBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(
-      ReportDialogController(chatRepo: chatRepo, userId: userId),
-      tag: 'report_$userId',
+      ReportDialogController(
+        chatRepo: chatRepo,
+        userId: userId,
+        reportType: reportType,
+        messageId: messageId,
+      ),
+      tag: 'report_${reportType.name}_${messageId ?? userId}',
     );
 
     final height = MediaQuery.of(context).size.height;
@@ -166,9 +226,7 @@ class ReportBottomSheet extends StatelessWidget {
           padding: EdgeInsets.all(15),
           decoration: BoxDecoration(
             color: AppColors.dialogBgColor,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(24),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
             children: [
@@ -184,7 +242,9 @@ class ReportBottomSheet extends StatelessWidget {
               ),
 
               Text(
-                StrConst.chatReportUser.tr,
+                reportType == ReportType.user
+                    ? StrConst.chatReportUser.tr
+                    : StrConst.chatReportMessage.tr,
                 style: context.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -196,9 +256,7 @@ class ReportBottomSheet extends StatelessWidget {
               Expanded(
                 child: Obx(() {
                   if (controller.isLoadingReasons.value) {
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
+                    return const Center(child: CircularProgressIndicator());
                   }
 
                   return ListView(
@@ -213,24 +271,28 @@ class ReportBottomSheet extends StatelessWidget {
                       /// Radio List
                       ...controller.reportReasons.map((reason) {
                         return Obx(
-                              () => RadioListTile<int>(
+                          () => RadioListTile<int>(
                             value: reason.id,
                             contentPadding: EdgeInsets.zero,
-                            groupValue:
-                            controller.selectedReasonId.value,
+                            groupValue: controller.selectedReasonId.value,
                             activeColor: AppColors.primaryColor,
-                            title: Text(reason.reason, style: context.textTheme.bodyMedium),
+                            title: Text(
+                              reason.reason,
+                              style: context.textTheme.bodyMedium,
+                            ),
                             onChanged: (value) {
                               if (value != null) {
                                 controller.selectReason(value);
                               }
                             },
-                                fillColor: WidgetStateProperty.resolveWith<Color>((states) {
-                                  if (states.contains(WidgetState.selected)) {
-                                    return AppColors.primaryColor; // Active color
-                                  }
-                                  return AppColors.svgIconColor;                       // Inactive light
-                                }),
+                            fillColor: WidgetStateProperty.resolveWith<Color>((
+                              states,
+                            ) {
+                              if (states.contains(WidgetState.selected)) {
+                                return AppColors.primaryColor; // Active color
+                              }
+                              return AppColors.svgIconColor; // Inactive light
+                            }),
                           ),
                         );
                       }).toList(),
@@ -241,37 +303,12 @@ class ReportBottomSheet extends StatelessWidget {
                           return const SizedBox.shrink();
                         }
 
-                        return Column(
-                          crossAxisAlignment:
-                          CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 12),
-                            Text(
-                              StrConst.provideDetails.tr,
-                              style:
-                              context.textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            TextField(
-                              controller:
-                              controller.detailsController,
-                              maxLines: 3,
-                              decoration: InputDecoration(
-                                hintText:
-                                StrConst.enterDetails.tr,
-                                filled: true,
-                                fillColor: Get.isDarkMode
-                                    ? AppColors.warmColor
-                                    .withValues(alpha: 0.05)
-                                    : AppColors.greyColor
-                                    .withValues(alpha: 0.05),
-                                border: OutlineInputBorder(
-                                  borderRadius:
-                                  BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                          ],
+                        return TextFieldComponent(
+                          controller.detailsController,
+                          currentFocus: controller.detailFocus,
+                          labelText: StrConst.provideDetails.tr,
+                          hintText: StrConst.enterDetails.tr,
+                          maxLines: 4,
                         );
                       }),
                     ],
@@ -283,47 +320,41 @@ class ReportBottomSheet extends StatelessWidget {
 
               /// Buttons
               Obx(
-                    () => Row(
+                () => Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed:
-                        controller.isSubmittingBlock.value
+                        onPressed: controller.isSubmittingBlock.value
                             ? null
                             : controller.blockUser,
                         style: OutlinedButton.styleFrom(
-                          side: BorderSide(
-                            color: AppColors.primaryColor,
-                          ),
+                          side: BorderSide(color: AppColors.primaryColor),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                         child: controller.isSubmittingBlock.value
                             ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child:
-                          CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
-                        )
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
                             : Text(
-                          StrConst.chatBlock.tr,
-                          style: context.textTheme.titleMedium,
-                        ),
+                                StrConst.chatBlock.tr,
+                                style: context.textTheme.titleMedium,
+                              ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed:
-                        controller.isSubmittingReport.value
+                        onPressed: controller.isSubmittingReport.value
                             ? null
                             : controller.submitReport,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                          AppColors.primaryColor,
+                          backgroundColor: AppColors.primaryColor,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -331,19 +362,19 @@ class ReportBottomSheet extends StatelessWidget {
 
                         child: controller.isSubmittingReport.value
                             ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child:
-                          CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
                             : Text(
-                          StrConst.chatReport.tr,
-                          style: context.textTheme.titleMedium
-                              ?.copyWith(color: Colors.white),
-                        ),
+                                StrConst.chatReport.tr,
+                                style: context.textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
                       ),
                     ),
                   ],
@@ -358,7 +389,6 @@ class ReportBottomSheet extends StatelessWidget {
     );
   }
 }
-
 
 class _ReasonChip extends StatelessWidget {
   final String label;

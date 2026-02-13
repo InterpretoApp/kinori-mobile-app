@@ -219,6 +219,7 @@ class Hindi {
     StrConst.chatUnblockTitle: 'क्या इस संपर्क को अनब्लॉक करना है?',
     StrConst.chatUnblockMessage: 'आप इस संपर्क से फिर से संदेश प्राप्त कर सकेंगे।',
     StrConst.chatReportUser: 'उपयोगकर्ता की रिपोर्ट करें',
+    StrConst.chatReportMessage: "संदेश की रिपोर्ट करें",
     StrConst.selectReportReason: 'रिपोर्ट का कारण चुनें',
     StrConst.pleaseSelectReason: 'कृपया एक कारण चुनें',
     StrConst.provideDetails: 'अतिरिक्त विवरण प्रदान करें',
@@ -226,6 +227,7 @@ class Hindi {
     StrConst.pleaseProvideDetails: 'कृपया विवरण प्रदान करें',
     StrConst.reportSubmitted: 'रिपोर्ट सफलतापूर्वक सबमिट की गई',
     StrConst.somethingWentWrong: 'कुछ गलत हो गया',
+    StrConst.reported: "रिपोर्ट किया गया",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "कोई उपयोगकर्ता नहीं मिला",

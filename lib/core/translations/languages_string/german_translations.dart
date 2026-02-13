@@ -204,6 +204,7 @@ class German {
     StrConst.chatUnblockTitle: 'Blockierung dieses Kontakts aufheben?',
     StrConst.chatUnblockMessage: 'Sie können wieder Nachrichten von diesem Kontakt erhalten.',
     StrConst.chatReportUser: 'Benutzer melden',
+    StrConst.chatReportMessage: "Nachricht melden",
     StrConst.selectReportReason: 'Grund für die Meldung auswählen',
     StrConst.pleaseSelectReason: 'Bitte wählen Sie einen Grund aus',
     StrConst.provideDetails: 'Zusätzliche Details angeben',
@@ -211,6 +212,7 @@ class German {
     StrConst.pleaseProvideDetails: 'Bitte geben Sie Details an',
     StrConst.reportSubmitted: 'Meldung erfolgreich gesendet',
     StrConst.somethingWentWrong: 'Etwas ist schiefgelaufen',
+    StrConst.reported: "Gemeldet",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Keine Benutzer gefunden",

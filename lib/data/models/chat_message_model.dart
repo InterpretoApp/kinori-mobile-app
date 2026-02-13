@@ -7,6 +7,7 @@ class ChatMessageModel {
   final String? fileUrl;
   final int? replyTo;
   final int edited;
+  int isReported;
   final int status;
   final String createdAt;
   final String updatedAt;
@@ -23,6 +24,7 @@ class ChatMessageModel {
     this.fileUrl,
     this.replyTo,
     required this.edited,
+    required this.isReported,
     required this.status,
     required this.createdAt,
     required this.updatedAt,
@@ -42,6 +44,7 @@ class ChatMessageModel {
         fileUrl: json['file_url'] != null ? _parseString(json['file_url'], '') : null,
         replyTo: _parseIntNullable(json['reply_to']),
         edited: _parseIntRequired(json['edited'], 0),
+        isReported: _parseIntRequired(json['is_reported'], 0),
         status: _parseIntRequired(json['status'], 0),
         createdAt: _parseString(json['created_at'], DateTime.now().toIso8601String()),
         updatedAt: _parseString(json['updated_at'], DateTime.now().toIso8601String()),
@@ -59,6 +62,7 @@ class ChatMessageModel {
         fileUrl: null,
         replyTo: null,
         edited: 0,
+        isReported: 0,
         status: 0,
         createdAt: DateTime.now().toIso8601String(),
         updatedAt: DateTime.now().toIso8601String(),
@@ -110,6 +114,14 @@ class ChatMessageModel {
   bool get isEdited {
     try {
       return edited == 1;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  bool get isReportedMsg {
+    try {
+      return isReported == 1;
     } catch (e) {
       return false;
     }
@@ -197,6 +209,7 @@ class ChatMessageModel {
     String? fileUrl,
     int? replyTo,
     int? edited,
+    int? isReported,
     int? status,
     String? createdAt,
     String? updatedAt,
@@ -214,6 +227,7 @@ class ChatMessageModel {
         fileUrl: fileUrl ?? this.fileUrl,
         replyTo: replyTo ?? this.replyTo,
         edited: edited ?? this.edited,
+        isReported: isReported ?? this.isReported,
         status: status ?? this.status,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
@@ -237,6 +251,7 @@ class ChatMessageModel {
         'file_url': fileUrl,
         'reply_to': replyTo,
         'edited': edited,
+        'is_reported': isReported,
         'status': status,
         'created_at': createdAt,
         'updated_at': updatedAt,

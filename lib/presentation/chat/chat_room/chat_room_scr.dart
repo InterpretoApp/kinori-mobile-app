@@ -349,6 +349,7 @@ class ChatRoomScr extends StatelessWidget {
                                     isMe: isMe,
                                     status: messageStatus,
                                     isEdited: msg.isEdited,
+                                    isReported: msg.isReportedMsg,
                                     onMediaTap: msg.fileUrl != null
                                         ? () => _showFullMedia(
                                       context,

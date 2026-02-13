@@ -21,6 +21,7 @@ class ChatBubble extends StatelessWidget {
   final VoidCallback? onMediaTap;
   final VoidCallback? onLongPress;
   final bool isEdited;
+  final bool isReported;
 
   const ChatBubble({
     super.key,
@@ -33,6 +34,7 @@ class ChatBubble extends StatelessWidget {
     this.onMediaTap,
     this.onLongPress,
     this.isEdited = false,
+    this.isReported = false,
   });
 
   @override
@@ -199,6 +201,24 @@ class ChatBubble extends StatelessWidget {
                   )
                 else
                   _buildStatusIcon(),
+              ],
+              if (isReported && !isMe) ...[
+              const SizedBox(width: 4),
+                Icon(
+                  Icons.flag,
+                  size: 10,
+                  color: Colors.red.withValues(alpha: 0.8),
+                ),
+
+                Text(
+                  StrConst.reported.tr,
+                  style: context.textTheme.labelSmall?.copyWith(
+                    fontSize: 8,
+                    color: Colors.red.withValues(alpha: 0.8),
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                const SizedBox(width: 6),
               ],
             ],
           ),

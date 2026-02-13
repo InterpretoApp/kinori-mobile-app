@@ -219,6 +219,7 @@ class Arabic {
     StrConst.chatUnblockTitle: 'إلغاء حظر جهة الاتصال هذه؟',
     StrConst.chatUnblockMessage: 'ستتمكن من تلقي الرسائل من جهة الاتصال هذه مرة أخرى.',
     StrConst.chatReportUser: 'الإبلاغ عن المستخدم',
+    StrConst.chatReportMessage: "الإبلاغ عن الرسالة",
     StrConst.selectReportReason: 'اختر سبب الإبلاغ',
     StrConst.pleaseSelectReason: 'يرجى اختيار سبب',
     StrConst.provideDetails: 'تقديم تفاصيل إضافية',
@@ -226,6 +227,7 @@ class Arabic {
     StrConst.pleaseProvideDetails: 'يرجى تقديم التفاصيل',
     StrConst.reportSubmitted: 'تم إرسال البلاغ بنجاح',
     StrConst.somethingWentWrong: 'حدث خطأ ما',
+    StrConst.reported: "تم الإبلاغ",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "لم يتم العثور على مستخدمين",

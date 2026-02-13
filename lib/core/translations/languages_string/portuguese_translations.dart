@@ -204,6 +204,7 @@ class Portuguese {
     StrConst.chatUnblockTitle: 'Desbloquear este contato?',
     StrConst.chatUnblockMessage: 'Você poderá receber mensagens deste contato novamente.',
     StrConst.chatReportUser: 'Denunciar usuário',
+    StrConst.chatReportMessage: "Denunciar mensagem",
     StrConst.selectReportReason: 'Selecione um motivo para denunciar',
     StrConst.pleaseSelectReason: 'Selecione um motivo',
     StrConst.provideDetails: 'Forneça detalhes adicionais',
@@ -211,6 +212,7 @@ class Portuguese {
     StrConst.pleaseProvideDetails: 'Por favor, forneça detalhes',
     StrConst.reportSubmitted: 'Denúncia enviada com sucesso',
     StrConst.somethingWentWrong: 'Algo deu errado',
+    StrConst.reported: "Denunciado",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Nenhum usuário encontrado",

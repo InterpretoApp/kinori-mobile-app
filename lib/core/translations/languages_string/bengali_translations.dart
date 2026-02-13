@@ -219,6 +219,7 @@ class Bengali {
     StrConst.chatUnblockTitle: 'এই যোগাযোগকে আনব্লক করবেন?',
     StrConst.chatUnblockMessage: 'আপনি আবার এই যোগাযোগ থেকে বার্তা পেতে পারবেন।',
     StrConst.chatReportUser: 'ব্যবহারকারীকে রিপোর্ট করুন',
+    StrConst.chatReportMessage: "বার্তা রিপোর্ট করুন",
     StrConst.selectReportReason: 'রিপোর্টের কারণ নির্বাচন করুন',
     StrConst.pleaseSelectReason: 'অনুগ্রহ করে একটি কারণ নির্বাচন করুন',
     StrConst.provideDetails: 'অতিরিক্ত বিবরণ দিন',
@@ -226,6 +227,8 @@ class Bengali {
     StrConst.pleaseProvideDetails: 'অনুগ্রহ করে বিস্তারিত দিন',
     StrConst.reportSubmitted: 'রিপোর্ট সফলভাবে জমা হয়েছে',
     StrConst.somethingWentWrong: 'কিছু ভুল হয়েছে',
+    StrConst.reported: "রিপোর্ট করা হয়েছে",
+
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "কোনো ব্যবহারকারী পাওয়া যায়নি",

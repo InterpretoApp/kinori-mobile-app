@@ -221,6 +221,7 @@ class Urdu {
     StrConst.chatUnblockTitle: 'کیا اس رابطے کو ان بلاک کرنا ہے؟',
     StrConst.chatUnblockMessage: 'آپ دوبارہ اس رابطے سے پیغامات وصول کر سکیں گے۔',
     StrConst.chatReportUser: 'صارف کی رپورٹ کریں',
+    StrConst.chatReportMessage: "پیغام کی رپورٹ کریں",
     StrConst.selectReportReason: 'رپورٹ کی وجہ منتخب کریں',
     StrConst.pleaseSelectReason: 'براہ کرم ایک وجہ منتخب کریں',
     StrConst.provideDetails: 'مزید تفصیلات فراہم کریں',
@@ -228,6 +229,8 @@ class Urdu {
     StrConst.pleaseProvideDetails: 'براہ کرم تفصیلات فراہم کریں',
     StrConst.reportSubmitted: 'رپورٹ کامیابی سے جمع ہو گئی',
     StrConst.somethingWentWrong: 'کچھ غلط ہو گیا',
+    StrConst.reported: "رپورٹ کیا گیا",
+
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "کوئی صارفین نہیں ملے",

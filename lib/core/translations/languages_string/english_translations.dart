@@ -219,6 +219,7 @@ class English {
     StrConst.chatUnblockTitle: 'Unblock this contact?',
     StrConst.chatUnblockMessage: 'You will be able to receive messages from this contact again.',
     StrConst.chatReportUser: "Report User",
+    StrConst.chatReportMessage: "Report Message",
     StrConst.selectReportReason: "Select a reason for reporting",
     StrConst.pleaseSelectReason: "Please select a reason",
     StrConst.provideDetails: "Provide additional details",
@@ -226,6 +227,7 @@ class English {
     StrConst.pleaseProvideDetails: "Please provide details",
     StrConst.reportSubmitted: "Report submitted successfully",
     StrConst.somethingWentWrong: "Something went wrong",
+    StrConst.reported: "Reported",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",

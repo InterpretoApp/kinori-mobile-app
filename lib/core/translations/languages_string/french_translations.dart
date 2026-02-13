@@ -204,6 +204,7 @@ class French {
     StrConst.chatUnblockTitle: 'Débloquer ce contact ?',
     StrConst.chatUnblockMessage: 'Vous pourrez à nouveau recevoir des messages de ce contact.',
     StrConst.chatReportUser: 'Signaler l’utilisateur',
+    StrConst.chatReportMessage: "Signaler le message",
     StrConst.selectReportReason: 'Sélectionnez une raison du signalement',
     StrConst.pleaseSelectReason: 'Veuillez sélectionner une raison',
     StrConst.provideDetails: 'Fournir des détails supplémentaires',
@@ -211,6 +212,7 @@ class French {
     StrConst.pleaseProvideDetails: 'Veuillez fournir des détails',
     StrConst.reportSubmitted: 'Signalement envoyé avec succès',
     StrConst.somethingWentWrong: 'Une erreur est survenue',
+    StrConst.reported: "Signalé",
 
 
     /* -------------------- HOME ADDITIONAL -------------------- */

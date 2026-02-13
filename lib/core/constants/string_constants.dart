@@ -213,6 +213,7 @@ class StrConst {
   static const String chatUnblockTitle = "chat_unblock_title";
   static const String chatUnblockMessage = "chat_unblock_message";
   static const String chatReportUser = "chat_report_user";
+  static const String chatReportMessage = "chat_report_message";
   static const String selectReportReason = "select_report_reason";
   static const String pleaseSelectReason = "please_select_reason";
   static const String provideDetails = "provide_details";
@@ -220,6 +221,7 @@ class StrConst {
   static const String pleaseProvideDetails = "please_provide_details";
   static const String reportSubmitted = "report_submitted";
   static const String somethingWentWrong = "something_went_wrong";
+  static const String reported = "reported";
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";

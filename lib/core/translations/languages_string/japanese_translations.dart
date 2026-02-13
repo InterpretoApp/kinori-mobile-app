@@ -215,6 +215,7 @@ class Japanese {
     StrConst.chatUnblockTitle: 'この連絡先のブロックを解除しますか？',
     StrConst.chatUnblockMessage: '再びこの連絡先からメッセージを受信できるようになります。',
     StrConst.chatReportUser: 'ユーザーを報告',
+    StrConst.chatReportMessage: "メッセージを報告",
     StrConst.selectReportReason: '報告理由を選択してください',
     StrConst.pleaseSelectReason: '理由を選択してください',
     StrConst.provideDetails: '追加の詳細を入力',
@@ -222,6 +223,7 @@ class Japanese {
     StrConst.pleaseProvideDetails: '詳細を入力してください',
     StrConst.reportSubmitted: '報告が正常に送信されました',
     StrConst.somethingWentWrong: '問題が発生しました',
+    StrConst.reported: "報告済み",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "ユーザーが見つかりません",

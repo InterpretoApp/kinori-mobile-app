@@ -217,6 +217,7 @@ class Spanish {
     StrConst.chatUnblockTitle: '¿Desbloquear este contacto?',
     StrConst.chatUnblockMessage: 'Podrás volver a recibir mensajes de este contacto.',
     StrConst.chatReportUser: 'Reportar usuario',
+    StrConst.chatReportMessage: "Reportar mensaje",
     StrConst.selectReportReason: 'Selecciona un motivo para reportar',
     StrConst.pleaseSelectReason: 'Por favor selecciona un motivo',
     StrConst.provideDetails: 'Proporciona detalles adicionales',

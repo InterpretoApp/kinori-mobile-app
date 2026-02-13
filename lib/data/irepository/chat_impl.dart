@@ -363,4 +363,40 @@ class ChatImpl extends ChatRepo {
     }
   }
 
+  @override
+  Future<ApiResponse> reportMessage({
+    required int messageId,
+    required int reasonId,
+    String? details,
+  }) async {
+    try {
+      final Map<String, dynamic> body = {
+        'message_id': messageId,
+        'reason_id': reasonId,
+      };
+
+      if (details != null && details.isNotEmpty) {
+        body['details'] = details;
+      }
+
+      final res = await apiService.post(
+        url: UrlConst.reportMessage,
+        body: body,
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+
+      if (apiResponse.isSuccess) {
+        logger.i("Message reported successfully");
+        return apiResponse;
+      }
+
+      return apiResponse;
+    } catch (e) {
+      logger.e("Report message Error: $e");
+      rethrow;
+    }
+  }
+
+
 }

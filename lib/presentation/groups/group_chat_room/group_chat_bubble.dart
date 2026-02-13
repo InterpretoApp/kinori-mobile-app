@@ -26,6 +26,7 @@ class GroupChatBubble extends StatelessWidget {
   final String senderProfileImg;
   final VoidCallback? onMediaTap;
   final VoidCallback? onLongPress;
+  final bool isReported;
 
   const GroupChatBubble({
     super.key,
@@ -41,6 +42,7 @@ class GroupChatBubble extends StatelessWidget {
     required this.senderProfileImg,
     this.onMediaTap,
     this.onLongPress,
+    this.isReported = false,
   });
 
   @override
@@ -256,6 +258,24 @@ class GroupChatBubble extends StatelessWidget {
                   )
                 else
                   _buildStatusIcon(),
+              ],
+              if (isReported && !isMe) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.flag,
+                  size: 10,
+                  color: Colors.red.withValues(alpha: 0.8),
+                ),
+
+                Text(
+                  StrConst.reported.tr,
+                  style: context.textTheme.labelSmall?.copyWith(
+                    fontSize: 8,
+                    color: Colors.red.withValues(alpha: 0.8),
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+                const SizedBox(width: 6),
               ],
             ],
           ),
