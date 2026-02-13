@@ -231,7 +231,7 @@ class ChatRoomCtrl extends GetxController {
   }
 
   Future<void> showReportDialog() async {
-    final result = await ReportDialog.show(
+    final result = await ReportBottomSheet.show(
       userId: chat.lastSenderId,
       chatRepo: chatRepo,
     );

@@ -171,6 +171,29 @@ class EditProfileScr extends StatelessWidget {
                     15.h.verticalSpace,
 
                     /// Short Intro
+ /*                   MultilineTextFieldComponent(
+                      controller: c.introCtrl,
+                      currentFocus: c.introFocusNode,
+                      labelText: StrConst.shortIntroLabel.tr,
+                      hintText: StrConst.shortIntroHint.tr,
+                      maxLines: 7,
+                      maxLength: 300,
+                      validator: (value) {
+                        return Validator.required(
+                          value,
+                          fieldName: 'Short introduction',
+                        );
+                      },
+                      prefixWidget: Padding(
+                        padding: EdgeInsets.only(left: 18.w, right: 10.w),
+                        child: SvgIconComponent(
+                          icon: AppAssets.textDescriptionIcon,
+                          height: 18,
+                          width: 18,
+                          color: AppColors.svgIconColor,
+                        ),
+                      ),
+                    ),*/
                     TextFieldComponent(
                       c.introCtrl,
                       labelText: StrConst.shortIntroLabel.tr,

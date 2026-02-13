@@ -102,10 +102,15 @@ class MapChip extends StatelessWidget {
       child: Stack(
         children: [
           AnimatedContainer(
-            height: 26.h,
+           // height: 26.h,
             duration: const Duration(milliseconds: 200),
-          alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+         // alignment: Alignment.center,
+            padding: EdgeInsets.only(
+              top: 4.h,
+              bottom: 4.h,
+              left: 15.w,
+              right: 15.w,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
@@ -169,10 +174,16 @@ class OriginChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        height: 26.h,
-       padding: EdgeInsets.only( left: 12.w, right: 12.w),
-        alignment: Alignment.center,
+      child: AnimatedContainer(
+       // height: 26.h,
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.only(
+          top: 4.h,
+          bottom: 4.h,
+          left: 15.w,
+          right: 15.w,
+        ),
+       // alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primaryColor.withValues(alpha: 0.2)
@@ -191,21 +202,19 @@ class OriginChip extends StatelessWidget {
             width: 0.5,
           ),
         ),
-        child: Center(
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 12.sp,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-              height: 1,
-              color: isSelected
-                  ? Get.isDarkMode
-                  ? AppColors.warmColor
-                  : AppColors.secondaryColor
-                  : Get.isDarkMode
-                  ? AppColors.warmColor
-                  : AppColors.secondaryColor.withValues(alpha: 0.7),
-            ),
+        child: Text(
+          title,
+          style: TextStyle(
+            fontSize: 12.sp,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+           // height: 1,
+            color: isSelected
+                ? Get.isDarkMode
+                ? AppColors.warmColor
+                : AppColors.secondaryColor
+                : Get.isDarkMode
+                ? AppColors.warmColor
+                : AppColors.secondaryColor.withValues(alpha: 0.7),
           ),
         ),
       ),

@@ -229,3 +229,116 @@ class _TextFieldComponentState extends State<TextFieldComponent> {
     }
   }
 }
+
+class MultilineTextFieldComponent extends StatefulWidget {
+  final TextEditingController controller;
+  final String? hintText;
+  final String? labelText;
+  final String? Function(String?)? validator;
+  final FocusNode currentFocus;
+  final int maxLines;
+  final int? maxLength;
+  final Widget? prefixWidget;
+  final TextStyle? textStyle;
+  final VoidCallback? onTap;
+
+  const MultilineTextFieldComponent({
+    super.key,
+    required this.controller,
+    required this.currentFocus,
+    this.hintText,
+    this.labelText,
+    this.validator,
+    this.maxLines = 5,
+    this.maxLength,
+    this.prefixWidget,
+    this.textStyle,
+    this.onTap,
+  });
+
+  @override
+  State<MultilineTextFieldComponent> createState() =>
+      _MultilineTextFieldComponentState();
+}
+
+class _MultilineTextFieldComponentState
+    extends State<MultilineTextFieldComponent> {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.labelText != null) ...[
+          Text(
+            widget.labelText!,
+            style: context.textTheme.labelLarge,
+          ),
+          8.h.verticalSpace,
+        ],
+
+        TextFormField(
+          controller: widget.controller,
+          focusNode: widget.currentFocus,
+          maxLines: widget.maxLines,
+          maxLength: widget.maxLength,
+          cursorColor: AppColors.secondaryColor,
+          validator: widget.validator,
+          onTap: widget.onTap,
+          textAlignVertical: TextAlignVertical.top, // 🔥 IMPORTANT
+          style: widget.textStyle ??
+              context.textTheme.labelMedium
+                  ?.copyWith(fontWeight: FontWeight.w400),
+          decoration: InputDecoration(
+            counterText: '',
+            filled: true,
+            fillColor: AppColors.transparentColor,
+
+            isDense: true, // 🔥 reduces internal padding
+
+            prefix: widget.prefixWidget != null
+                ? Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: widget.prefixWidget,
+            )
+                : null,
+
+            prefixIconConstraints: const BoxConstraints(
+              minHeight: 0,
+              minWidth: 40,
+            ),
+
+            contentPadding: const EdgeInsets.only(
+             // top: 15,
+              bottom: 15,
+              right: 15,
+            ),
+
+            hintText: widget.hintText,
+            hintStyle: context.textTheme.labelMedium?.copyWith(
+              color: AppColors.hintColor,
+              fontWeight: FontWeight.w400,
+            ),
+
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.borderColor, width: 0.5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.primaryColor, width: 0.5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.dangerColor, width: 0.5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.dangerColor, width: 0.5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+

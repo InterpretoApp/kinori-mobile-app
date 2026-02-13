@@ -384,7 +384,7 @@ class MutualAvatarStack extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 30,
-      width: (images.length * 22).toDouble(),
+      width: images.length > 1 ? (images.length * 22).toDouble() : 35,
       child: Stack(
         children: List.generate(images.length, (index) {
           return Positioned(
