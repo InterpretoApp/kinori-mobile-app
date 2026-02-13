@@ -201,9 +201,27 @@ class Russian {
     StrConst.chatRequestRejected: "Запрос успешно отклонен",
     StrConst.chatNothingToClear: 'Нет сообщений для очистки',
     StrConst.chatWaitForUpload: 'Пожалуйста, дождитесь завершения загрузки файла',
-
-    StrConst.joinGroupToSendMessage: "Присоединитесь к группе, чтобы отправлять сообщения",
-
+    StrConst.chatClearChat: 'Очистить чат',
+    StrConst.chatBlock: 'Заблокировать',
+    StrConst.loading: 'Загрузка',
+    StrConst.retry: 'Повторить попытку',
+    StrConst.noContentAvailable: 'Нет доступного контента',
+    StrConst.chatUserBlocked: 'Пользователь заблокирован',
+    StrConst.chatUserUnblocked: 'Пользователь разблокирован',
+    StrConst.chatUnblock: 'Разблокировать',
+    StrConst.chatUserBlockedMessage: 'Вы заблокировали этот контакт. Разблокируйте его, чтобы отправлять сообщения.',
+    StrConst.chatBlockTitle: 'Заблокировать этот контакт?',
+    StrConst.chatBlockMessage: 'Вы больше не будете получать сообщения от этого контакта.',
+    StrConst.chatUnblockTitle: 'Разблокировать этот контакт?',
+    StrConst.chatUnblockMessage: 'Вы снова сможете получать сообщения от этого контакта.',
+    StrConst.chatReportUser: 'Пожаловаться на пользователя',
+    StrConst.selectReportReason: 'Выберите причину жалобы',
+    StrConst.pleaseSelectReason: 'Пожалуйста, выберите причину',
+    StrConst.provideDetails: 'Предоставьте дополнительные сведения',
+    StrConst.enterDetails: 'Введите подробности здесь...',
+    StrConst.pleaseProvideDetails: 'Пожалуйста, укажите подробности',
+    StrConst.reportSubmitted: 'Жалоба успешно отправлена',
+    StrConst.somethingWentWrong: 'Что-то пошло не так',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Пользователи не найдены",
@@ -264,6 +282,7 @@ class Russian {
     StrConst.groupApprovalLabel: "Одобрение",
     StrConst.groupApprovalDesc: "Требуется ли одобрение для вступления",
     StrConst.createGroup: "Создать группу",
+    StrConst.joinGroupToSendMessage: "Присоединитесь к группе, чтобы отправлять сообщения",
 
     /* -------------------- PROFILE -------------------- */
     StrConst.profileTitle: "Профиль",
