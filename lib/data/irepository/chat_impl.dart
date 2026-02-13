@@ -310,4 +310,57 @@ class ChatImpl extends ChatRepo {
     }
   }
 
+
+  @override
+  Future<ApiResponse> getAllReportReasons() async {
+    try {
+      final res = await apiService.get(
+        url: UrlConst.getAllReportReasons,
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("Report reasons fetched successfully");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Get report reasons Error: $e");
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ApiResponse> reportUser({
+    required int reportedUserId,
+    required int reasonId,
+    String? details,
+  }) async {
+    try {
+      final Map<String, dynamic> body = {
+        'reported_user_id': reportedUserId,
+        'reason_id': reasonId,
+      };
+
+      if (details != null && details.isNotEmpty) {
+        body['details'] = details;
+      }
+
+      final res = await apiService.post(
+        url: UrlConst.reportUser,
+        body: body,
+      );
+
+      final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
+      if (apiResponse.isSuccess) {
+        logger.i("User reported successfully");
+        return apiResponse;
+      }
+      return apiResponse;
+    } catch (e) {
+      logger.e("Report user Error: $e");
+      rethrow;
+    }
+  }
+
 }

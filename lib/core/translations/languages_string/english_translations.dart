@@ -212,6 +212,14 @@ class English {
     StrConst.chatBlockMessage: 'You will no longer receive messages from this contact.',
   StrConst.chatUnblockTitle: 'Unblock this contact?',
   StrConst.chatUnblockMessage: 'You will be able to receive messages from this contact again.',
+    StrConst.chatReportUser: "Report User",
+    StrConst.selectReportReason: "Select a reason for reporting",
+    StrConst.pleaseSelectReason: "Please select a reason",
+    StrConst.provideDetails: "Provide additional details",
+    StrConst.enterDetails: "Enter details here...",
+    StrConst.pleaseProvideDetails: "Please provide details",
+    StrConst.reportSubmitted: "Report submitted successfully",
+    StrConst.somethingWentWrong: "Something went wrong",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",

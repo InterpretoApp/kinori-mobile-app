@@ -212,6 +212,14 @@ class StrConst {
   static const String chatBlockMessage = 'chatBlockMessage';
   static const String chatUnblockTitle = 'chatUnblockTitle';
   static const String chatUnblockMessage = 'chatUnblockMessage';
+  static const String chatReportUser = 'chatReportUser';
+  static const String selectReportReason = 'selectReportReason';
+  static const String pleaseSelectReason = 'pleaseSelectReason';
+  static const String provideDetails = 'provideDetails';
+  static const String enterDetails = 'enterDetails';
+  static const String pleaseProvideDetails = 'pleaseProvideDetails';
+  static const String reportSubmitted = 'reportSubmitted';
+  static const String somethingWentWrong = 'somethingWentWrong';
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";

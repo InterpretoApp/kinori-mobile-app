@@ -15,10 +15,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 import 'package:html_unescape/html_unescape.dart';
+import '../../home/notification/notification_scr.dart';
 import '../../utils/clear_chat_dialog.dart';
+import '../../utils/date_time_helper.dart';
 import '../../utils/enums.dart';
 import 'chat_room_ctrl.dart';
 import 'chat_bubble.dart';
+import 'date_divider.dart';
 
 class ChatRoomScr extends StatelessWidget {
   ChatRoomScr({super.key});
@@ -71,7 +74,7 @@ class ChatRoomScr extends StatelessWidget {
         PopupMenuItem(
           onTap: () {
             Future.delayed(Duration.zero, () {
-              c.submitVerification(3);
+              c.showReportDialog();
             });
           },
           child: Row(
@@ -282,72 +285,84 @@ class ChatRoomScr extends StatelessWidget {
                       );
                     }
 
-                    return RefreshIndicator(
-                      onRefresh: c.refreshMessages,
-                      color: AppColors.primaryColor,
-                      child: ListView.builder(
-                        controller: c.scrollController,
-                        reverse: true,
-                        padding: EdgeInsets.symmetric(vertical: 10),
-                        itemCount:
-                            c.messages.length + (c.isLoading.value ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          if (c.isLoading.value && index == c.messages.length) {
-                            return Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(16),
-                                child: LottieLoader(isPrimary: true),
+                    return ListView.builder(
+                      controller: c.scrollController,
+                      reverse: true,
+                      padding: EdgeInsets.symmetric(vertical: 10),
+                      itemCount: c.messages.length + (c.isLoading.value ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (c.isLoading.value && index == c.messages.length) {
+                          return Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: LottieLoader(isPrimary: true),
+                            ),
+                          );
+                        }
+
+                        final msg = c.messages[index];
+                        final isMe = c.isMyMessage(msg.senderId);
+                        final isDeletedMessage = _isDeletedMessage(msg.content);
+
+                        final currentMessageDate = DateTime.parse(msg.createdAt);
+                        final previousMessageDate = index < c.messages.length - 1
+                            ? DateTime.parse(c.messages[index + 1].createdAt)
+                            : null;
+
+                        final shouldShowDivider = DateTimeHelper.shouldShowDateDivider(
+                          previousMessageDate,
+                          currentMessageDate,
+                        );
+
+                        return Column(
+                          children: [
+                            if (shouldShowDivider)
+                              ChatDateDivider(
+                                dateText: DateTimeHelper.getDateSection(currentMessageDate),
                               ),
-                            );
-                          }
+                            if (isDeletedMessage)
+                              DeletedMessageBubble(
+                                isMe: isMe,
+                                time: msg.formattedTime,
+                              )
+                            else
+                              Builder(
+                                builder: (context) {
+                                  MessageStatus messageStatus;
+                                  if (msg.status == 1) {
+                                    messageStatus = MessageStatus.sent;
+                                  } else if (msg.status == 2) {
+                                    messageStatus = MessageStatus.delivered;
+                                  } else if (msg.status == 3) {
+                                    messageStatus = MessageStatus.read;
+                                  } else {
+                                    messageStatus = MessageStatus.sent;
+                                  }
 
-                          final msg = c.messages[index];
-                          final isMe = c.isMyMessage(msg.senderId);
-                          final isDeletedMessage = _isDeletedMessage(
-                            msg.content,
-                          );
+                                  final displayContent = htmlUnescape.convert(msg.content);
 
-                          if (isDeletedMessage) {
-                            return DeletedMessageBubble(
-                              isMe: isMe,
-                              time: msg.formattedTime,
-                            );
-                          }
-
-                          MessageStatus messageStatus;
-                          if (msg.status == 1) {
-                            messageStatus = MessageStatus.sent;
-                          } else if (msg.status == 2) {
-                            messageStatus = MessageStatus.delivered;
-                          } else if (msg.status == 3) {
-                            messageStatus = MessageStatus.read;
-                          } else {
-                            messageStatus = MessageStatus.sent;
-                          }
-
-                          final displayContent = htmlUnescape.convert(
-                            msg.content,
-                          );
-
-                          return ChatBubble(
-                            message: displayContent,
-                            fileUrl: msg.fileUrl,
-                            messageType: msg.messageType,
-                            time: msg.formattedTime,
-                            isMe: isMe,
-                            status: messageStatus,
-                            isEdited: msg.isEdited,
-                            onMediaTap: msg.fileUrl != null
-                                ? () => _showFullMedia(
-                                    context,
-                                    msg.fileUrl!,
-                                    msg.messageType,
-                                  )
-                                : null,
-                            onLongPress: () => c.showMessageOptions(msg),
-                          );
-                        },
-                      ),
+                                  return ChatBubble(
+                                    message: displayContent,
+                                    fileUrl: msg.fileUrl,
+                                    messageType: msg.messageType,
+                                    time: msg.formattedTime,
+                                    isMe: isMe,
+                                    status: messageStatus,
+                                    isEdited: msg.isEdited,
+                                    onMediaTap: msg.fileUrl != null
+                                        ? () => _showFullMedia(
+                                      context,
+                                      msg.fileUrl!,
+                                      msg.messageType,
+                                    )
+                                        : null,
+                                    onLongPress: () => c.showMessageOptions(msg),
+                                  );
+                                },
+                              ),
+                          ],
+                        );
+                      },
                     );
                   }),
                 ),

@@ -39,6 +39,42 @@ class DateTimeHelper {
     }
   }
 
+  static String getDateSection(DateTime messageDate) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final messageDay = DateTime(messageDate.year, messageDate.month, messageDate.day);
+
+    if (messageDay == today) {
+      return StrConst.notificationToday.tr;
+    } else if (messageDay == yesterday) {
+      return StrConst.notificationYesterday.tr;
+    } else if (now.difference(messageDay).inDays < 7) {
+      return DateFormat('EEEE').format(messageDate);
+    } else if (messageDay.year == now.year) {
+      return DateFormat('MMM d').format(messageDate);
+    } else {
+      return DateFormat('MMM d, yyyy').format(messageDate);
+    }
+  }
+
+  static bool shouldShowDateDivider(DateTime? previousMessageDate, DateTime currentMessageDate) {
+    if (previousMessageDate == null) return true;
+
+    final prevDay = DateTime(
+      previousMessageDate.year,
+      previousMessageDate.month,
+      previousMessageDate.day,
+    );
+    final currDay = DateTime(
+      currentMessageDate.year,
+      currentMessageDate.month,
+      currentMessageDate.day,
+    );
+
+    return prevDay != currDay;
+  }
+
   static bool _isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }

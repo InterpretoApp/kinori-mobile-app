@@ -49,6 +49,8 @@ class UrlConst {
   static  String submitVerification = '$baseUrl/verification/submit';
   static  String deleteDirectChat = '$baseUrl/chat/delete-direct-chat';
   static  String blockUnblockUser = '$baseUrl/chat/block-unblock';
+  static  String getAllReportReasons = '$baseUrl/common-lists/get-all-report-reasons';
+  static  String reportUser = '$baseUrl/user/report-user';
 
 
 

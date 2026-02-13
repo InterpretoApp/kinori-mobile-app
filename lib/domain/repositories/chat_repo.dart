@@ -57,4 +57,12 @@ abstract class ChatRepo {
     required int userId,
     required int action,
   });
+
+  Future<ApiResponse> getAllReportReasons();
+
+  Future<ApiResponse> reportUser({
+    required int reportedUserId,
+    required int reasonId,
+    String? details,
+  });
 }

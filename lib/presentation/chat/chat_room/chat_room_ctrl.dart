@@ -8,6 +8,7 @@ import 'package:flutter_kinori/core/services/socket_service.dart';
 import 'package:flutter_kinori/data/models/chat_message_model.dart';
 import 'package:flutter_kinori/data/models/chat_model.dart';
 import 'package:flutter_kinori/domain/repositories/chat_repo.dart';
+import 'package:flutter_kinori/presentation/chat/chat_room/report_dialog.dart';
 import 'package:flutter_kinori/presentation/utils/custom_toast_and_loader_component.dart';
 import 'package:flutter_kinori/presentation/utils/toast_view.dart';
 import 'package:get/get.dart';
@@ -227,6 +228,20 @@ class ChatRoomCtrl extends GetxController {
         }
       },
     );
+  }
+
+  Future<void> showReportDialog() async {
+    final result = await ReportDialog.show(
+      userId: chat.lastSenderId,
+      chatRepo: chatRepo,
+    );
+
+    if (result != null && result is Map) {
+      if (result['blocked'] == true) {
+        isBlockedStatus.value = 1;
+        chat = chat.copyWith(isBlocked: 1);
+      }
+    }
   }
 
   Future<void> _checkAndUpdateBlockStatus() async {
