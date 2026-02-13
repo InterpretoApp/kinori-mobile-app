@@ -17,45 +17,30 @@ class PrivacyPolicyScr extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MainScaffold(
-      appBar: CommonScreenAppBar(title: StrConst.profilePrivacyPolicy.tr),
-      body: Obx(() {
-        if (c.isLoading.value) {
-          return Center(child: LottieLoader(isPrimary: true));
-        }
+     appBar: CommonScreenAppBar(title: StrConst.profilePrivacyPolicy.tr),
+      body: SafeArea(
+        child: Obx(() {
+          if (c.isLoading.value) {
+            return Center(child: LottieLoader(isPrimary: true));
+          }
 
-        if (c.document.value == null) {
-          return Center(
-            child: Text(
-              StrConst.noContentAvailable.tr,
-              style: context.textTheme.bodyMedium,
-            ),
-          );
-        }
-        return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
-          child: Container(
-            padding: EdgeInsets.all(18.w),
-            decoration: BoxDecoration(
-              color: Get.isDarkMode
-                  ? AppColors.warmColor.withOpacity(0.05)
-                  : Colors.white,
-              borderRadius: BorderRadius.circular(16.r),
-              boxShadow: [
-                if (!Get.isDarkMode)
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 12,
-                    offset: Offset(0, 4),
-                  ),
-              ],
-            ),
+          if (c.document.value == null) {
+            return Center(
+              child: Text(
+                StrConst.noContentAvailable.tr,
+                style: context.textTheme.bodyMedium,
+              ),
+            );
+          }
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, ),
             child: Html(
               data: c.document.value!.content,
               style: _htmlStyles(context),
             ),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 

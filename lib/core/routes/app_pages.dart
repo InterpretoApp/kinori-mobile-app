@@ -26,6 +26,7 @@ import 'package:flutter_kinori/presentation/profile/pages/language_preferences/e
 import 'package:flutter_kinori/presentation/profile/pages/language_preferences/edit_language_scr.dart';
 import 'package:flutter_kinori/presentation/profile/pages/location_and_address/edit_location_and_address_binding.dart';
 import 'package:flutter_kinori/presentation/profile/pages/location_and_address/edit_location_and_address_scr.dart';
+import 'package:flutter_kinori/presentation/profile/pages/terms_and_privacy/privacy_policy_scr.dart';
 import 'package:flutter_kinori/presentation/profile/profile_binding.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_binding.dart';
 import 'package:flutter_kinori/presentation/profile_setup_flow/profile_setup_flow_scr.dart';
@@ -202,7 +203,7 @@ class AppPages {
     ),
     GetPage(
       name: AppRoutes.privacyPolicyScr,
-      page: () => TermsOfServicesScr(),
+      page: () => PrivacyPolicyScr(),
       binding: TermsAndPolicyBindings(),
       transition: Transition.cupertino,
     ),

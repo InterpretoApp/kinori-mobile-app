@@ -7,6 +7,7 @@ import 'package:flutter_kinori/presentation/utils/loader_view.dart';
 import 'package:flutter_kinori/presentation/utils/main_scaffold.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../../utils/common_appbar.dart';
 import 'terms_and_policy_ctrl.dart';
 
 class TermsOfServicesScr extends StatelessWidget {
@@ -17,32 +18,9 @@ class TermsOfServicesScr extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MainScaffold(
+      appBar: CommonScreenAppBar(title: StrConst.termsAndConditions.tr),
       body: SafeArea(
-        child: Column(
-          children: [
-            Row(
-              children: [
-                CommonBackButton(
-                  onPressed: () => Get.back(),
-                ),
-                Expanded(
-                  child: Obx(() {
-                    return Text(
-                      c.document.value?.title ?? StrConst.loading.tr,
-                      style: context.textTheme.headlineMedium?.copyWith(
-                        fontSize: 18,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    );
-                  }),
-                ),
-              ],
-            ).paddingSymmetric(horizontal: 20.w, vertical: 20.h),
-            Expanded(
-              child: Obx(() => _buildBody(context)),
-            ),
-          ],
-        ),
+        child:Obx(() => _buildBody(context)),
       ),
     );
   }
@@ -62,7 +40,7 @@ class TermsOfServicesScr extends StatelessWidget {
     }
 
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Html(
         data: c.document.value!.content,
         style: {
