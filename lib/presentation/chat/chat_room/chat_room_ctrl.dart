@@ -71,21 +71,25 @@ class ChatRoomCtrl extends GetxController {
     isRequestPending.value = chat.isPendingRequest;
     isBlockedStatus.value = chat.isBlocked;
 
+    _initializeMessageQueue();
+
     if (chat.roomId != null) {
       app.setActiveRoom(chat.roomId);
       _joinRoomWithRetry(chat.roomId!);
     }
 
-    _initializeMessageQueue();
     _setupScrollListener();
     _setupSocketListener();
     _setupFocusListener();
     _setupSocketStatusListener();
     _startNetworkMonitoring();
     fetchChatMessages();
-    _processPendingMessages();
     super.onInit();
   }
+
+  /*void clearQueue() {
+    _queue.clear();
+  }*/
 
   @override
   void onClose() {
@@ -210,17 +214,27 @@ class ChatRoomCtrl extends GetxController {
             if (messageData != null && messageData is Map<String, dynamic>) {
               final actualMessageId = messageData['id'];
 
-              messages.removeWhere((msg) => msg.id == message.tempMessageId);
+              if (actualMessageId != null) {
+                messages.removeWhere((msg) => msg.id == message.tempMessageId);
 
-              if (!_processedMessageIds.contains(actualMessageId) &&
-                  !messages.any((msg) => msg.id == actualMessageId)) {
-                final newMessage = ChatMessageModel.fromJson(messageData);
-                messages.insert(0, newMessage);
-                _processedMessageIds.add(actualMessageId);
+                if (!_processedMessageIds.contains(actualMessageId) &&
+                    !messages.any((msg) => msg.id == actualMessageId)) {
+                  final newMessage = ChatMessageModel.fromJson(messageData);
+                  messages.insert(0, newMessage);
+                  _processedMessageIds.add(actualMessageId);
+                  messages.refresh();
+                }
+              } else {
                 messages.refresh();
               }
             }
           } else {
+            if (response.message.toLowerCase().contains('pending') ||
+                response.message.toLowerCase().contains('already') ||
+                response.message.toLowerCase().contains('request')) {
+              messages.refresh();
+              return;
+            }
             throw Exception(response.message);
           }
         } catch (e) {
@@ -229,6 +243,7 @@ class ChatRoomCtrl extends GetxController {
       },
     );
   }
+
 
   Future<void> showReportDialog() async {
     final result = await ReportBottomSheet.show(
@@ -797,15 +812,40 @@ class ChatRoomCtrl extends GetxController {
 
           logger.i("✅ Message sent - ID: $actualMessageId, status: $serverStatus");
 
-          messages.removeWhere((msg) => msg.id == tempMessageId);
+          if (actualMessageId != null) {
+            messages.removeWhere((msg) => msg.id == tempMessageId);
 
-          if (!_processedMessageIds.contains(actualMessageId) &&
-              !messages.any((msg) => msg.id == actualMessageId)) {
-            final actualMessage = ChatMessageModel.fromJson(responseData);
-            messages.insert(0, actualMessage);
-            _processedMessageIds.add(actualMessageId);
-            messages.refresh();
+            if (!_processedMessageIds.contains(actualMessageId) &&
+                !messages.any((msg) => msg.id == actualMessageId)) {
+              final actualMessage = ChatMessageModel.fromJson(responseData);
+              messages.insert(0, actualMessage);
+              _processedMessageIds.add(actualMessageId);
+            }
+          } else {
+            final index = messages.indexWhere((msg) => msg.id == tempMessageId);
+            if (index != -1) {
+              final msg = messages[index];
+              messages[index] = ChatMessageModel(
+                id: msg.id,
+                roomId: msg.roomId,
+                senderId: msg.senderId,
+                messageType: msg.messageType,
+                content: msg.content,
+                fileUrl: msg.fileUrl,
+                replyTo: msg.replyTo,
+                edited: msg.edited,
+                isReported: msg.isReported,
+                status: 1,
+                createdAt: msg.createdAt,
+                updatedAt: msg.updatedAt,
+                fName: msg.fName,
+                lName: msg.lName,
+                profileImg: msg.profileImg,
+              );
+            }
           }
+
+          messages.refresh();
         } else {
           messages.removeWhere((msg) => msg.id == tempMessageId);
           messages.refresh();

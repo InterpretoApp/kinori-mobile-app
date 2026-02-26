@@ -1,5 +1,4 @@
 class StrConst {
-
   /* -------------------- LOGIN -------------------- */
   static const String loginTitle = "login_title";
   static const String loginSubtitle = "login_subtitle";
@@ -39,9 +38,12 @@ class StrConst {
   /* -------------------- SELECT COUNTRY -------------------- */
   static const String selectCountryTitle = "select_country_title";
   static const String selectCountryTabHometown = "select_country_tab_hometown";
-  static const String selectCountryTabBirthplace = "select_country_tab_birthplace";
-  static const String selectCountryTabCurrentCity = "select_country_tab_current_city";
-  static const String selectCountryTabFamilyCity = "select_country_tab_family_city";
+  static const String selectCountryTabBirthplace =
+      "select_country_tab_birthplace";
+  static const String selectCountryTabCurrentCity =
+      "select_country_tab_current_city";
+  static const String selectCountryTabFamilyCity =
+      "select_country_tab_family_city";
 
   static const String selectCountryLabel = "select_country_label";
   static const String selectCountryHint = "select_country_hint";
@@ -104,7 +106,7 @@ class StrConst {
 
   static const String finish = "finish";
 
-/* -------------------- Bottom tabs -------------------- */
+  /* -------------------- Bottom tabs -------------------- */
   static const String tabHome = "tab_home";
   static const String tabChat = "tab_chat";
   static const String tabCommunity = "tab_community";
@@ -118,7 +120,7 @@ class StrConst {
   static const String homeNewArrivals = "home_new";
   static const String homeTravelers = "home_travelers";
   static const String homePeopleNearbyNow = "home_people_near_by_now";
-  static const String homeFilters= "home_filters";
+  static const String homeFilters = "home_filters";
   static const String homeKinoriCategories = "home_kinori_categories";
   static const String homeChooseDistance = "home_choose_distance";
   static const String homeApplyFilters = "home_apply_filters";
@@ -156,8 +158,10 @@ class StrConst {
   static const String chatReport = "chat_report";
   static const String chatProfileVerification = "chat_profile_verification";
   static const String chatProfileVerifiedTitle = "chat_profile_verified_title";
-  static const String chatProfileVerifiedSubtitle = "chat_profile_verified_subtitle";
+  static const String chatProfileVerifiedSubtitle =
+      "chat_profile_verified_subtitle";
   static const String chatProfileOrigin = "chat_profile_origin";
+
   // static const String somethingWentWrong = "Something_went_wrong";
   static const String noMessagesYet = "No_messages_yet";
   static const String chatEditMessage = "chat_edit_message";
@@ -229,9 +233,11 @@ class StrConst {
   static const String homeNoMoreUsersInFilter = "home_no_more_users_in_filter";
   static const String homeTravelersUnderDev = "home_travelers_under_dev";
   static const String homePeopleNearbyUnderDev = "home_people_nearby_under_dev";
-  static const String homeInvalidResponseFormat = "home_invalid_response_format";
+  static const String homeInvalidResponseFormat =
+      "home_invalid_response_format";
   static const String homeFailedToLoadUsers = "home_failed_to_load_users";
-  static const String homeFailedToLoadMapUsers = "home_failed_to_load_map_users";
+  static const String homeFailedToLoadMapUsers =
+      "home_failed_to_load_map_users";
   static const String homeInSameCity = "home_in_same_city";
   static const String homeInSameState = "home_in_same_state";
   static const String homeInSameCountry = "home_in_same_country";
@@ -246,7 +252,8 @@ class StrConst {
   static const String communityAdmins = "community_admins";
   static const String communityTotalMembers = "community_total_members";
   static const String communityJoinGroup = "community_join_group";
-  static const String communityNoCommunitiesFound = "community_no_communities_found";
+  static const String communityNoCommunitiesFound =
+      "community_no_communities_found";
   static const String communityOwner = "community_owner";
   static const String communityOwners = "community_owners";
   static const String communityLeaveGroup = "community_Leave_Group";
@@ -263,10 +270,11 @@ class StrConst {
   static const String groupDescriptionRequired = "group_description_required";
   static const String groupCreatedSuccessfully = "group_created_successfully";
   static const String creating = "creating";
-  static const String communitySelectAtLeastOneMember = "community_select_at_least_one_member";
-  static const String communityLeaveGroupConfirmation = 'community_leave_group_confirmation';
+  static const String communitySelectAtLeastOneMember =
+      "community_select_at_least_one_member";
+  static const String communityLeaveGroupConfirmation =
+      'community_leave_group_confirmation';
   static const String leave = 'leave';
-
 
   /* -------------------- GROUPS -------------------- */
   static const String groupsTitle = "groups_title";
@@ -294,7 +302,6 @@ class StrConst {
   static const String profileGrewUpIn = "profile_grew_up_in";
   static const String profileMovedTo = "profile_moved_to";
 
-
   static const String profileMutualConnectionsTitle =
       "profile_mutual_connections_title";
   static const String profileMutualConnectionsMore =
@@ -305,15 +312,12 @@ class StrConst {
   static const String profileEditLocation = "profile_edit_location";
   static const String profileEditLanguage = "profile_edit_language";
   static const String profileSafetyMode = "profile_safety_mode";
-  static const String profileChangePassword =
-      "profile_change_password";
+  static const String profileChangePassword = "profile_change_password";
   static const String profileNotificationSettings =
       "profile_notification_settings";
   static const String profileDarkMode = "profile_dark_mode";
-  static const String profilePrivacyPolicy =
-      "profile_privacy_policy";
-  static const String profileTermsConditions =
-      "profile_terms_conditions";
+  static const String profilePrivacyPolicy = "profile_privacy_policy";
+  static const String profileTermsConditions = "profile_terms_conditions";
   static const String profileLogout = "profile_logout";
   static const String profileLogoutTitle = "profile_logout_title";
   static const String profileLogoutSubtitle = "profile_logout_subtitle";
@@ -343,15 +347,14 @@ class StrConst {
   static const String groupMention = "group_mention";
   static const String appAnnouncements = "app_announcements";
   static const notificationNoNotifications = 'notification_No_Notifications';
-  static const notificationNoMoreNotifications = 'notification_No_More_Notifications';
+  static const notificationNoMoreNotifications =
+      'notification_No_More_Notifications';
 
   /* -------------------- SAFETY MODE -------------------- */
   static const String safetyModeTitle = "safety_mode_title";
   static const String hideDistance = "hide_distance";
   static const String hideExactLocation = "hide_exact_location";
   static const String onlyShowApproximateArea = "only_show_approximate_area";
-
-
 
   /* -------------------- COMMON STRINGS -------------------- */
   static const String cancel = "cancel";
@@ -360,8 +363,7 @@ class StrConst {
   /* -------------------- ERRORS -------------------- */
   static const String errorAcceptTermsAndConditions =
       "error_accept_terms_and_conditions";
-  static const String error =
-      "error";
+  static const String error = "error";
 
   /* -------------------- SUCCESS -------------------- */
   static const String successLogin = "success_login";
@@ -372,8 +374,4 @@ class StrConst {
   static const String successProfileUpdate = "success_profile_update";
   static const String successChangePassword = "success_change_password";
   static const String successAddress = "success_address";
-
-
-
-
 }
