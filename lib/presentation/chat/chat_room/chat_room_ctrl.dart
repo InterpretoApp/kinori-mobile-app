@@ -87,10 +87,6 @@ class ChatRoomCtrl extends GetxController {
     super.onInit();
   }
 
-  /*void clearQueue() {
-    _queue.clear();
-  }*/
-
   @override
   void onClose() {
     _cleanupOnExit();
@@ -243,7 +239,6 @@ class ChatRoomCtrl extends GetxController {
       },
     );
   }
-
 
   Future<void> showReportDialog() async {
     final result = await ReportBottomSheet.show(
@@ -420,6 +415,7 @@ class ChatRoomCtrl extends GetxController {
       _handleSocketEvent('room_read_update', data, _updateMessageStatus);
       _handleSocketEvent('message_edited', data, _handleMessageEditedInRoom);
       _handleChatCleared(data);
+      _handleRoomCreated(data);
     });
   }
 
@@ -438,14 +434,27 @@ class ChatRoomCtrl extends GetxController {
       eventMap = Map<String, dynamic>.from(eventData);
     }
 
-    if (eventMap != null && eventMap['room_id'] == chat.roomId) {
-      if (eventKey != 'room_read_update') {
-        final messageId = eventMap['id'] ?? eventMap['message_id'];
-        if (messageId != null && _processedMessageIds.contains(messageId)) return;
-        if (messageId != null) _processedMessageIds.add(messageId);
-      }
+    if (eventMap != null) {
+      final eventRoomId = eventMap['room_id'];
+      final currentUserId = app.userModel.value.id;
 
-      handler(eventMap);
+      final bool isRoomMatch = eventRoomId == chat.roomId;
+      final bool isRequestMatch = eventRoomId == null &&
+          chat.roomId == null &&
+          (eventMap['sender_id'] == chat.lastSenderId ||
+              eventMap['sender_id'] == currentUserId) &&
+          (eventMap['receiver_id'] == chat.lastSenderId ||
+              eventMap['receiver_id'] == currentUserId);
+
+      if (isRoomMatch || isRequestMatch) {
+        if (eventKey != 'room_read_update') {
+          final messageId = eventMap['id'] ?? eventMap['message_id'];
+          if (messageId != null && _processedMessageIds.contains(messageId)) return;
+          if (messageId != null) _processedMessageIds.add(messageId);
+        }
+
+        handler(eventMap);
+      }
     }
   }
 
@@ -457,6 +466,74 @@ class ChatRoomCtrl extends GetxController {
         _processedMessageIds.clear();
         chatCleared.value = true;
       }
+    }
+  }
+
+  void _handleRoomCreated(Map<dynamic, dynamic> data) {
+    if (!data.containsKey('room_created')) return;
+    if (_isDisposed) return;
+
+    try {
+      final roomData = data['room_created'];
+      Map<String, dynamic>? roomMap;
+
+      if (roomData is List && roomData.isNotEmpty) {
+        final first = roomData[0];
+        if (first is Map) roomMap = Map<String, dynamic>.from(first);
+      } else if (roomData is Map) {
+        roomMap = Map<String, dynamic>.from(roomData);
+      }
+
+      if (roomMap == null) return;
+
+      final currentUserId = app.userModel.value.id;
+      final otherUserId = chat.lastSenderId;
+
+      bool isRelevant = false;
+
+      final participants = roomMap['participants'];
+      if (participants is List) {
+        final participantIds = participants.map((p) {
+          if (p is Map) return p['user_id'] ?? p['id'];
+          return p;
+        }).toList();
+        isRelevant = participantIds.contains(currentUserId) && participantIds.contains(otherUserId);
+      }
+
+      if (!isRelevant) {
+        final roomSenderId = roomMap['sender_id'];
+        final roomReceiverId = roomMap['receiver_id'];
+        if (roomSenderId != null && roomReceiverId != null) {
+          isRelevant = (roomSenderId == currentUserId && roomReceiverId == otherUserId) ||
+              (roomSenderId == otherUserId && roomReceiverId == currentUserId);
+        }
+      }
+
+      if (!isRelevant) return;
+
+      final newRoomId = roomMap['room_id'] ?? roomMap['id'];
+      if (newRoomId == null) return;
+
+      logger.i("🏠 room_created event received - newRoomId: $newRoomId");
+
+      if (chat.roomId != null && chat.roomId != newRoomId) {
+        connectSocket.leaveRoom(chat.roomId!);
+      }
+
+      chat = chat.copyWith(roomId: newRoomId);
+      app.setActiveRoom(newRoomId);
+      isRequestPending.value = false;
+
+      _isRoomJoined = false;
+      _joinRoomWithRetry(newRoomId);
+
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if (!_isDisposed) {
+          _refreshMessagesAfterAccept();
+        }
+      });
+    } catch (e) {
+      logger.e("❌ Error handling room_created: $e");
     }
   }
 
@@ -513,6 +590,7 @@ class ChatRoomCtrl extends GetxController {
             edited: msg.edited,
             isReported: msg.isReported,
             status: 3,
+            isRequest: msg.isRequest,
             createdAt: msg.createdAt,
             updatedAt: msg.updatedAt,
             fName: msg.fName,
@@ -558,6 +636,7 @@ class ChatRoomCtrl extends GetxController {
         edited: 0,
         isReported: msg.isReported,
         status: msg.status,
+        isRequest: msg.isRequest,
         createdAt: msg.createdAt,
         updatedAt: msg.updatedAt,
         fName: msg.fName,
@@ -589,6 +668,7 @@ class ChatRoomCtrl extends GetxController {
         edited: 1,
         isReported: msg.isReported,
         status: msg.status,
+        isRequest: msg.isRequest,
         createdAt: msg.createdAt,
         updatedAt: msg.updatedAt,
         fName: msg.fName,
@@ -702,7 +782,7 @@ class ChatRoomCtrl extends GetxController {
           messages.clear();
           chatCleared.value = true;
         } else {
-          CustomToastMessage.showToast(response.message, ToastType.error);
+          // CustomToastMessage.showToast(response.message, ToastType.error);
         }
       }
     } catch (_) {
@@ -836,6 +916,7 @@ class ChatRoomCtrl extends GetxController {
                 edited: msg.edited,
                 isReported: msg.isReported,
                 status: 1,
+                isRequest: msg.isRequest,
                 createdAt: msg.createdAt,
                 updatedAt: msg.updatedAt,
                 fName: msg.fName,
@@ -868,6 +949,7 @@ class ChatRoomCtrl extends GetxController {
             edited: msg.edited,
             isReported: msg.isReported,
             status: 0,
+            isRequest: msg.isRequest,
             createdAt: msg.createdAt,
             updatedAt: msg.updatedAt,
             fName: msg.fName,
@@ -899,6 +981,7 @@ class ChatRoomCtrl extends GetxController {
           edited: msg.edited,
           isReported: msg.isReported,
           status: 0,
+          isRequest: msg.isRequest,
           createdAt: msg.createdAt,
           updatedAt: msg.updatedAt,
           fName: msg.fName,
@@ -1113,9 +1196,13 @@ class ChatRoomCtrl extends GetxController {
     }
   }
 
-  Future<void> deleteMessage(int messageId, int deleteFor) async {
+  Future<void> deleteMessage(int messageId, int deleteFor, {int isRequest = 0}) async {
     try {
-      final response = await chatRepo.deleteMessage(messageId: messageId, deleteFor: deleteFor);
+      final response = await chatRepo.deleteMessage(
+        messageId: messageId,
+        deleteFor: deleteFor,
+        isRequest: isRequest,
+      );
 
       if (response.isSuccess) {
         if (deleteFor == 1) {
@@ -1133,6 +1220,7 @@ class ChatRoomCtrl extends GetxController {
               edited: 0,
               isReported: msg.isReported,
               status: msg.status,
+              isRequest: msg.isRequest,
               createdAt: msg.createdAt,
               updatedAt: msg.updatedAt,
               fName: msg.fName,
@@ -1179,11 +1267,39 @@ class ChatRoomCtrl extends GetxController {
     } catch (_) {}
   }
 
-  Future<void> editMessage(int messageId, String newContent) async {
+  Future<void> editMessage(int messageId, String newContent, {int isRequest = 0}) async {
     try {
-      final response = await chatRepo.editMessage(messageId: messageId, newContent: htmlUnescape.convert(newContent));
+      final effectiveIsRequest = chat.roomId == null ? 1 : isRequest;
+      final response = await chatRepo.editMessage(
+        messageId: messageId,
+        newContent: htmlUnescape.convert(newContent),
+        isRequest: effectiveIsRequest,
+      );
 
       if (response.isSuccess) {
+        final index = messages.indexWhere((msg) => msg.id == messageId);
+        if (index != -1) {
+          final msg = messages[index];
+          messages[index] = ChatMessageModel(
+            id: msg.id,
+            roomId: msg.roomId,
+            senderId: msg.senderId,
+            messageType: msg.messageType,
+            content: htmlUnescape.convert(newContent),
+            fileUrl: msg.fileUrl,
+            replyTo: msg.replyTo,
+            edited: 1,
+            isReported: msg.isReported,
+            status: msg.status,
+            isRequest: msg.isRequest,
+            createdAt: msg.createdAt,
+            updatedAt: msg.updatedAt,
+            fName: msg.fName,
+            lName: msg.lName,
+            profileImg: msg.profileImg,
+          );
+          messages.refresh();
+        }
         CustomToastMessage.showToast(StrConst.chatMessageEdited.tr, ToastType.success);
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
@@ -1202,6 +1318,7 @@ class ChatRoomCtrl extends GetxController {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
     final isDeletedMessage = _isDeletedMessage(message.content);
+    final isRequestMsg = chat.roomId == null;
 
     Get.bottomSheet(
       Container(
@@ -1225,63 +1342,74 @@ class ChatRoomCtrl extends GetxController {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              if (isMyMessage(message.senderId) && message.messageType == 1 && !isDeletedMessage)
-                _OptionTile(
-                  icon: Icons.edit_outlined,
-                  iconColor: AppColors.primaryColor,
-                  title: StrConst.chatEditMessage.tr,
-                  onTap: () {
-                    Get.back();
-                    _showEditDialog(message);
-                  },
-                ),
-              if (!isDeletedMessage)
-                _OptionTile(
-                  icon: Icons.delete_outline,
-                  iconColor: Get.isDarkMode ? Colors.red.withValues(alpha: 0.8) : Colors.red.withValues(alpha: 0.7),
-                  title: StrConst.chatDeleteForMe.tr,
-                  onTap: () {
-                    Get.back();
-                    deleteMessage(message.id, 0);
-                  },
-                ),
-              if (isMyMessage(message.senderId) && !isDeletedMessage)
-                _OptionTile(
-                  icon: Icons.delete_forever_outlined,
-                  iconColor: Colors.red,
-                  title: StrConst.chatDeleteForEveryone.tr,
-                  onTap: () {
-                    Get.back();
-                    deleteMessage(message.id, 1);
-                  },
-                ),
-              if (!isMyMessage(message.senderId) && !isDeletedMessage)
-                _OptionTile(
-                  icon: Icons.report_outlined,
-                  iconColor: AppColors.primaryColor,
-                  title: StrConst.chatReport.tr,
-                  onTap: () async{
-                    Get.back();
+              if (isRequestMsg) ...[
+                if (isMyMessage(message.senderId) && message.messageType == 1 && !isDeletedMessage)
+                  _OptionTile(
+                    icon: Icons.edit_outlined,
+                    iconColor: AppColors.primaryColor,
+                    title: StrConst.chatEditMessage.tr,
+                    onTap: () {
+                      Get.back();
+                      _showEditDialog(message);
+                    },
+                  ),
+              ] else ...[
+                if (isMyMessage(message.senderId) && message.messageType == 1 && !isDeletedMessage)
+                  _OptionTile(
+                    icon: Icons.edit_outlined,
+                    iconColor: AppColors.primaryColor,
+                    title: StrConst.chatEditMessage.tr,
+                    onTap: () {
+                      Get.back();
+                      _showEditDialog(message);
+                    },
+                  ),
+                if (!isDeletedMessage)
+                  _OptionTile(
+                    icon: Icons.delete_outline,
+                    iconColor: Get.isDarkMode ? Colors.red.withValues(alpha: 0.8) : Colors.red.withValues(alpha: 0.7),
+                    title: StrConst.chatDeleteForMe.tr,
+                    onTap: () {
+                      Get.back();
+                      deleteMessage(message.id, 0);
+                    },
+                  ),
+                if (isMyMessage(message.senderId) && !isDeletedMessage)
+                  _OptionTile(
+                    icon: Icons.delete_forever_outlined,
+                    iconColor: Colors.red,
+                    title: StrConst.chatDeleteForEveryone.tr,
+                    onTap: () {
+                      Get.back();
+                      deleteMessage(message.id, 1);
+                    },
+                  ),
+                if (!isMyMessage(message.senderId) && !isDeletedMessage)
+                  _OptionTile(
+                    icon: Icons.report_outlined,
+                    iconColor: AppColors.primaryColor,
+                    title: StrConst.chatReport.tr,
+                    onTap: () async {
+                      Get.back();
 
-                    final result = await ReportBottomSheet.show(
-                      userId: message.senderId,
-                      chatRepo: chatRepo,
-                      reportType: ReportType.message,
-                      messageId: message.id,
-                    );
+                      final result = await ReportBottomSheet.show(
+                        userId: message.senderId,
+                        chatRepo: chatRepo,
+                        reportType: ReportType.message,
+                        messageId: message.id,
+                      );
 
-                    if (result == true) {
-                      final index = messages.indexWhere((m) => m.id == message.id);
+                      if (result == true) {
+                        final index = messages.indexWhere((m) => m.id == message.id);
 
-                      if (index != -1) {
-                        messages[index].isReported = 1;   // 👈 mark reported
-                        messages.refresh();               // 👈 force rebuild
+                        if (index != -1) {
+                          messages[index].isReported = 1;
+                          messages.refresh();
+                        }
                       }
-                    }
-
-                  },
-                ),
-
+                    },
+                  ),
+              ],
               SizedBox(height: height * 0.02),
             ],
           ),
@@ -1389,7 +1517,7 @@ class ChatRoomCtrl extends GetxController {
                         final newContent = editController.text.trim();
                         if (newContent.isNotEmpty && newContent != message.content) {
                           Get.back();
-                          editMessage(message.id, newContent);
+                          editMessage(message.id, newContent, isRequest: message.isRequest);
                         }
                       },
                       style: ElevatedButton.styleFrom(
@@ -1527,7 +1655,6 @@ class ChatRoomCtrl extends GetxController {
       ),
     );
   }
-
 
   void showClearChatDialog() {
     final context = Get.context!;
@@ -1741,7 +1868,4 @@ extension on ChatModel {
       isRequest: this.isRequest,
     );
   }
-
-
-
 }
