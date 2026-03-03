@@ -8,6 +8,12 @@ plugins {
 //    id("com.google.gms.google-services")
 }
 
+val keystoreProperties = new Properties()
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
 val envProperties = Properties()
 val envFile = file("../../.env")
 
@@ -46,9 +52,18 @@ android {
             envProperties.getProperty("GOOGLE_MAPS_API_KEY_ANDROID") ?: ""
     }
 
+    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties["keyAlias"] as String?
+            keyPassword = keystoreProperties["keyPassword"] as String?
+            storeFile = keystoreProperties["storeFile"]?.let { file(it as String) }
+            storePassword = keystoreProperties["storePassword"] as String?
+        }
+    }
+
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             isShrinkResources = false
         }
