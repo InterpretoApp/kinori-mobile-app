@@ -15,9 +15,11 @@ import '../../core/constants/api_response_constants.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/string_constants.dart';
+import '../../core/routes/app_routes.dart';
 import '../../core/services/init_service.dart';
 import '../../core/services/remote_config_service.dart';
 import '../../core/utils/logger.dart';
+import '../../data/models/chat_model.dart';
 import '../../data/models/home_feed_model.dart';
 import '../../data/models/map_user_model.dart';
 import '../utils/custom_toast_and_loader_component.dart';
@@ -319,47 +321,37 @@ class HomeCtrl extends GetxController {
   Future<void> onTapUserHi() async {
     if (feedUsers.isEmpty || isRejectingUser.value) return;
 
-    try {
-      isRejectingUser.value = true;
+    final currentUser = feedUsers[currentCardIndex.value];
 
-      final currentUser = feedUsers[currentCardIndex.value];
-      final currentUserName = currentUser.fName;
+    final chatModel = ChatModel(
+      roomId: null,
+      roomType: 1,
+      name: '${currentUser.fName} ${currentUser.lName ?? ''}'.trim(),
+      description: null,
+      groupCoverImage: null,
+      createdAt: DateTime.now().toIso8601String(),
+      memberStatus: 1,
+      lastMessageId: null,
+      lastMessage: '',
+      lastMessageType: 1,
+      lastMessageTime: DateTime.now().toIso8601String(),
+      lastSenderId: currentUser.id,
+      senderFName: currentUser.fName,
+      senderLName: currentUser.lName,
+      senderProfileImg: currentUser.profileImg,
+      unreadCount: 0,
+      isSocketConnected: false,
+      isOnlineStatus: 0,
+      lastSeen: null,
+      hometownCity: currentUser.hometownCity,
+      birthplaceCity: null,
+      currentCity: currentUser.currentCity,
+      familyCity: null,
+    );
 
-      logger.i('Sending Hi to user: ${currentUser.id}');
-
-      final messageData = {
-        'receiver_id': currentUser.id,
-        'content': 'Hello $currentUserName',
-        'message_type': 1,
-      };
-
-      final response = await homeRepo.sendMessageApi(data: messageData);
-
-      if (response.isSuccess) {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.success,
-        );
-
-        _interactedUserIds.add(currentUser.id);
-        logger.i('User ${currentUser.id} marked as interacted, Total interacted: ${_interactedUserIds.length}');
-        await _removeCurrentCardWithAnimation(CardSwiperDirection.right);
-      } else {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.error,
-        );
-      }
-    } catch (e) {
-      logger.e('Error sending message: $e');
-      CustomToastMessage.showToast(
-        'Failed to send message',
-        ToastType.error,
-      );
-    } finally {
-      isRejectingUser.value = false;
-    }
+    Get.toNamed(AppRoutes.chatRoomScr, arguments: chatModel);
   }
+
 
   Future<void> onTapUserClose() async {
     if (feedUsers.isEmpty || isRejectingUser.value) return;

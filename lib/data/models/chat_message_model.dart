@@ -9,6 +9,7 @@ class ChatMessageModel {
   final int edited;
   int isReported;
   final int status;
+  final int isRequest;
   final String createdAt;
   final String updatedAt;
   final String fName;
@@ -26,6 +27,7 @@ class ChatMessageModel {
     required this.edited,
     required this.isReported,
     required this.status,
+    this.isRequest = 0,
     required this.createdAt,
     required this.updatedAt,
     required this.fName,
@@ -46,6 +48,7 @@ class ChatMessageModel {
         edited: _parseIntRequired(json['edited'], 0),
         isReported: _parseIntRequired(json['is_reported'], 0),
         status: _parseIntRequired(json['status'], 0),
+        isRequest: _parseIntRequired(json['is_request'], 0),
         createdAt: _parseString(json['created_at'], DateTime.now().toIso8601String()),
         updatedAt: _parseString(json['updated_at'], DateTime.now().toIso8601String()),
         fName: _parseString(json['f_name'], ''),
@@ -64,6 +67,7 @@ class ChatMessageModel {
         edited: 0,
         isReported: 0,
         status: 0,
+        isRequest: 0,
         createdAt: DateTime.now().toIso8601String(),
         updatedAt: DateTime.now().toIso8601String(),
         fName: '',
@@ -122,6 +126,14 @@ class ChatMessageModel {
   bool get isReportedMsg {
     try {
       return isReported == 1;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  bool get isRequestMessage {
+    try {
+      return isRequest == 1;
     } catch (e) {
       return false;
     }
@@ -211,6 +223,7 @@ class ChatMessageModel {
     int? edited,
     int? isReported,
     int? status,
+    int? isRequest,
     String? createdAt,
     String? updatedAt,
     String? fName,
@@ -229,6 +242,7 @@ class ChatMessageModel {
         edited: edited ?? this.edited,
         isReported: isReported ?? this.isReported,
         status: status ?? this.status,
+        isRequest: isRequest ?? this.isRequest,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
         fName: fName ?? this.fName,
@@ -253,6 +267,7 @@ class ChatMessageModel {
         'edited': edited,
         'is_reported': isReported,
         'status': status,
+        'is_request': isRequest,
         'created_at': createdAt,
         'updated_at': updatedAt,
         'f_name': fName,

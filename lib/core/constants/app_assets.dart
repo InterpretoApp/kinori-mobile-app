@@ -17,7 +17,7 @@ class AppAssets {
   static const String splashBgDarkImg = "$baseImgPath/splash_bg_dark_img.png";
   static const String scaffoldBgLightImg = "$baseImgPath/scaffold_bg_light_img.png";
   static const String scaffoldBgDarkImg = "$baseImgPath/scaffold_bg_dark_img.png";
-  static const String onboarding1Img = "$baseImgPath/onboarding1_img.png";
+  static const String onboarding1Img = "$baseImgPath/onboarding1_img.jpg";
   static const String onboarding2Img = "$baseImgPath/onboarding2_img.png";
   static const String onboarding3Img = "$baseImgPath/onboarding3_img.png";
   static const String earthImg = "$baseImgPath/earth_img.png";

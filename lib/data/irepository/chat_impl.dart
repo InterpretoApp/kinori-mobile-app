@@ -118,14 +118,21 @@ class ChatImpl extends ChatRepo {
   Future<ApiResponse> deleteMessage({
     required int messageId,
     required int deleteFor,
+    int isRequest = 0,
   }) async {
     try {
+      final Map<String, dynamic> queryParameters = {
+        'message_id': messageId,
+        'delete_for': deleteFor,
+      };
+
+      if (isRequest == 1) {
+        queryParameters['is_request'] = 1;
+      }
+
       final res = await apiService.delete(
         url: UrlConst.deleteMessage,
-        queryParameters: {
-          'message_id': messageId,
-          'delete_for': deleteFor,
-        },
+        queryParameters: queryParameters,
       );
 
       final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
@@ -139,7 +146,6 @@ class ChatImpl extends ChatRepo {
       rethrow;
     }
   }
-
 
   @override
   Future<ApiResponse> clearChatHistory({
@@ -167,19 +173,25 @@ class ChatImpl extends ChatRepo {
     }
   }
 
-
   @override
   Future<ApiResponse> editMessage({
     required int messageId,
     required String newContent,
+    int isRequest = 0,
   }) async {
     try {
+      final Map<String, dynamic> body = {
+        'message_id': messageId,
+        'new_content': newContent,
+      };
+
+      if (isRequest == 1) {
+        body['is_request'] = 1;
+      }
+
       final res = await apiService.put(
         url: UrlConst.editMessage,
-        body: {
-          'message_id': messageId,
-          'new_content': newContent,
-        },
+        body: body,
       );
 
       final ApiResponse apiResponse = ApiResponse.fromJson(res.data);
@@ -253,7 +265,6 @@ class ChatImpl extends ChatRepo {
     }
   }
 
-
   @override
   Future<ApiResponse> deleteDirectChat({
     int? roomId,
@@ -283,7 +294,6 @@ class ChatImpl extends ChatRepo {
     }
   }
 
-
   @override
   Future<ApiResponse> blockUnblockUser({
     required int userId,
@@ -309,7 +319,6 @@ class ChatImpl extends ChatRepo {
       rethrow;
     }
   }
-
 
   @override
   Future<ApiResponse> getAllReportReasons() async {
@@ -397,6 +406,4 @@ class ChatImpl extends ChatRepo {
       rethrow;
     }
   }
-
-
 }

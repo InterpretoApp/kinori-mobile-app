@@ -24,6 +24,7 @@ abstract class ChatRepo {
   Future<ApiResponse> deleteMessage({
     required int messageId,
     required int deleteFor,
+    int isRequest = 0,
   });
 
   Future<ApiResponse> clearChatHistory({
@@ -34,6 +35,7 @@ abstract class ChatRepo {
   Future<ApiResponse> editMessage({
     required int messageId,
     required String newContent,
+    int isRequest = 0,
   });
 
   Future<ApiResponse> submitVerification({
@@ -51,7 +53,6 @@ abstract class ChatRepo {
     int? roomId,
     int? requestId,
   });
-
 
   Future<ApiResponse> blockUnblockUser({
     required int userId,
@@ -71,5 +72,4 @@ abstract class ChatRepo {
     required int reasonId,
     String? details,
   });
-
 }
