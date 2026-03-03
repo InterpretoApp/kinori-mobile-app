@@ -16,11 +16,13 @@ import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/string_constants.dart';
 import '../../core/services/init_service.dart';
+import '../../core/services/remote_config_service.dart';
 import '../../core/utils/logger.dart';
 import '../../data/models/home_feed_model.dart';
 import '../../data/models/map_user_model.dart';
 import '../utils/custom_toast_and_loader_component.dart';
 import '../utils/toast_view.dart';
+import '../utils/update_dialog.dart';
 
 
 class HomeCtrl extends GetxController {
@@ -81,9 +83,14 @@ class HomeCtrl extends GetxController {
   @override
   void onInit() {
     pageController = PageController(initialPage: viewType.value);
-    _initializeMap();
-    _loadUsers();
+    init();
     super.onInit();
+  }
+
+  init() async {
+    await _loadUsers();
+    await _initializeMap();
+   // await _checkForAppUpdate();
   }
 
   void refreshData() {
@@ -1188,6 +1195,43 @@ class HomeCtrl extends GetxController {
         return StrConst.homeInNewArrivals.tr;
       default:
         return '';
+    }
+  }
+
+  Future<void> _checkForAppUpdate() async {
+    try {
+      // Use the global remoteConfigService instance
+      UpdateStatus status = await remoteConfigService.checkForUpdate();
+
+      logger.i("Update Status: $status");
+
+      // Only show dialog if update is needed
+      if (status == UpdateStatus.forceUpdate) {
+        // For force update, show dialog and wait
+        await _showUpdateDialog(true);
+      } else if (status == UpdateStatus.updateAvailable) {
+        // For optional update, show dialog but don't wait
+        _showUpdateDialog(false);
+      }
+      // If upToDate, do nothing and continue
+    } catch (e, t) {
+      logger.e("Error checking for update: $e\n$t");
+      // Continue app flow even if update check fails
+    }
+  }
+
+  Future<void> _showUpdateDialog(bool isForceUpdate) async {
+    // Wait for the splash animation to complete before showing dialog
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    if (Get.context != null) {
+      await showDialog(
+        context: Get.context!,
+        barrierDismissible: !isForceUpdate,
+        builder: (context) => UpdateDialog(
+          isForceUpdate: isForceUpdate,
+        ),
+      );
     }
   }
 }
