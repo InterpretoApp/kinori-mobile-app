@@ -122,6 +122,12 @@ dependencies:
   #for card swiping
   flutter_card_swiper: ^7.2.0
 
+  # for check app update
+  firebase_remote_config: ^6.1.4
+
+  # for launch url
+  url_launcher: ^6.3.2
+
   core_validation: any
   core_datetime: any
   socket_io_client: ^3.1.4

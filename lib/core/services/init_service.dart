@@ -9,6 +9,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/core/services/notification_service.dart';
 import 'package:flutter_kinori/core/services/prefs_service.dart';
+import 'package:flutter_kinori/core/services/remote_config_service.dart';
 import 'package:flutter_kinori/core/services/socket_service.dart';
 import 'package:flutter_kinori/core/theme/app_themes.dart';
 import 'package:flutter_kinori/data/irepository/user_impl.dart';
@@ -117,6 +118,7 @@ class _InitService {
       await initNotification();
 
       _setupConnectivityMonitoring();
+     // remoteConfigService.initialize();
 
       logger.i('InitService initialized successfully');
     } catch (e, stackTrace) {
