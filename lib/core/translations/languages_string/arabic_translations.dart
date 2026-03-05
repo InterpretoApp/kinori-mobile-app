@@ -228,6 +228,7 @@ class Arabic {
     StrConst.reportSubmitted: 'تم إرسال البلاغ بنجاح',
     StrConst.somethingWentWrong: 'حدث خطأ ما',
     StrConst.reported: "تم الإبلاغ",
+    StrConst.chatRequestPending: 'طلب الرسالة معلق...',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "لم يتم العثور على مستخدمين",

@@ -230,6 +230,7 @@ class Urdu {
     StrConst.reportSubmitted: 'رپورٹ کامیابی سے جمع ہو گئی',
     StrConst.somethingWentWrong: 'کچھ غلط ہو گیا',
     StrConst.reported: "رپورٹ کیا گیا",
+    StrConst.chatRequestPending: 'پیغام کی درخواست زیر التواء ہے...',
 
 
     /* -------------------- HOME ADDITIONAL -------------------- */

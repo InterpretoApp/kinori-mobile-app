@@ -228,6 +228,7 @@ class Hindi {
     StrConst.reportSubmitted: 'रिपोर्ट सफलतापूर्वक सबमिट की गई',
     StrConst.somethingWentWrong: 'कुछ गलत हो गया',
     StrConst.reported: "रिपोर्ट किया गया",
+    StrConst.chatRequestPending: 'संदेश अनुरोध लंबित है',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "कोई उपयोगकर्ता नहीं मिला",

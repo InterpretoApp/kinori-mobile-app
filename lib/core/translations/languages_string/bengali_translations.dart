@@ -228,6 +228,7 @@ class Bengali {
     StrConst.reportSubmitted: 'রিপোর্ট সফলভাবে জমা হয়েছে',
     StrConst.somethingWentWrong: 'কিছু ভুল হয়েছে',
     StrConst.reported: "রিপোর্ট করা হয়েছে",
+    StrConst.chatRequestPending: 'বার্তার অনুরোধ মুলতুবি আছে',
 
 
     /* -------------------- HOME ADDITIONAL -------------------- */

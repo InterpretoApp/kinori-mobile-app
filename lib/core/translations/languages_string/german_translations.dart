@@ -213,6 +213,7 @@ class German {
     StrConst.reportSubmitted: 'Meldung erfolgreich gesendet',
     StrConst.somethingWentWrong: 'Etwas ist schiefgelaufen',
     StrConst.reported: "Gemeldet",
+    StrConst.chatRequestPending: 'Nachrichtenanfrage steht noch aus',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Keine Benutzer gefunden",

@@ -227,6 +227,7 @@ class EnglishUK {
     StrConst.pleaseProvideDetails: "Please provide details",
     StrConst.reportSubmitted: "Report submitted successfully",
     StrConst.somethingWentWrong: "Something went wrong",
+    StrConst.chatRequestPending: "Message request is pending",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",
