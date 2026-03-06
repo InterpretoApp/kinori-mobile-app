@@ -8,10 +8,10 @@ plugins {
 //    id("com.google.gms.google-services")
 }
 
-val keystoreProperties = new Properties()
+val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 val envProperties = Properties()

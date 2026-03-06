@@ -676,7 +676,7 @@ class HomeCtrl extends GetxController {
     markers.value = updatedMarkers;
   }
 
-  Future<void> onTapMapUserHi() async {
+  /*Future<void> onTapMapUserHi() async {
     if (selectedUser.value == null || isRejectingUser.value) return;
 
     try {
@@ -722,6 +722,39 @@ class HomeCtrl extends GetxController {
     } finally {
       isRejectingUser.value = false;
     }
+  } */
+  Future<void> onTapMapUserHi() async {
+    if (selectedUser.value == null || isRejectingUser.value) return;
+
+    final currentUser = selectedUser.value;
+
+    final chatModel = ChatModel(
+      roomId: null,
+      roomType: 1,
+      name: '${currentUser?.name}'.trim(),
+      description: null,
+      groupCoverImage: null,
+      createdAt: DateTime.now().toIso8601String(),
+      memberStatus: 1,
+      lastMessageId: null,
+      lastMessage: '',
+      lastMessageType: 1,
+      lastMessageTime: DateTime.now().toIso8601String(),
+      lastSenderId: int.parse(currentUser!.id),
+      senderFName: currentUser.name,
+      senderLName: currentUser.name,
+      senderProfileImg: currentUser.image,
+      unreadCount: 0,
+      isSocketConnected: false,
+      isOnlineStatus: 0,
+      lastSeen: null,
+      hometownCity: currentUser.hometownCity,
+      birthplaceCity: null,
+      currentCity: currentUser.currentCity,
+      familyCity: null,
+    );
+
+    Get.toNamed(AppRoutes.chatRoomScr, arguments: chatModel);
   }
 
   Future<void> onTapMapUserClose() async {
