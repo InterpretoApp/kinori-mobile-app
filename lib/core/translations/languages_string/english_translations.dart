@@ -228,6 +228,8 @@ class English {
     StrConst.reportSubmitted: "Report submitted successfully",
     StrConst.somethingWentWrong: "Something went wrong",
     StrConst.reported: "Reported",
+    StrConst.chatRequestPending: "Message request is pending",
+
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No users found",

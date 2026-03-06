@@ -213,6 +213,7 @@ class French {
     StrConst.reportSubmitted: 'Signalement envoyé avec succès',
     StrConst.somethingWentWrong: 'Une erreur est survenue',
     StrConst.reported: "Signalé",
+    StrConst.chatRequestPending: 'La demande de message est en attente',
 
 
     /* -------------------- HOME ADDITIONAL -------------------- */

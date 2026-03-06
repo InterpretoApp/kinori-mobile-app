@@ -224,6 +224,7 @@ class Russian {
     StrConst.reportSubmitted: 'Жалоба успешно отправлена',
     StrConst.somethingWentWrong: 'Что-то пошло не так',
     StrConst.reported: "Отмечено",
+    StrConst.chatRequestPending: "Запрос сообщения ожидает рассмотрения",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Пользователи не найдены",

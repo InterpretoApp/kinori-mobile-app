@@ -226,6 +226,7 @@ class Italian {
     StrConst.reportSubmitted: "Segnalazione inviata con successo",
     StrConst.somethingWentWrong: "Qualcosa è andato storto",
     StrConst.reported: "Segnalato",
+    StrConst.chatRequestPending: "Richiesta di messaggio in attesa",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Nessun utente trovato",

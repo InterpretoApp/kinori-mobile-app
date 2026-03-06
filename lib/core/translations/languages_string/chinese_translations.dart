@@ -224,6 +224,7 @@ class Chinese {
     StrConst.reportSubmitted: '举报提交成功',
     StrConst.somethingWentWrong: '出现错误',
     StrConst.reported: "已举报",
+    StrConst.chatRequestPending: '消息请求待处理',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "未找到用户",

@@ -226,6 +226,7 @@ class StrConst {
   static const String reportSubmitted = "report_submitted";
   static const String somethingWentWrong = "something_went_wrong";
   static const String reported = "reported";
+  static const String chatRequestPending = "chat_request_pending";
 
   /* -------------------- HOME ADDITIONAL -------------------- */
   static const String homeNoUsersFound = "home_no_users_found";

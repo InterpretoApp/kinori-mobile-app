@@ -49,6 +49,7 @@ class ChatRoomCtrl extends GetxController {
 
   RxBool isEmojiPickerVisible = false.obs;
   RxBool isRequestPending = false.obs;
+  RxBool isRequestSender = false.obs;
   RxBool isProcessingRequest = false.obs;
   RxBool isSendingMessage = false.obs;
   RxBool chatCleared = false.obs;
@@ -70,6 +71,7 @@ class ChatRoomCtrl extends GetxController {
     chat = Get.arguments as ChatModel;
     isRequestPending.value = chat.isPendingRequest;
     isBlockedStatus.value = chat.isBlocked;
+    isRequestSender.value = false;
 
     _initializeMessageQueue();
 
@@ -166,7 +168,6 @@ class ChatRoomCtrl extends GetxController {
               roomId: chat.roomId!,
               lastMessageId: lastMessage.id,
             );
-            logger.i("✅ Marked room as read before blocking");
           } catch (e) {
             logger.e("❌ Failed to mark as read before blocking: $e");
           }
@@ -228,6 +229,8 @@ class ChatRoomCtrl extends GetxController {
             if (response.message.toLowerCase().contains('pending') ||
                 response.message.toLowerCase().contains('already') ||
                 response.message.toLowerCase().contains('request')) {
+              isRequestPending.value = true;
+              isRequestSender.value = true;
               messages.refresh();
               return;
             }
@@ -354,8 +357,6 @@ class ChatRoomCtrl extends GetxController {
 
       if (lastMessage.senderId == currentUserId) return;
 
-      logger.i("📖 Marking room ${chat.roomId} as read - msgId: ${lastMessage.id}");
-
       final response = await chatRepo.markRoomAsRead(
         roomId: chat.roomId!,
         lastMessageId: lastMessage.id,
@@ -366,7 +367,6 @@ class ChatRoomCtrl extends GetxController {
       } else {
         if (response.message.toLowerCase().contains("access denied") ||
             response.message.toLowerCase().contains("blocked")) {
-          logger.i("🚫 Detected blocked status from mark-as-read error - updating status");
           isBlockedStatus.value = 1;
           chat = chat.copyWith(isBlocked: 1);
           _markAsReadTimer?.cancel();
@@ -523,6 +523,7 @@ class ChatRoomCtrl extends GetxController {
       chat = chat.copyWith(roomId: newRoomId);
       app.setActiveRoom(newRoomId);
       isRequestPending.value = false;
+      isRequestSender.value = false;
 
       _isRoomJoined = false;
       _joinRoomWithRetry(newRoomId);
@@ -753,6 +754,7 @@ class ChatRoomCtrl extends GetxController {
             messages.clear();
             _processedMessageIds.clear();
             chatCleared.value = true;
+            isRequestSender.value = false;
           } else {
             messages.value = newMessages;
             _processedMessageIds.clear();
@@ -771,6 +773,17 @@ class ChatRoomCtrl extends GetxController {
             if (shouldMarkAsRead && isBlockedStatus.value == 0) {
               _scheduleMarkAsRead();
             }
+
+            final hasPendingRequestMessages = chat.roomId == null &&
+                newMessages.any((msg) =>
+                msg.isRequest == 0 && msg.senderId == currentUserId);
+
+            if (hasPendingRequestMessages) {
+              isRequestSender.value = true;
+              isRequestPending.value = true;
+            } else {
+              isRequestSender.value = false;
+            }
           }
         }
       } else {
@@ -781,8 +794,6 @@ class ChatRoomCtrl extends GetxController {
           chat = chat.copyWith(isBlocked: 1);
           messages.clear();
           chatCleared.value = true;
-        } else {
-          // CustomToastMessage.showToast(response.message, ToastType.error);
         }
       }
     } catch (_) {
@@ -796,7 +807,7 @@ class ChatRoomCtrl extends GetxController {
   }
 
   Future<void> sendQuickMessage(String messageText) async {
-    if (messageText.isEmpty || isRequestPending.value || isSendingMessage.value) return;
+    if (messageText.isEmpty || isRequestPending.value || isSendingMessage.value || isRequestSender.value) return;
 
     if (chatCleared.value) chatCleared.value = false;
 
@@ -809,7 +820,7 @@ class ChatRoomCtrl extends GetxController {
     final hasText = messageText.isNotEmpty;
     final hasFile = selectedFile.value != null;
 
-    if ((!hasText && !hasFile) || isRequestPending.value || isSendingMessage.value) return;
+    if ((!hasText && !hasFile) || isRequestPending.value || isSendingMessage.value || isRequestSender.value) return;
 
     if (chatCleared.value) chatCleared.value = false;
 
@@ -830,6 +841,7 @@ class ChatRoomCtrl extends GetxController {
     File? file,
     int? fileType,
   }) async {
+    if (isRequestPending.value || isRequestSender.value) return;
     isSendingMessage.value = true;
     final tempMessageId = DateTime.now().millisecondsSinceEpoch;
 
@@ -888,9 +900,6 @@ class ChatRoomCtrl extends GetxController {
         final responseData = response.data;
         if (responseData != null && responseData is Map<String, dynamic>) {
           final actualMessageId = responseData['id'];
-          final serverStatus = responseData['status'] ?? 1;
-
-          logger.i("✅ Message sent - ID: $actualMessageId, status: $serverStatus");
 
           if (actualMessageId != null) {
             messages.removeWhere((msg) => msg.id == tempMessageId);
@@ -935,6 +944,23 @@ class ChatRoomCtrl extends GetxController {
         messagesSentCount.value++;
         _checkVerificationBanner();
       } else {
+        messages.removeWhere((msg) => msg.id == tempMessageId);
+        messages.refresh();
+
+        if (response.message.toLowerCase().contains('pending')) {
+          isRequestPending.value = true;
+          isRequestSender.value = true;
+        } else {
+          MessageQueueService.instance.addMessage(
+            messageData,
+            tempMessageId: tempMessageId,
+            filePath: file?.path,
+          );
+          CustomToastMessage.showToast(response.message, ToastType.error);
+        }
+      }
+    } catch (_) {
+      if (!isRequestPending.value && !isRequestSender.value) {
         final index = messages.indexWhere((msg) => msg.id == tempMessageId);
         if (index != -1) {
           final msg = messages[index];
@@ -958,44 +984,15 @@ class ChatRoomCtrl extends GetxController {
           );
           messages.refresh();
         }
-
         MessageQueueService.instance.addMessage(
           messageData,
           tempMessageId: tempMessageId,
           filePath: file?.path,
         );
-        CustomToastMessage.showToast(response.message, ToastType.error);
-      }
-    } catch (_) {
-      final index = messages.indexWhere((msg) => msg.id == tempMessageId);
-      if (index != -1) {
-        final msg = messages[index];
-        messages[index] = ChatMessageModel(
-          id: msg.id,
-          roomId: msg.roomId,
-          senderId: msg.senderId,
-          messageType: msg.messageType,
-          content: msg.content,
-          fileUrl: msg.fileUrl,
-          replyTo: msg.replyTo,
-          edited: msg.edited,
-          isReported: msg.isReported,
-          status: 0,
-          isRequest: msg.isRequest,
-          createdAt: msg.createdAt,
-          updatedAt: msg.updatedAt,
-          fName: msg.fName,
-          lName: msg.lName,
-          profileImg: msg.profileImg,
-        );
+      } else {
+        messages.removeWhere((msg) => msg.id == tempMessageId);
         messages.refresh();
       }
-
-      MessageQueueService.instance.addMessage(
-        messageData,
-        tempMessageId: tempMessageId,
-        filePath: file?.path,
-      );
     } finally {
       isSendingMessage.value = false;
     }
@@ -1136,6 +1133,7 @@ class ChatRoomCtrl extends GetxController {
 
       if (response.isSuccess) {
         isRequestPending.value = false;
+        isRequestSender.value = false;
         CustomToastMessage.showToast(
           status == 1 ? StrConst.chatRequestAccepted.tr : StrConst.chatRequestRejected.tr,
           ToastType.success,
@@ -1577,9 +1575,7 @@ class ChatRoomCtrl extends GetxController {
               ),
               SizedBox(height: height * 0.02),
               Text(
-                isCurrentlyBlocked
-                    ? StrConst.chatUnblockTitle.tr
-                    : StrConst.chatBlockTitle.tr,
+                isCurrentlyBlocked ? StrConst.chatUnblockTitle.tr : StrConst.chatBlockTitle.tr,
                 style: context.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: Get.isDarkMode ? AppColors.warmColor : AppColors.secondaryColor,
@@ -1588,9 +1584,7 @@ class ChatRoomCtrl extends GetxController {
               ),
               SizedBox(height: height * 0.015),
               Text(
-                isCurrentlyBlocked
-                    ? StrConst.chatUnblockMessage.tr
-                    : StrConst.chatBlockMessage.tr,
+                isCurrentlyBlocked ? StrConst.chatUnblockMessage.tr : StrConst.chatBlockMessage.tr,
                 style: context.textTheme.bodyMedium?.copyWith(
                   color: Get.isDarkMode ? AppColors.warmColor.withValues(alpha: 0.7) : AppColors.greyColor,
                 ),
@@ -1637,9 +1631,7 @@ class ChatRoomCtrl extends GetxController {
                         elevation: 0,
                       ),
                       child: Text(
-                        isCurrentlyBlocked
-                            ? StrConst.chatUnblock.tr
-                            : StrConst.chatBlock.tr,
+                        isCurrentlyBlocked ? StrConst.chatUnblock.tr : StrConst.chatBlock.tr,
                         style: context.textTheme.titleSmall?.copyWith(
                           color: AppColors.whiteColor,
                           fontWeight: FontWeight.w600,

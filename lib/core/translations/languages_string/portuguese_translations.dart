@@ -213,6 +213,7 @@ class Portuguese {
     StrConst.reportSubmitted: 'Denúncia enviada com sucesso',
     StrConst.somethingWentWrong: 'Algo deu errado',
     StrConst.reported: "Denunciado",
+    StrConst.chatRequestPending: "Solicitação de mensagem pendente",
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "Nenhum usuário encontrado",

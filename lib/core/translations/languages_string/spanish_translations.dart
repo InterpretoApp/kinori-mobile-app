@@ -188,6 +188,8 @@ class Spanish {
     StrConst.chatDeletedSuccessfully: "Chat eliminado exitosamente",
     StrConst.delete: "Eliminar",
     StrConst.chatRequestRejected: "Solicitud rechazada exitosamente",
+    StrConst.chatRequestPending: "La solicitud de mensaje está pendiente",
+
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "No se encontraron usuarios",
     StrConst.homeNoMoreUsers: "No hay más usuarios disponibles",

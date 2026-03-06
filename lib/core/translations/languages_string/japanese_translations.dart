@@ -224,6 +224,7 @@ class Japanese {
     StrConst.reportSubmitted: '報告が正常に送信されました',
     StrConst.somethingWentWrong: '問題が発生しました',
     StrConst.reported: "報告済み",
+    StrConst.chatRequestPending: 'メッセージリクエストは保留中です',
 
     /* -------------------- HOME ADDITIONAL -------------------- */
     StrConst.homeNoUsersFound: "ユーザーが見つかりません",
