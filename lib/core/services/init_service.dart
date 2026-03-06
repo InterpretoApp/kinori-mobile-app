@@ -115,7 +115,7 @@ class _InitService {
       mapStyleDark = await rootBundle.loadString(AppAssets.gMapsDefaultStyleDark);
       await dotenv.load(fileName: ".env");
       await loadUserInterests();
-      await initNotification();
+      // await initNotification();
 
       _setupConnectivityMonitoring();
      // remoteConfigService.initialize();

@@ -138,11 +138,10 @@ class ChatRoomScr extends StatelessWidget {
         : '${UrlConst.imageBaseUrl}${c.chat.profileImage}';
 
     return PopScope(
-      canPop: true,
-      onPopInvoked: (didPop) async {
-        if (didPop) {
-          await c.handleBackPress();
-        }
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        await c.handleBackPress();
+        Get.back(result: c.isRequestPending.value);
       },
       child: MainScaffold(
         body: GestureDetector(
@@ -157,7 +156,7 @@ class ChatRoomScr extends StatelessWidget {
                   children: [
                     CommonBackButton(
                       onPressed: () {
-                        c.handleBackPress().then((_) => Get.back());
+                        c.handleBackPress().then((_) => Get.back(result: c.isRequestPending));
                       },
                     ),
                     SizedBox(width: 12),
@@ -360,7 +359,7 @@ class ChatRoomScr extends StatelessWidget {
                                       msg.messageType,
                                     )
                                         : null,
-                                    onLongPress: () => c.showMessageOptions(msg),
+                                    onLongPress: () => c.isRequestPending.value?null: c.showMessageOptions(msg),
                                   );
                                 },
                               ),

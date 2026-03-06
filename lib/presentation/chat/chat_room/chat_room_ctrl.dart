@@ -898,6 +898,11 @@ class ChatRoomCtrl extends GetxController {
 
       if (response.isSuccess) {
         final responseData = response.data;
+        CustomToastMessage.showToast(response.message, ToastType.success);
+        if (chat.roomId == null) {
+          isRequestPending.value = true;
+          isRequestSender.value = true;
+        }
         if (responseData != null && responseData is Map<String, dynamic>) {
           final actualMessageId = responseData['id'];
 

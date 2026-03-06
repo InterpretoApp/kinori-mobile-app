@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
@@ -17,11 +18,13 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/string_constants.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/services/init_service.dart';
+import '../../core/services/notification_service.dart';
 import '../../core/services/remote_config_service.dart';
 import '../../core/utils/logger.dart';
 import '../../data/models/chat_model.dart';
 import '../../data/models/home_feed_model.dart';
 import '../../data/models/map_user_model.dart';
+import '../../firebase_options.dart';
 import '../utils/custom_toast_and_loader_component.dart';
 import '../utils/toast_view.dart';
 import '../utils/update_dialog.dart';
@@ -92,6 +95,7 @@ class HomeCtrl extends GetxController {
   init() async {
     await _loadUsers();
     await _initializeMap();
+    await initNotification();
    // await _checkForAppUpdate();
   }
 
@@ -349,7 +353,18 @@ class HomeCtrl extends GetxController {
       familyCity: null,
     );
 
-    Get.toNamed(AppRoutes.chatRoomScr, arguments: chatModel);
+    Get.toNamed(AppRoutes.chatRoomScr, arguments: chatModel)?.then((value) {
+      if(value==true){
+        _interactedUserIds.add(currentUser.id);
+        feedUsers.removeWhere((user) => user.id == currentUser.id);
+        mapUsers.removeWhere((user) => user.id == currentUser.id.toString());
+        markers.removeWhere((marker) => marker.markerId.value == currentUser.id.toString());
+
+        hideUserCard();
+        _checkAndLoadMore();
+      }
+
+    },);
   }
 
 
@@ -754,7 +769,19 @@ class HomeCtrl extends GetxController {
       familyCity: null,
     );
 
-    Get.toNamed(AppRoutes.chatRoomScr, arguments: chatModel);
+    Get.toNamed(AppRoutes.chatRoomScr, arguments: chatModel)?.then((value) {
+      if(value==true){
+        final currentUserId = selectedUser.value!.id;
+        _interactedUserIds.add(int.parse(currentUserId));
+        feedUsers.removeWhere((user) => user.id.toString() == currentUserId);
+        mapUsers.removeWhere((user) => user.id == currentUserId);
+        markers.removeWhere((marker) => marker.markerId.value == currentUserId);
+
+        hideUserCard();
+        _checkAndLoadMore();
+      }
+
+    },);
   }
 
   Future<void> onTapMapUserClose() async {

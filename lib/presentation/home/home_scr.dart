@@ -353,10 +353,10 @@ class ListViewContent extends StatelessWidget {
         numberOfCardsDisplayed: c.feedUsers.length >= 3 ? 3 : 1,
         isLoop: false,
         padding: EdgeInsets.zero,
-        duration: const Duration(milliseconds: 500),
+        duration: const Duration(milliseconds: 100),
         allowedSwipeDirection: c.feedUsers.length > 1
             ? const AllowedSwipeDirection.symmetric(
-          horizontal: false,
+          horizontal: true,
           vertical: false,
         )
             : const AllowedSwipeDirection.none(),
