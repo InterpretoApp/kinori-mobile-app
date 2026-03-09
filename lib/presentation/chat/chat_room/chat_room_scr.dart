@@ -241,18 +241,14 @@ class ChatRoomScr extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Obx(
-                          () => (c.isRequestPending.value || c.isRequestSender.value)
-                          ? SizedBox.shrink()
-                          : GestureDetector(
-                        onTap: () => _showMoreOptions(context),
-                        child: Container(
-                          padding: EdgeInsets.all(8),
-                          child: Image.asset(
-                            AppAssets.moreIcon,
-                            width: 20,
-                            height: 20,
-                          ),
+                    GestureDetector(
+                      onTap: () => _showMoreOptions(context),
+                      child: Container(
+                        padding: EdgeInsets.all(8),
+                        child: Image.asset(
+                          AppAssets.moreIcon,
+                          width: 20,
+                          height: 20,
                         ),
                       ),
                     ),
@@ -262,16 +258,7 @@ class ChatRoomScr extends StatelessWidget {
                   icon: AppAssets.dividerFullIcon,
                   color: AppColors.dividerColor,
                 ),
-                Obx(() {
-                  if (c.isRequestPending.value && !c.isRequestSender.value) {
-                    return RequestBanner(
-                      onAccept: () => c.respondToRequest(1),
-                      onReject: () => c.respondToRequest(2),
-                      isProcessing: c.isProcessingRequest.value,
-                    );
-                  }
-                  return SizedBox.shrink();
-                }),
+                SizedBox.shrink(),
                 Expanded(
                   child: Obx(() {
                     if (c.isLoading.value && c.messages.isEmpty) {
@@ -305,6 +292,7 @@ class ChatRoomScr extends StatelessWidget {
                         final msg = c.messages[index];
                         final isMe = c.isMyMessage(msg.senderId);
                         final isDeletedMessage = _isDeletedMessage(msg.content);
+                        final isSystemMessage = msg.messageType == 4;
 
                         final currentMessageDate = DateTime.parse(msg.createdAt);
                         final previousMessageDate = index < c.messages.length - 1
@@ -322,7 +310,9 @@ class ChatRoomScr extends StatelessWidget {
                               ChatDateDivider(
                                 dateText: DateTimeHelper.getDateSection(currentMessageDate),
                               ),
-                            if (isDeletedMessage)
+                            if (isSystemMessage)
+                              SystemMessageBubble(text: htmlUnescape.convert(msg.content))
+                            else if (isDeletedMessage)
                               DeletedMessageBubble(
                                 isMe: isMe,
                                 time: msg.formattedTime,
@@ -359,7 +349,7 @@ class ChatRoomScr extends StatelessWidget {
                                       msg.messageType,
                                     )
                                         : null,
-                                    onLongPress: () => c.isRequestPending.value?null: c.showMessageOptions(msg),
+                                    onLongPress: () => c.showMessageOptions(msg),
                                   );
                                 },
                               ),
@@ -370,52 +360,25 @@ class ChatRoomScr extends StatelessWidget {
                   }),
                 ),
                 Obx(() {
-                  if (c.isRequestSender.value) {
-                    return Container(
-                      margin: EdgeInsets.only(top: 12.h),
-                      padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 16.w),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryColor.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.primaryColor.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.hourglass_top_rounded,
-                            size: 16,
-                            color: AppColors.primaryColor.withValues(alpha: 0.7),
-                          ),
-                          SizedBox(width: 8.w),
-                          Text(
-                            StrConst.chatRequestPending.tr,
-                            style: context.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.primaryColor.withValues(alpha: 0.8),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                  if (c.isBlockedStatus.value == 1) {
+                    return AnimatedSwitcher(
+                      duration: Duration(milliseconds: 200),
+                      child: BlockedUserBanner(
+                        key: ValueKey('blocked'),
+                        onUnblock: () => c.showBlockConfirmDialog(),
+                        onClearChat: c.clearChatHistory,
+                        isProcessing: c.isBlockProcessing.value,
                       ),
                     );
                   }
 
-                  if (c.isRequestPending.value) {
+                  if (c.requestStatus.value == 2) {
                     return SizedBox.shrink();
                   }
 
                   return AnimatedSwitcher(
                     duration: Duration(milliseconds: 200),
-                    child: c.isBlockedStatus.value == 1
-                        ? BlockedUserBanner(
-                      key: ValueKey('blocked'),
-                      onUnblock: () => c.showBlockConfirmDialog(),
-                      onClearChat: c.clearChatHistory,
-                      isProcessing: c.isBlockProcessing.value,
-                    )
-                        : Column(
+                    child: Column(
                       children: [
                         Obx(() {
                           if (c.selectedFile.value != null) {
@@ -1468,6 +1431,61 @@ class _VerificationChip extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class SystemMessageBubble extends StatelessWidget {
+  final String text;
+
+  const SystemMessageBubble({super.key, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
+      child: Row(
+        children: [
+          Expanded(
+            child: Divider(
+              color: Get.isDarkMode
+                  ? AppColors.greyColor.withValues(alpha: 0.3)
+                  : AppColors.greyColor.withValues(alpha: 0.25),
+              thickness: 0.5,
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+            decoration: BoxDecoration(
+              color: Get.isDarkMode
+                  ? AppColors.greyColor.withValues(alpha: 0.15)
+                  : AppColors.greyColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 11.sp,
+                color: Get.isDarkMode
+                    ? AppColors.warmColor.withValues(alpha: 0.55)
+                    : AppColors.secondaryColor.withValues(alpha: 0.5),
+                fontStyle: FontStyle.italic,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Divider(
+              color: Get.isDarkMode
+                  ? AppColors.greyColor.withValues(alpha: 0.3)
+                  : AppColors.greyColor.withValues(alpha: 0.25),
+              thickness: 0.5,
+            ),
+          ),
+        ],
       ),
     );
   }

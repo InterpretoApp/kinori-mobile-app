@@ -55,6 +55,7 @@ class ChatRoomCtrl extends GetxController {
   RxBool chatCleared = false.obs;
   RxBool isSocketConnected = true.obs;
   RxBool hasNetworkConnection = true.obs;
+  RxInt requestStatus = 0.obs;
 
   Timer? _networkCheckTimer;
   Timer? _reconnectTimer;
@@ -71,6 +72,7 @@ class ChatRoomCtrl extends GetxController {
     chat = Get.arguments as ChatModel;
     isRequestPending.value = chat.isPendingRequest;
     isBlockedStatus.value = chat.isBlocked;
+    requestStatus.value = chat.requestStatus ?? 0;
     isRequestSender.value = false;
 
     _initializeMessageQueue();
@@ -187,6 +189,9 @@ class ChatRoomCtrl extends GetxController {
           isCurrentlyBlocked ? StrConst.chatUserUnblocked.tr : StrConst.chatUserBlocked.tr,
           ToastType.success,
         );
+        currentSkip.value = 0;
+        hasMoreMessages.value = true;
+        await fetchChatMessages();
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
@@ -254,10 +259,15 @@ class ChatRoomCtrl extends GetxController {
       if (result['blocked'] == true) {
         isBlockedStatus.value = 1;
         chat = chat.copyWith(isBlocked: 1);
+
+        currentSkip.value = 0;
+        hasMoreMessages.value = true;
+        await fetchChatMessages();
       }
     }
   }
 
+/*
   Future<void> _checkAndUpdateBlockStatus() async {
     if (chat.roomId == null) return;
 
@@ -277,6 +287,7 @@ class ChatRoomCtrl extends GetxController {
       logger.e("Error checking block status: $e");
     }
   }
+*/
 
   void _startNetworkMonitoring() {
     _networkCheckTimer = Timer.periodic(const Duration(seconds: 2), (_) async {
@@ -774,16 +785,7 @@ class ChatRoomCtrl extends GetxController {
               _scheduleMarkAsRead();
             }
 
-            final hasPendingRequestMessages = chat.roomId == null &&
-                newMessages.any((msg) =>
-                msg.isRequest == 0 && msg.senderId == currentUserId);
-
-            if (hasPendingRequestMessages) {
-              isRequestSender.value = true;
-              isRequestPending.value = true;
-            } else {
-              isRequestSender.value = false;
-            }
+            isRequestSender.value = false;
           }
         }
       } else {
@@ -807,7 +809,7 @@ class ChatRoomCtrl extends GetxController {
   }
 
   Future<void> sendQuickMessage(String messageText) async {
-    if (messageText.isEmpty || isRequestPending.value || isSendingMessage.value || isRequestSender.value) return;
+    if (messageText.isEmpty || isSendingMessage.value) return;
 
     if (chatCleared.value) chatCleared.value = false;
 
@@ -820,7 +822,7 @@ class ChatRoomCtrl extends GetxController {
     final hasText = messageText.isNotEmpty;
     final hasFile = selectedFile.value != null;
 
-    if ((!hasText && !hasFile) || isRequestPending.value || isSendingMessage.value || isRequestSender.value) return;
+    if ((!hasText && !hasFile) || isSendingMessage.value) return;
 
     if (chatCleared.value) chatCleared.value = false;
 
@@ -841,7 +843,6 @@ class ChatRoomCtrl extends GetxController {
     File? file,
     int? fileType,
   }) async {
-    if (isRequestPending.value || isRequestSender.value) return;
     isSendingMessage.value = true;
     final tempMessageId = DateTime.now().millisecondsSinceEpoch;
 
@@ -898,11 +899,7 @@ class ChatRoomCtrl extends GetxController {
 
       if (response.isSuccess) {
         final responseData = response.data;
-        CustomToastMessage.showToast(response.message, ToastType.success);
-        if (chat.roomId == null) {
-          isRequestPending.value = true;
-          isRequestSender.value = true;
-        }
+        // CustomToastMessage.showToast(response.message, ToastType.success);
         if (responseData != null && responseData is Map<String, dynamic>) {
           final actualMessageId = responseData['id'];
 
@@ -953,8 +950,7 @@ class ChatRoomCtrl extends GetxController {
         messages.refresh();
 
         if (response.message.toLowerCase().contains('pending')) {
-          isRequestPending.value = true;
-          isRequestSender.value = true;
+          CustomToastMessage.showToast(response.message, ToastType.error);
         } else {
           MessageQueueService.instance.addMessage(
             messageData,
@@ -965,39 +961,34 @@ class ChatRoomCtrl extends GetxController {
         }
       }
     } catch (_) {
-      if (!isRequestPending.value && !isRequestSender.value) {
-        final index = messages.indexWhere((msg) => msg.id == tempMessageId);
-        if (index != -1) {
-          final msg = messages[index];
-          messages[index] = ChatMessageModel(
-            id: msg.id,
-            roomId: msg.roomId,
-            senderId: msg.senderId,
-            messageType: msg.messageType,
-            content: msg.content,
-            fileUrl: msg.fileUrl,
-            replyTo: msg.replyTo,
-            edited: msg.edited,
-            isReported: msg.isReported,
-            status: 0,
-            isRequest: msg.isRequest,
-            createdAt: msg.createdAt,
-            updatedAt: msg.updatedAt,
-            fName: msg.fName,
-            lName: msg.lName,
-            profileImg: msg.profileImg,
-          );
-          messages.refresh();
-        }
-        MessageQueueService.instance.addMessage(
-          messageData,
-          tempMessageId: tempMessageId,
-          filePath: file?.path,
+      final index = messages.indexWhere((msg) => msg.id == tempMessageId);
+      if (index != -1) {
+        final msg = messages[index];
+        messages[index] = ChatMessageModel(
+          id: msg.id,
+          roomId: msg.roomId,
+          senderId: msg.senderId,
+          messageType: msg.messageType,
+          content: msg.content,
+          fileUrl: msg.fileUrl,
+          replyTo: msg.replyTo,
+          edited: msg.edited,
+          isReported: msg.isReported,
+          status: 0,
+          isRequest: msg.isRequest,
+          createdAt: msg.createdAt,
+          updatedAt: msg.updatedAt,
+          fName: msg.fName,
+          lName: msg.lName,
+          profileImg: msg.profileImg,
         );
-      } else {
-        messages.removeWhere((msg) => msg.id == tempMessageId);
         messages.refresh();
       }
+      MessageQueueService.instance.addMessage(
+        messageData,
+        tempMessageId: tempMessageId,
+        filePath: file?.path,
+      );
     } finally {
       isSendingMessage.value = false;
     }
