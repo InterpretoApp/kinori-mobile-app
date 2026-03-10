@@ -23,30 +23,6 @@ import '../utils/svg_icon_component.dart';
 import 'home_ctrl.dart';
 import 'notification/notification_ctrl.dart';
 
-import 'dart:ui';
-
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_card_swiper/flutter_card_swiper.dart';
-import 'package:flutter_kinori/core/constants/string_constants.dart';
-import 'package:flutter_kinori/core/constants/url_const.dart';
-import 'package:flutter_kinori/core/routes/app_routes.dart';
-import 'package:flutter_kinori/core/services/init_service.dart';
-import 'package:flutter_kinori/data/models/home_feed_model.dart';
-import 'package:flutter_kinori/presentation/utils/button_component.dart';
-import 'package:flutter_kinori/presentation/utils/common_chip.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-
-import '../../core/constants/app_assets.dart';
-import '../../core/constants/app_colors.dart';
-import '../../data/models/map_user_model.dart';
-import '../utils/loader_view.dart';
-import '../utils/main_scaffold.dart';
-import '../utils/svg_icon_component.dart';
-import 'home_ctrl.dart';
-import 'notification/notification_ctrl.dart';
 
 class HomeScr extends StatelessWidget {
   HomeScr({super.key});
@@ -130,8 +106,8 @@ class TopBar extends StatelessWidget {
                         child: SvgIconComponent(
                           icon: AppAssets.notificationBellIcon,
                           color: AppColors.svgIconForegroundColor,
-                          height: 18,
-                          width: 18,
+                          height: 18.h,
+                          width: 18.w,
                         ),
                       ),
                       if (notificationCtrl.unreadCount.value > 0)
@@ -171,7 +147,7 @@ class TopBar extends StatelessWidget {
                 );
               },
             ),
-            15.w.horizontalSpace,
+            SizedBox(width: 15),
             GestureDetector(
               onTap: () {
                 Get.bottomSheet(
@@ -182,8 +158,8 @@ class TopBar extends StatelessWidget {
               },
               child: SvgIconComponent(
                 icon: AppAssets.filterIcon,
-                height: 25,
-                width: 25,
+                height: 25.h,
+                width: 25.w,
                 color: AppColors.svgIconColor,
               ),
             ),
@@ -662,17 +638,17 @@ class _SwipeActionButtons extends StatelessWidget {
             child: Opacity(
               opacity: c.isRejectingUser.value ? 0.5 : 1.0,
               child: Container(
-                height: 45,
-                width: 45,
-                padding: EdgeInsets.all(15.w),
+                height: 48.h,
+                width: 45.w,
+                padding: EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.primaryColor),
                 ),
                 child: c.isRejectingUser.value
                     ? SizedBox(
-                  height: 15,
-                  width: 15,
+                  height: 15.h,
+                  width: 15.w,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
@@ -682,19 +658,21 @@ class _SwipeActionButtons extends StatelessWidget {
                 )
                     : SvgIconComponent(
                   icon: AppAssets.closeIcon,
+                  height: 15.h,
+                  width: 15.w,
                   color: AppColors.primaryColor,
                 ),
               ),
             ),
           ),
-          15.w.horizontalSpace,
+          SizedBox(width: 15),
           Expanded(
             child: GestureDetector(
               onTap: c.isRejectingUser.value ? null : onSayHi,
               child: Opacity(
                 opacity: c.isRejectingUser.value ? 0.5 : 1.0,
                 child: Container(
-                  height: 48,
+                  height: 48.h,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     color: AppColors.primaryColor,
@@ -731,17 +709,17 @@ class _ActionButtonsMap extends StatelessWidget {
             child: Opacity(
               opacity: c.isRejectingUser.value ? 0.5 : 1.0,
               child: Container(
-                height: 45,
-                width: 45,
-                padding: EdgeInsets.all(15.w),
+                height: 48.h,
+                width: 45.w,
+                padding: EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.primaryColor),
                 ),
                 child: c.isRejectingUser.value
                     ? SizedBox(
-                  height: 15,
-                  width: 15,
+                  height: 15.h,
+                  width: 15.w,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
@@ -758,14 +736,14 @@ class _ActionButtonsMap extends StatelessWidget {
               ),
             ),
           ),
-          15.w.horizontalSpace,
+          SizedBox(width: 15),
           Expanded(
             child: GestureDetector(
               onTap: c.isRejectingUser.value ? null : c.onTapMapUserHi,
               child: Opacity(
                 opacity: c.isRejectingUser.value ? 0.5 : 1.0,
                 child: Container(
-                  height: 48,
+                  height: 48.h,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     color: AppColors.primaryColor,
@@ -925,14 +903,14 @@ class MapViewContent extends StatelessWidget {
                                         Get.toNamed(AppRoutes.otherUserProfileScr, arguments: int.parse(user.id));
                                       },
                                       child: CircleAvatar(
-                                        radius: 22,
+                                        radius: 22.r,
                                         backgroundImage:
                                         CachedNetworkImageProvider(
                                           user.image,
                                         ),
                                       ),
                                     ),
-                                    15.w.horizontalSpace,
+                                    SizedBox(width: 15),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
@@ -952,7 +930,7 @@ class MapViewContent extends StatelessWidget {
                                               style: context
                                                   .textTheme
                                                   .titleSmall
-                                                  ?.copyWith(fontSize: 10),
+                                                  ?.copyWith(fontSize: 10.sp),
                                             ),
                                           ],
                                         ],
@@ -962,7 +940,7 @@ class MapViewContent extends StatelessWidget {
                                       user.distanceKm != null
                                           ? '${user.distanceKm!.toStringAsFixed(0)} ${StrConst.homeDistanceKmAway.tr}'
                                           : '',
-                                      style: context.textTheme.titleSmall?.copyWith(fontSize: 10),
+                                      style: context.textTheme.titleSmall?.copyWith(fontSize: 10.sp),
                                     ),
                                   ],
                                 ),

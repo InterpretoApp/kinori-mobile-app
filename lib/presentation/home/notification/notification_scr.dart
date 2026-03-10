@@ -173,7 +173,7 @@ class NotificationTile extends StatelessWidget {
                     color: Get.isDarkMode
                         ? AppColors.warmColor.withValues(alpha: 0.8)
                         : AppColors.secondaryColor.withValues(alpha: 0.8),
-                    fontSize: 10,
+                    fontSize: 10.sp,
                   ),
                 ),
               ],

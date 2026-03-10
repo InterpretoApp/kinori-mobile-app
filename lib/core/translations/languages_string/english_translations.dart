@@ -247,7 +247,7 @@ class English {
 
     /* -------------------- COMMUNITY -------------------- */
     StrConst.communityTitle: "Communities",
-    StrConst.allCommunities: "All communities",
+    StrConst.allCommunities: "All Communities",
     StrConst.communityView: "View",
     StrConst.communityJoin: "Join",
     StrConst.communityAboutThisGroup: "About This Group",

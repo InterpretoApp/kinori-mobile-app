@@ -233,7 +233,7 @@ class ChatScr extends StatelessWidget {
               }),
             ),
           ],
-        ).paddingSymmetric(horizontal: 20),
+        ).paddingSymmetric(horizontal: 20, vertical: 10),
       ),
     );
   }

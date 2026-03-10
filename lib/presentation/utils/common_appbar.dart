@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/presentation/utils/button_component.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../core/constants/app_colors.dart';
 import '../utils/svg_icon_component.dart';
@@ -35,9 +36,9 @@ class CommonPageAppBar extends StatelessWidget implements PreferredSizeWidget {
             style: context.textTheme.displayMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
-          ),
+          ).paddingOnly(top: 20.h),
           SizedBox(
-            width: 31,
+            width: 31.w,
             child: Divider(color: AppColors.primaryColor, thickness: 1.5),
           ),
         ],

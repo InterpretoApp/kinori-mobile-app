@@ -91,9 +91,9 @@ class EditProfileScr extends StatelessWidget {
                                   ),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.camera_alt,
-                                  size: 14,
+                                  size: 14.sp,
                                   color: Colors.white,
                                 ),
                               ),
