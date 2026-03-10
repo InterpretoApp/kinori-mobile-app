@@ -640,7 +640,7 @@ class _SwipeActionButtons extends StatelessWidget {
               child: Container(
                 height: 48.h,
                 width: 45.w,
-                padding: EdgeInsets.all(20),
+                padding: EdgeInsets.all(17),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.primaryColor),
