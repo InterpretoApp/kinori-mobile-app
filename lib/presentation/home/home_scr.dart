@@ -309,6 +309,10 @@ class ViewTabs extends StatelessWidget {
   }
 }
 
+// Replace your ListViewContent class in home_scr.dart with this:
+
+// Replace your ListViewContent class in home_scr.dart with this:
+
 class ListViewContent extends StatelessWidget {
   const ListViewContent({super.key});
 
@@ -317,39 +321,69 @@ class ListViewContent extends StatelessWidget {
     final HomeCtrl c = Get.find<HomeCtrl>();
 
     return Obx(() {
-      if (c.isFeedLoading.value) {
-        return Center(child: LottieLoader(isPrimary: true));
+      // ── Loading initial batch ──
+      if (c.isFeedLoading.value && c.feedUsers.isEmpty) {
+        return const Center(child: LottieLoader(isPrimary: true));
       }
 
-      if (c.feedUsers.isEmpty && !c.hasMoreUsers.value) {
-        return Center(child: Text(StrConst.homeNoUsersFound.tr));
+      // ── No more users empty state (after last card is swiped away) ──
+      if (c.noMoreUsers.value || (c.feedUsers.isEmpty && !c.hasMoreUsers.value)) {
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.people_outline, size: 64, color: AppColors.greyColor),
+              16.h.verticalSpace,
+              Text(
+                StrConst.homeNoUsersFound.tr,
+                style: context.textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
+              8.h.verticalSpace,
+              Text(
+                StrConst.homeNoMoreUsers.tr,
+                style: context.textTheme.titleSmall?.copyWith(
+                  color: AppColors.subtitleColor,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        );
       }
 
+      // ── Feed emptied mid-swipe but more are loading in bg ──
       if (c.feedUsers.isEmpty) {
-        return Center(child: LottieLoader(isPrimary: true));
+        return const Center(child: LottieLoader(isPrimary: true));
       }
+
+      // ── Safe display count: never exceed card count, max 3 ──
+      final displayCount = c.feedUsers.length.clamp(1, 3);
 
       return CardSwiper(
-        key: const ValueKey('main_swiper'),
+        // Rebuild swiper widget whenever list length changes so
+        // cardsCount is always in sync after removals
+        key: ValueKey('swiper_${c.feedUsers.length}'),
         controller: c.swiperController,
         cardsCount: c.feedUsers.length,
         backCardOffset: const Offset(0, 0),
-        numberOfCardsDisplayed: c.feedUsers.length >= 3 ? 3 : 1,
+        numberOfCardsDisplayed: displayCount,
         isLoop: false,
         padding: EdgeInsets.zero,
-        duration: const Duration(milliseconds: 100),
-        allowedSwipeDirection: c.feedUsers.length > 1
-            ? const AllowedSwipeDirection.symmetric(
-                horizontal: true,
-                vertical: false,
-              )
-            : const AllowedSwipeDirection.none(),
+        duration: const Duration(milliseconds: 200),
+        // Always allow swiping — even on the last card.
+        // The empty state is handled in onCardSwiped, not by blocking swipes.
+        allowedSwipeDirection: const AllowedSwipeDirection.symmetric(
+          horizontal: true,
+          vertical: false,
+        ),
         onSwipe: c.onCardSwiped,
         cardBuilder: (context, index, horizontalOffset, verticalOffset) {
+          // Guard: index must be valid (list can shrink reactively)
           if (index >= c.feedUsers.length) return const SizedBox.shrink();
           final user = c.feedUsers[index];
           return _UserFeedCard(
-            key: ValueKey(user.id),
+            key: ValueKey('card_${user.id}'),
             user: user,
             onSayHi: c.onTapUserHi,
             onClose: c.onTapUserClose,
@@ -621,7 +655,7 @@ class _SwipeActionButtons extends StatelessWidget {
               child: Container(
                 height: 48.h,
                 width: 45.w,
-                padding: EdgeInsets.all(17),
+                padding: EdgeInsets.all(15),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.primaryColor),
@@ -691,7 +725,7 @@ class _ActionButtonsMap extends StatelessWidget {
               child: Container(
                 height: 48.h,
                 width: 45.w,
-                padding: EdgeInsets.all(20),
+                padding: EdgeInsets.all(15),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.primaryColor),
