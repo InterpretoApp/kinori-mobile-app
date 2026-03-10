@@ -122,7 +122,8 @@ class TopBar extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).brightness == Brightness.light
+                          color:
+                              Theme.of(context).brightness == Brightness.light
                               ? AppColors.primaryColor
                               : AppColors.warmColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
@@ -140,7 +141,9 @@ class TopBar extends StatelessWidget {
                           top: -4,
                           child: Container(
                             padding: EdgeInsets.symmetric(
-                              horizontal: notificationCtrl.unreadCount.value > 9 ? 5 : 6,
+                              horizontal: notificationCtrl.unreadCount.value > 9
+                                  ? 5
+                                  : 6,
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
@@ -155,7 +158,8 @@ class TopBar extends StatelessWidget {
                               child: Text(
                                 notificationCtrl.unreadCount.value > 99
                                     ? '99+'
-                                    : notificationCtrl.unreadCount.value.toString(),
+                                    : notificationCtrl.unreadCount.value
+                                          .toString(),
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 10,
@@ -341,12 +345,16 @@ class ListViewContent extends StatelessWidget {
         return Center(child: LottieLoader(isPrimary: true));
       }
 
-      if (c.feedUsers.isEmpty) {
+      if (c.feedUsers.isEmpty && !c.hasMoreUsers.value) {
         return Center(child: Text(StrConst.homeNoUsersFound.tr));
       }
 
+      if (c.feedUsers.isEmpty) {
+        return Center(child: LottieLoader(isPrimary: true));
+      }
+
       return CardSwiper(
-        key: ValueKey('swiper_${c.feedUsers.length}_${c.feedUsers.firstOrNull?.id ?? 0}'),
+        key: const ValueKey('main_swiper'),
         controller: c.swiperController,
         cardsCount: c.feedUsers.length,
         backCardOffset: const Offset(0, 0),
@@ -356,15 +364,16 @@ class ListViewContent extends StatelessWidget {
         duration: const Duration(milliseconds: 100),
         allowedSwipeDirection: c.feedUsers.length > 1
             ? const AllowedSwipeDirection.symmetric(
-          horizontal: true,
-          vertical: false,
-        )
+                horizontal: true,
+                vertical: false,
+              )
             : const AllowedSwipeDirection.none(),
         onSwipe: c.onCardSwiped,
         cardBuilder: (context, index, horizontalOffset, verticalOffset) {
+          if (index >= c.feedUsers.length) return const SizedBox.shrink();
           final user = c.feedUsers[index];
-
           return _UserFeedCard(
+            key: ValueKey(user.id),
             user: user,
             onSayHi: c.onTapUserHi,
             onClose: c.onTapUserClose,
@@ -377,10 +386,11 @@ class ListViewContent extends StatelessWidget {
 
 class _UserFeedCard extends StatelessWidget {
   final HomeFeedModel user;
-  final VoidCallback onSayHi;
-  final VoidCallback onClose;
+  final Function(HomeFeedModel) onSayHi;
+  final Function(HomeFeedModel) onClose;
 
   const _UserFeedCard({
+    super.key,
     required this.user,
     required this.onSayHi,
     required this.onClose,
@@ -391,44 +401,13 @@ class _UserFeedCard extends StatelessWidget {
     return Stack(
       alignment: Alignment.topCenter,
       children: [
-        // Image.asset(
-        //   Get.isDarkMode
-        //       ? AppAssets.cardShadowDarkImg
-        //       : AppAssets.cardShadowLightImg,
-        //   fit: BoxFit.cover,
-        // ),
-        /*Container(
-          margin: EdgeInsets.only(top: 15.h, left: 10.w, right: 10.w),
-          padding: EdgeInsets.all(15.w),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Get.isDarkMode
-                ? AppColors.warmColor
-                : Colors.white,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Expanded(
-                child: _UserImageSection(
-                  user: user,
-                  isVerified: user.isVerified == 1,
-                ),
-              ),
-              15.h.verticalSpace,
-              _SwipeActionButtons(onClose: onClose, onSayHi: onSayHi),
-            ],
-          ),
-        ),*/
         Card(
-          margin: EdgeInsets.only(top: 15.h, left: 0.w, right: 0.w, bottom: 10.h),
+          margin: EdgeInsets.only(top: 15.h, bottom: 10.h),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
           elevation: 4,
-          color: Get.isDarkMode
-              ? AppColors.warmColor
-              : Colors.white,
+          color: Get.isDarkMode ? AppColors.warmColor : Colors.white,
           child: Padding(
             padding: EdgeInsets.all(15.w),
             child: Column(
@@ -441,7 +420,10 @@ class _UserFeedCard extends StatelessWidget {
                   ),
                 ),
                 15.h.verticalSpace,
-                _SwipeActionButtons(onClose: onClose, onSayHi: onSayHi),
+                _SwipeActionButtons(
+                  onClose: () => onClose(user),
+                  onSayHi: () => onSayHi(user),
+                ),
               ],
             ),
           ),
@@ -468,7 +450,7 @@ class _UserImageSection extends StatelessWidget {
         : '${UrlConst.imageBaseUrl}${user.profileImg}';
 
     return GestureDetector(
-      onTap: (){
+      onTap: () {
         Get.toNamed(AppRoutes.otherUserProfileScr, arguments: user.id);
       },
       child: Stack(
@@ -481,22 +463,20 @@ class _UserImageSection extends StatelessWidget {
                 imageUrl: imageUrl,
                 width: double.infinity,
                 fit: BoxFit.cover,
-                placeholder: (context, url) =>
-                    Container(
-                      height: 400.h,
-                      color: AppColors.borderColor.withValues(alpha: 0.3),
-                      child: const Center(child: LottieLoader(isPrimary: true)),
-                    ),
-                errorWidget: (context, url, error) =>
-                    Container(
-                      height: 400.h,
-                      color: AppColors.borderColor.withValues(alpha: 0.3),
-                      child: Image.asset(
-                        AppAssets.profilePlaceholderImg,
-                        height: 25.h,
-                        width: 25.h,
-                      ),
-                    ),
+                placeholder: (context, url) => Container(
+                  height: 400.h,
+                  color: AppColors.borderColor.withValues(alpha: 0.3),
+                  child: const Center(child: LottieLoader(isPrimary: true)),
+                ),
+                errorWidget: (context, url, error) => Container(
+                  height: 400.h,
+                  color: AppColors.borderColor.withValues(alpha: 0.3),
+                  child: Image.asset(
+                    AppAssets.profilePlaceholderImg,
+                    height: 25.h,
+                    width: 25.h,
+                  ),
+                ),
               ),
             ),
           ),
@@ -518,7 +498,8 @@ class _UserImageSection extends StatelessWidget {
             ),
           ),
 
-          if (isVerified) Positioned(top: 10, right: 10, child: _VerifiedBadge()),
+          if (isVerified)
+            Positioned(top: 10, right: 10, child: _VerifiedBadge()),
           Positioned(
             left: 10,
             bottom: 10,
@@ -671,19 +652,19 @@ class _SwipeActionButtons extends StatelessWidget {
                 ),
                 child: c.isRejectingUser.value
                     ? SizedBox(
-                  height: 15,
-                  width: 15,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.primaryColor,
-                    ),
-                  ),
-                )
+                        height: 15,
+                        width: 15,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primaryColor,
+                          ),
+                        ),
+                      )
                     : SvgIconComponent(
-                  icon: AppAssets.closeIcon,
-                  color: AppColors.primaryColor,
-                ),
+                        icon: AppAssets.closeIcon,
+                        color: AppColors.primaryColor,
+                      ),
               ),
             ),
           ),
@@ -740,21 +721,21 @@ class _ActionButtonsMap extends StatelessWidget {
                 ),
                 child: c.isRejectingUser.value
                     ? SizedBox(
-                  height: 15,
-                  width: 15,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.primaryColor,
-                    ),
-                  ),
-                )
+                        height: 15,
+                        width: 15,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primaryColor,
+                          ),
+                        ),
+                      )
                     : SvgIconComponent(
-                  icon: AppAssets.closeIcon,
-                  color: AppColors.primaryColor,
-                  height: 15.h,
-                  width: 15.w,
-                ),
+                        icon: AppAssets.closeIcon,
+                        color: AppColors.primaryColor,
+                        height: 15.h,
+                        width: 15.w,
+                      ),
               ),
             ),
           ),
@@ -921,27 +902,30 @@ class MapViewContent extends StatelessWidget {
                                 Row(
                                   children: [
                                     GestureDetector(
-                                      onTap: (){
-                                        Get.toNamed(AppRoutes.otherUserProfileScr, arguments: int.parse(user.id));
+                                      onTap: () {
+                                        Get.toNamed(
+                                          AppRoutes.otherUserProfileScr,
+                                          arguments: int.parse(user.id),
+                                        );
                                       },
                                       child: CircleAvatar(
                                         radius: 22,
                                         backgroundImage:
-                                        CachedNetworkImageProvider(
-                                          user.image,
-                                        ),
+                                            CachedNetworkImageProvider(
+                                              user.image,
+                                            ),
                                       ),
                                     ),
                                     15.w.horizontalSpace,
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             '${user.name}, ${user.age}',
                                             style:
-                                            context.textTheme.headlineSmall,
+                                                context.textTheme.headlineSmall,
                                           ),
                                           if (_shouldShowLocationInfo(
                                             user,
@@ -962,7 +946,8 @@ class MapViewContent extends StatelessWidget {
                                       user.distanceKm != null
                                           ? '${user.distanceKm!.toStringAsFixed(0)} ${StrConst.homeDistanceKmAway.tr}'
                                           : '',
-                                      style: context.textTheme.titleSmall?.copyWith(fontSize: 10),
+                                      style: context.textTheme.titleSmall
+                                          ?.copyWith(fontSize: 10),
                                     ),
                                   ],
                                 ),
@@ -1092,10 +1077,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 ),
                 10.h.verticalSpace,
                 Column(
-                  children: c.filterOptions
-                      .asMap()
-                      .entries
-                      .map((entry) {
+                  children: c.filterOptions.asMap().entries.map((entry) {
                     final int index = entry.key;
                     final String option = entry.value;
                     final bool isSelected = localSelectedFilter == index;
@@ -1135,17 +1117,14 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                               ),
                               child: isSelected
                                   ? const Icon(
-                                Icons.check,
-                                size: 14,
-                                color: Colors.white,
-                              )
+                                      Icons.check,
+                                      size: 14,
+                                      color: Colors.white,
+                                    )
                                   : null,
                             ),
                             12.w.horizontalSpace,
-                            Text(
-                              option,
-                              style: context.textTheme.bodyMedium,
-                            ),
+                            Text(option, style: context.textTheme.bodyMedium),
                           ],
                         ),
                       ),

@@ -53,7 +53,10 @@ class ChatScr extends StatelessWidget {
                       ? AppColors.warmColor
                       : AppColors.secondaryColor.withValues(alpha: 0.6),
                 ),
-                prefixIconConstraints: BoxConstraints(minWidth: 30, minHeight: 0),
+                prefixIconConstraints: BoxConstraints(
+                  minWidth: 30,
+                  minHeight: 0,
+                ),
                 prefixIcon: SvgIconComponent(
                   icon: AppAssets.searchIcon,
                   color: Get.isDarkMode
@@ -76,19 +79,24 @@ class ChatScr extends StatelessWidget {
             Expanded(
               child: Obx(() {
                 if (c.isLoading.value) {
-                  return Center(
-                      child: LottieLoader(isPrimary: true)
-                  );
+                  return Center(child: LottieLoader(isPrimary: true));
                 }
 
                 if (c.filteredChatList.isEmpty) {
-                  return Center(child: Text(StrConst.noChatFound.tr));
+                  return Center(
+                    child: Text(
+                      StrConst.noChatFound.tr,
+                      style: context.textTheme.bodyMedium!.copyWith(
+                        color: AppColors.subtitleColor,
+                      ),
+                    ),
+                  );
                 }
 
                 return RefreshIndicator(
                   onRefresh: c.refreshChatLists,
                   color: AppColors.primaryColor,
-                  child:ListView.builder(
+                  child: ListView.builder(
                     padding: EdgeInsets.symmetric(vertical: 15),
                     itemCount: c.filteredChatList.length,
                     itemBuilder: (context, index) {
@@ -104,15 +112,17 @@ class ChatScr extends StatelessWidget {
                           return await DeleteChatDialog.confirm();
                         },
                         onDismissed: (direction) {
-
                           final deleteId = chat.roomId ?? chat.requestId!;
 
-                          logger.w("Deleting chat with ID: ${chat.requestId}, Room ID: ${chat.roomId}");
+                          logger.w(
+                            "Deleting chat with ID: ${chat.requestId}, Room ID: ${chat.roomId}",
+                          );
                           c.deleteDirectChat(
                             roomId: chat.roomId,
-                            requestId: chat.roomId == null ? chat.requestId : null,
+                            requestId: chat.roomId == null
+                                ? chat.requestId
+                                : null,
                           );
-
                         },
                         background: Container(
                           margin: EdgeInsets.only(bottom: 15),
@@ -137,15 +147,21 @@ class ChatScr extends StatelessWidget {
                               children: [
                                 CircleAvatar(
                                   radius: 25,
-                                  backgroundColor: AppColors.greyColor.withValues(alpha: 0.2),
+                                  backgroundColor: AppColors.greyColor
+                                      .withValues(alpha: 0.2),
                                   backgroundImage: chat.profileImage.isNotEmpty
                                       ? NetworkImage(imageUrl)
                                       : null,
-                                  onBackgroundImageError: chat.profileImage.isNotEmpty
+                                  onBackgroundImageError:
+                                      chat.profileImage.isNotEmpty
                                       ? (_, __) {}
                                       : null,
                                   child: chat.profileImage.isEmpty
-                                      ? Icon(Icons.person, size: 30, color: AppColors.greyColor)
+                                      ? Icon(
+                                          Icons.person,
+                                          size: 30,
+                                          color: AppColors.greyColor,
+                                        )
                                       : null,
                                 ),
                                 if (chat.isOnline)
@@ -208,11 +224,12 @@ class ChatScr extends StatelessWidget {
                                       chat.unreadCount > 99
                                           ? '99+'
                                           : chat.unreadCount.toString(),
-                                      style: context.textTheme.labelSmall?.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 10,
-                                      ),
+                                      style: context.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 10,
+                                          ),
                                     ),
                                   ),
                                 ],
@@ -220,7 +237,10 @@ class ChatScr extends StatelessWidget {
                             ),
                             onTap: () {
                               FocusManager.instance.primaryFocus?.unfocus();
-                              Get.toNamed(AppRoutes.chatRoomScr, arguments: chat)?.then((_) {
+                              Get.toNamed(
+                                AppRoutes.chatRoomScr,
+                                arguments: chat,
+                              )?.then((_) {
                                 c.fetchChatLists();
                               });
                             },
@@ -228,7 +248,7 @@ class ChatScr extends StatelessWidget {
                         ),
                       );
                     },
-                  )
+                  ),
                 );
               }),
             ),
@@ -244,9 +264,7 @@ class DeleteChatDialog extends StatelessWidget {
 
   /// ✅ Used by Dismissible (returns true / false)
   static Future<bool> confirm() async {
-    final result = await Get.dialog<bool>(
-      const DeleteChatDialog(),
-    );
+    final result = await Get.dialog<bool>(const DeleteChatDialog());
     return result ?? false;
   }
 
@@ -255,19 +273,13 @@ class DeleteChatDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: AppColors.dialogBgColor,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           /// Icon (same style as LogoutDialog)
-          Icon(
-            Icons.delete,
-            color: AppColors.primaryColor,
-            size: 45,
-          ),
+          Icon(Icons.delete, color: AppColors.primaryColor, size: 45),
 
           10.h.verticalSpace,
 

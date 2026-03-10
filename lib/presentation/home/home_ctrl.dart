@@ -46,7 +46,9 @@ class HomeCtrl extends GetxController {
   final Rx<LatLng> currentLatLng = const LatLng(28.4595, 77.0266).obs;
 
   RxDouble currentZoom = 13.0.obs;
-
+  int _consecutiveEmptyBatches = 0;
+  static const int _maxEmptyBatches = 2;
+  int _lastNonEmptySkip = 0;
   final RxSet<Marker> markers = <Marker>{}.obs;
   final RxBool isMapLoading = true.obs;
 
@@ -269,10 +271,7 @@ class HomeCtrl extends GetxController {
     });
   }
 
-  bool onCardSwiped(
-      int previousIndex, int? currentIndex, CardSwiperDirection direction) {
-    logger.d('Card swiped - Previous: $previousIndex, Current: $currentIndex, Programmatic: ${isProgrammaticSwipe.value}');
-
+  bool onCardSwiped(int previousIndex, int? currentIndex, CardSwiperDirection direction) {
     if (isProgrammaticSwipe.value && pendingRemovalUserId.value.isNotEmpty) {
       final userId = pendingRemovalUserId.value;
 
@@ -282,13 +281,9 @@ class HomeCtrl extends GetxController {
 
       isProgrammaticSwipe.value = false;
       pendingRemovalUserId.value = '';
-
-      logger.i('User removed - Remaining feed: ${feedUsers.length}');
-
       currentCardIndex.value = 0;
 
       _checkAndLoadMore();
-
       return true;
     }
 
@@ -301,36 +296,30 @@ class HomeCtrl extends GetxController {
 
     currentCardIndex.value = currentIndex;
     _checkAndLoadMore();
-
     return true;
   }
 
   void _checkAndLoadMore() {
-    final remainingUsers = feedUsers.length - currentCardIndex.value;
+    final remaining = feedUsers.length - currentCardIndex.value;
 
-    logger.i('Check pagination - Remaining: $remainingUsers, Index: ${currentCardIndex.value}, Feed: ${feedUsers.length}, HasMore: ${hasMoreUsers.value}');
-
-    if (remainingUsers <= 3 && hasMoreUsers.value && !isLoadingInBackground.value) {
-      logger.i('Triggering pagination - low on users');
+    if (remaining <= 3 && hasMoreUsers.value && !isLoadingInBackground.value) {
       _loadUsers(isPagination: true, silent: true);
     }
 
-    if (feedUsers.isEmpty && !hasMoreUsers.value) {
-      Future.delayed(const Duration(milliseconds: 300), () {
-        _showNoMoreUsersToast();
-      });
+    if (remaining <= 0 && !hasMoreUsers.value) {
+      Future.delayed(const Duration(milliseconds: 300), _showNoMoreUsersToast);
     }
   }
 
-  Future<void> onTapUserHi() async {
-    if (feedUsers.isEmpty || isRejectingUser.value) return;
 
-    final currentUser = feedUsers[currentCardIndex.value];
+
+  Future<void> onTapUserHi(HomeFeedModel user) async {
+    if (isRejectingUser.value) return;
 
     final chatModel = ChatModel(
       roomId: null,
       roomType: 1,
-      name: '${currentUser.fName} ${currentUser.lName ?? ''}'.trim(),
+      name: '${user.fName} ${user.lName ?? ''}'.trim(),
       description: null,
       groupCoverImage: null,
       createdAt: DateTime.now().toIso8601String(),
@@ -339,85 +328,63 @@ class HomeCtrl extends GetxController {
       lastMessage: '',
       lastMessageType: 1,
       lastMessageTime: DateTime.now().toIso8601String(),
-      lastSenderId: currentUser.id,
-      senderFName: currentUser.fName,
-      senderLName: currentUser.lName,
-      senderProfileImg: currentUser.profileImg,
+      lastSenderId: user.id,
+      senderFName: user.fName,
+      senderLName: user.lName,
+      senderProfileImg: user.profileImg,
       unreadCount: 0,
       isSocketConnected: false,
       isOnlineStatus: 0,
       lastSeen: null,
-      hometownCity: currentUser.hometownCity,
+      hometownCity: user.hometownCity,
       birthplaceCity: null,
-      currentCity: currentUser.currentCity,
+      currentCity: user.currentCity,
       familyCity: null,
     );
 
     Get.toNamed(AppRoutes.chatRoomScr, arguments: chatModel)?.then((value) {
-      if(value==true){
-        _interactedUserIds.add(currentUser.id);
-        feedUsers.removeWhere((user) => user.id == currentUser.id);
-        mapUsers.removeWhere((user) => user.id == currentUser.id.toString());
-        markers.removeWhere((marker) => marker.markerId.value == currentUser.id.toString());
-
+      if (value == true) {
+        _interactedUserIds.add(user.id);
+        feedUsers.removeWhere((u) => u.id == user.id);
+        mapUsers.removeWhere((u) => u.id == user.id.toString());
+        markers.removeWhere((marker) => marker.markerId.value == user.id.toString());
         hideUserCard();
         _checkAndLoadMore();
       }
-
-    },);
+    });
   }
 
-
-  Future<void> onTapUserClose() async {
-    if (feedUsers.isEmpty || isRejectingUser.value) return;
+  Future<void> onTapUserClose(HomeFeedModel user) async {
+    if (isRejectingUser.value) return;
 
     try {
       isRejectingUser.value = true;
 
-      final currentUser = feedUsers[currentCardIndex.value];
-
-      logger.i('Rejecting user: ${currentUser.id}');
-
-      final response = await homeRepo.rejectUserApi(
-        targetUserId: currentUser.id,
-      );
+      final response = await homeRepo.rejectUserApi(targetUserId: user.id);
 
       if (response.isSuccess) {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.success,
-        );
-
-        _interactedUserIds.add(currentUser.id);
-        logger.i('User ${currentUser.id} rejected, Total interacted: ${_interactedUserIds.length}');
-        await _removeCurrentCardWithAnimation(CardSwiperDirection.left);
+        CustomToastMessage.showToast(response.message, ToastType.success);
+        _interactedUserIds.add(user.id);
+        await _removeCurrentCardWithAnimation(CardSwiperDirection.left, user.id);
       } else {
-        CustomToastMessage.showToast(
-          response.message,
-          ToastType.error,
-        );
+        CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (e) {
       logger.e('Error rejecting user: $e');
-      CustomToastMessage.showToast(
-        'Failed to reject user',
-        ToastType.error,
-      );
+      CustomToastMessage.showToast('Failed to reject user', ToastType.error);
     } finally {
       isRejectingUser.value = false;
     }
   }
 
-  Future<void> _removeCurrentCardWithAnimation(CardSwiperDirection direction) async {
+
+
+
+  Future<void> _removeCurrentCardWithAnimation(CardSwiperDirection direction, int userId) async {
     if (feedUsers.isEmpty) return;
 
-    final currentIndex = currentCardIndex.value;
-    if (currentIndex >= feedUsers.length) return;
-
-    final userId = feedUsers[currentIndex].id.toString();
-
     isProgrammaticSwipe.value = true;
-    pendingRemovalUserId.value = userId;
+    pendingRemovalUserId.value = userId.toString();
 
     swiperController.swipe(direction);
   }
@@ -865,6 +832,8 @@ class HomeCtrl extends GetxController {
     currentCardIndex.value = 0;
     feedUsers.clear();
     _interactedUserIds.clear();
+    _consecutiveEmptyBatches = 0;
+    _lastNonEmptySkip = 0;
     _clearMapState();
 
     _loadUsers();
@@ -1005,15 +974,42 @@ class HomeCtrl extends GetxController {
         }
         return;
       } else {
-        feedUsers.addAll(newUsers);
+        final existingIds = feedUsers.map((u) => u.id).toSet();
+        final trulyNewUsers = newUsers.where((u) => !existingIds.contains(u.id)).toList();
+
+        feedUsers.addAll(trulyNewUsers);
         currentSkip.value += allNewUsers.length;
-        logger.i('Added ${newUsers.length} users, Total feed: ${feedUsers.length}, Next skip: ${currentSkip.value}');
+        logger.i('Added ${trulyNewUsers.length} users, Total feed: ${feedUsers.length}, Next skip: ${currentSkip.value}');
 
         if (allNewUsers.length < pageLimit) {
           hasMoreUsers.value = false;
         }
+        if (trulyNewUsers.isEmpty && hasMoreUsers.value) {
+          _consecutiveEmptyBatches++;
 
-        await _addUsersToMap(newUsers);
+          if (_consecutiveEmptyBatches >= _maxEmptyBatches) {
+            hasMoreUsers.value = false;
+            _consecutiveEmptyBatches = 0;
+            _lastNonEmptySkip = 0;
+            Future.delayed(const Duration(milliseconds: 300), _showNoMoreUsersToast);
+            return;
+          }
+
+          isLoadingInBackground.value = false;
+          await Future.delayed(const Duration(milliseconds: 100));
+          _loadUsers(isPagination: true, silent: true);
+          return;
+        }
+
+        _consecutiveEmptyBatches = 0;
+        _lastNonEmptySkip = currentSkip.value;
+
+        _consecutiveEmptyBatches = 0;
+        _lastNonEmptySkip = currentSkip.value;
+
+        _consecutiveEmptyBatches = 0;
+
+        await _addUsersToMap(trulyNewUsers);
       }
     } else {
       if (allNewUsers.isEmpty) {

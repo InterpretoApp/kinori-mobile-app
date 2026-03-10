@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../../core/services/init_service.dart';
+import '../../../core/translations/localization.dart';
 import '../../../core/utils/logger.dart';
 import '../../utils/custom_toast_and_loader_component.dart';
 
@@ -24,8 +25,21 @@ class LanguagePreferencesCtrl extends GetxController {
 
   List<String> get languages => languageCodeMap.keys.toList();
 
-  /// Single selection
-  RxString selectedLanguage = 'English (US)'.obs;
+  late RxString selectedLanguage;
+
+  LanguagePreferencesCtrl() {
+    final storedPreference = app.userModel().langPreference;
+    String initialLanguage = 'English (US)';
+    if (storedPreference != null && storedPreference.isNotEmpty) {
+      initialLanguage = languageCodeMap.entries
+          .firstWhere(
+            (entry) => entry.value == storedPreference,
+        orElse: () => const MapEntry('English (US)', 'en-US'),
+      )
+          .key;
+    }
+    selectedLanguage = initialLanguage.obs;
+  }
 
   void selectLanguage(String language) {
     selectedLanguage.value = language;
@@ -51,8 +65,18 @@ class LanguagePreferencesCtrl extends GetxController {
         throw res.message;
       }
 
-      /// Refresh user data
       await app.getUserDetails();
+
+      final backendLanguageCode = languageCodeMap[selectedLanguage.value] ?? 'en-US';
+      final localeMapping = {
+        'en-US': 'en_US', 'en-GB': 'en_GB', 'hi': 'hi_IN',
+        'es': 'es_ES', 'fr': 'fr_FR', 'de': 'de_DE',
+        'pt': 'pt_PT', 'ar': 'ar_SA', 'ru': 'ru_RU',
+        'ja': 'ja_JP', 'zh': 'zh_CN', 'bn': 'bn_IN',
+        'ur': 'ur_PK', 'it': 'it_IT',
+      };
+      final localeCode = localeMapping[backendLanguageCode] ?? 'en_US';
+      await localizationService.changeLocaleByCode(localeCode);
 
       CustomLoaderMessage.hideLoader();
       logger.i('Language preference updated successfully');
@@ -62,5 +86,4 @@ class LanguagePreferencesCtrl extends GetxController {
       rethrow;
     }
   }
-
 }

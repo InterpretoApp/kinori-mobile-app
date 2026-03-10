@@ -376,6 +376,14 @@ class ChatRoomScr extends StatelessWidget {
                     return SizedBox.shrink();
                   }
 
+                  if (c.chat.isRequest == 1 && c.isRequestPending.value) {
+                    return RequestBanner(
+                      onAccept: () => c.respondToRequest(1),
+                      onReject: () => c.respondToRequest(2),
+                      isProcessing: c.isProcessingRequest.value,
+                    );
+                  }
+
                   return AnimatedSwitcher(
                     duration: Duration(milliseconds: 200),
                     child: Column(

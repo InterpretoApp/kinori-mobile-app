@@ -73,7 +73,7 @@ class ChatRoomCtrl extends GetxController {
     isRequestPending.value = chat.isPendingRequest;
     isBlockedStatus.value = chat.isBlocked;
     requestStatus.value = chat.requestStatus ?? 0;
-    isRequestSender.value = false;
+    isRequestSender.value = chat.isRequest != 1;
 
     _initializeMessageQueue();
 
