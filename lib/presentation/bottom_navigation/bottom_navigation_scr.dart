@@ -72,8 +72,8 @@ class BottomNavigationScr extends StatelessWidget {
                             SvgIconComponent(
                               icon: c.icons[index],
                               color: isSelected ? selectedColor : unselectedColor,
-                              width: 20,
-                              height: 20,
+                              width:  20.w,
+                              height: 20.h,
                             ),
                             if (unreadCount > 0)
                               Positioned(
@@ -100,7 +100,7 @@ class BottomNavigationScr extends StatelessWidget {
                                     unreadCount > 99 ? '99+' : unreadCount.toString(),
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 9.sp,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.bold,
                                       height: 1,
                                     ),
@@ -114,7 +114,7 @@ class BottomNavigationScr extends StatelessWidget {
                         Text(
                           c.titles[index],
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 12.sp,
                             fontWeight: FontWeight.w400,
                             color: isSelected ? selectedColor : unselectedColor,
                           ),

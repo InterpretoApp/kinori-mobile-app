@@ -49,7 +49,7 @@ class ProfileScr extends StatelessWidget {
                   return Text(
                     app.userModel().fName,
                     style: context.textTheme.headlineLarge?.copyWith(
-                      fontSize: 20,
+                      fontSize: 20.sp,
                     ),
                   );
                 }),
@@ -224,7 +224,7 @@ class ProfileAvatar extends StatelessWidget {
             ),
             child: Obx(() {
               return CircleAvatar(
-                radius: 60,
+                radius: 60.r,
                 backgroundColor: AppColors.subtitleColor,
                 backgroundImage: app.userModel().profileImg.isNotEmpty
                     ? CachedNetworkImageProvider(
@@ -321,7 +321,7 @@ class OriginInfoCard extends StatelessWidget {
           /// Origin Text
           RichText(
             text: TextSpan(
-              style: context.textTheme.titleSmall?.copyWith(fontSize: 12),
+              style: context.textTheme.titleSmall?.copyWith(fontSize: 12.sp),
               children: [
                 TextSpan(text: "${StrConst.profileBornIn.tr}: "),
                 TextSpan(text: bornIn),

@@ -170,7 +170,7 @@ class ChatRoomScr extends StatelessWidget {
                       child: Stack(
                         children: [
                           CircleAvatar(
-                            radius: 20,
+                            radius: 20.r,
                             backgroundColor: AppColors.greyColor.withValues(
                               alpha: 0.2,
                             ),
@@ -225,7 +225,7 @@ class ChatRoomScr extends StatelessWidget {
                             Text(
                               c.chat.displayName,
                               style: context.textTheme.headlineMedium?.copyWith(
-                                fontSize: 18,
+                                fontSize: 18.sp,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -247,8 +247,8 @@ class ChatRoomScr extends StatelessWidget {
                         padding: EdgeInsets.all(8),
                         child: Image.asset(
                           AppAssets.moreIcon,
-                          width: 20,
-                          height: 20,
+                          width: 20.w,
+                          height: 20.h,
                         ),
                       ),
                     ),
@@ -1226,6 +1226,7 @@ class ChatInputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      height: 45.h,
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
         color: AppColors.primaryColor.withValues(alpha: 0.15),
@@ -1245,15 +1246,15 @@ class ChatInputBar extends StatelessWidget {
             onTap: onAdd,
             borderRadius: BorderRadius.circular(20),
             child: Container(
-              width: 18,
-              height: 18,
+              width: 18.w,
+              height: 18.h,
               decoration: BoxDecoration(
                 color: Get.isDarkMode ? AppColors.warmColor : AppColors.primaryColor,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.add,
-                size: 14,
+                size: 14.sp,
                 color: Get.isDarkMode
                     ? AppColors.secondaryColor
                     : AppColors.whiteColor.withValues(alpha: 0.7),
@@ -1266,14 +1267,14 @@ class ChatInputBar extends StatelessWidget {
             child: Icon(
               Icons.emoji_emotions,
               color: Get.isDarkMode ? AppColors.warmColor : AppColors.primaryColor,
-              size: 22,
+              size: 22.sp,
             ),
           ),
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           filled: false,
-          contentPadding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 4.w),
+          contentPadding: EdgeInsets.symmetric(vertical: 7.h, horizontal: 4.w),
         ),
         style: context.textTheme.labelLarge,
       ),
@@ -1292,8 +1293,8 @@ class SendButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        width: 45,
-        height: 45,
+        width: 45.w,
+        height: 45.h,
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.primaryColor.withValues(alpha: 0.15),
@@ -1302,8 +1303,8 @@ class SendButton extends StatelessWidget {
         child: SvgIconComponent(
           icon: AppAssets.messageSendIcon,
           color: Get.isDarkMode ? AppColors.warmColor : AppColors.primaryColor,
-          height: 20,
-          width: 20,
+          height: 20.h,
+          width: 20.w,
         ),
       ),
     );
