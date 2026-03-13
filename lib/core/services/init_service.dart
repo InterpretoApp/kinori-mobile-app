@@ -215,6 +215,18 @@ class _InitService {
       final isFirstStart = await prefs.isFirstStart();
       userModel.value = await prefs.fetchUser();
 
+      if (userModel().langPreference != null && userModel().langPreference!.isNotEmpty) {
+        final localeMapping = {
+          'en-US': 'en_US', 'en-GB': 'en_GB', 'hi': 'hi_IN',
+          'es': 'es_ES', 'fr': 'fr_FR', 'de': 'de_DE',
+          'pt': 'pt_PT', 'ar': 'ar_SA', 'ru': 'ru_RU',
+          'ja': 'ja_JP', 'zh': 'zh_CN', 'bn': 'bn_IN',
+          'ur': 'ur_PK', 'it': 'it_IT',
+        };
+        final localeCode = localeMapping[userModel().langPreference] ?? 'en_US';
+        await localizationService.changeLocaleByCode(localeCode);
+      }
+
       if (isFirstStart) {
         Get.offAllNamed(AppRoutes.onBoardingScr);
       } else if (userModel().id == 0) {

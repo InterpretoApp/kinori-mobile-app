@@ -30,6 +30,7 @@ class ChatCtrl extends GetxController {
 
   @override
   void onInit() {
+    logger.i("user_id=${app.userModel.value.id}");
     fetchChatLists();
     _setupSocketListener();
     _setupFCMListener();
@@ -38,7 +39,7 @@ class ChatCtrl extends GetxController {
 
   @override
   void onClose() {
-    searchController.dispose();
+    // searchController.dispose();
     _socketSubscription?.cancel();
     _fcmSubscription?.cancel();
     _debounceTimer?.cancel();
@@ -116,7 +117,10 @@ class ChatCtrl extends GetxController {
       final roomId = messageData['room_id'];
       final senderId = messageData['sender_id'];
       final messageId = messageData['id'];
+      final messageType = messageData['message_type'] ?? 1;
       final currentUserId = app.userModel.value.id;
+
+      logger.i("📨 CHAT_CTRL new_message FULL=${messageData.toString()}");
 
       final eventKey = 'new-$roomId-$messageId-chat';
       if (!ChatEventService.instance.shouldProcessEvent(eventKey)) return;
@@ -125,7 +129,7 @@ class ChatCtrl extends GetxController {
 
       if (chatIndex != -1) {
         final chat = chatList[chatIndex];
-        final isMyMessage = senderId == currentUserId;
+        final isMyMessage = senderId != null && senderId == currentUserId;
         final isInActiveRoom = app.currentActiveRoomId == roomId;
 
         int newUnreadCount;
@@ -145,14 +149,14 @@ class ChatCtrl extends GetxController {
           memberStatus: chat.memberStatus,
           lastMessageId: messageId,
           lastMessage: messageData['content'] ?? '',
-          lastMessageType: messageData['message_type'],
+          lastMessageType: messageType,
           lastMessageTime: messageData['created_at'],
-          lastSenderId: senderId,
-          senderFName: messageData['f_name'] ?? '',
-          senderLName: messageData['l_name'],
-          senderProfileImg: messageData['profile_img'],
+          lastSenderId: senderId ?? chat.lastSenderId,
+          senderFName: messageData['f_name'] ?? chat.senderFName,
+          senderLName: messageData['l_name'] ?? chat.senderLName,
+          senderProfileImg: messageData['profile_img'] ?? chat.senderProfileImg,
           unreadCount: newUnreadCount,
-          isSocketConnected: connectedUserIds.contains(senderId),
+          isSocketConnected: connectedUserIds.contains(senderId ?? chat.lastSenderId),
           isOnlineStatus: chat.isOnlineStatus,
           lastSeen: chat.lastSeen,
           hometownCity: chat.hometownCity,
@@ -362,6 +366,7 @@ class ChatCtrl extends GetxController {
       final response = await chatRepo.getChatLists(queryParams: queryParams);
 
       if (response.isSuccess && response.data is List) {
+        logger.f("user_id=${app.userModel.value.id}");
         chatList.value = (response.data as List).map((json) {
           final chat = ChatModel.fromJson(json);
           return chat.copyWith(isSocketConnected: connectedUserIds.contains(chat.lastSenderId));

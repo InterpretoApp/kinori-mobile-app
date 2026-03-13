@@ -24,7 +24,8 @@ class ChatRoomCtrl extends GetxController {
   final HtmlUnescape htmlUnescape = HtmlUnescape();
 
   ChatRoomCtrl(this.chatRepo);
-
+  bool _isSendingMessage = false;
+  ChatMessageModel? _pendingSystemMessage;
   late ChatModel chat;
   RxBool isBlockProcessing = false.obs;
   RxList<ChatMessageModel> messages = <ChatMessageModel>[].obs;
@@ -101,7 +102,9 @@ class ChatRoomCtrl extends GetxController {
   void _cleanupOnExit() {
     if (_isDisposed) return;
 
-    if (messages.isNotEmpty && chat.roomId != null && isBlockedStatus.value == 0) {
+    if (messages.isNotEmpty &&
+        chat.roomId != null &&
+        isBlockedStatus.value == 0) {
       markRoomAsRead();
     }
 
@@ -120,12 +123,25 @@ class ChatRoomCtrl extends GetxController {
   }
 
   Future<bool> handleBackPress() async {
-    if (!_isDisposed && messages.isNotEmpty && chat.roomId != null && isBlockedStatus.value == 0) {
+    if (!_isDisposed &&
+        messages.isNotEmpty &&
+        chat.roomId != null &&
+        isBlockedStatus.value == 0) {
       await markRoomAsRead();
     }
     return true;
   }
 
+  int? _deriveRequestStatusFromMessages(List<ChatMessageModel> msgs) {
+    for (final msg in msgs) {
+      if (msg.messageType == 4) {
+        final content = msg.content.toLowerCase();
+        if (content.contains('reject')) return 2;
+        if (content.contains('accept') || content.contains('approved')) return 1;
+      }
+    }
+    return null;
+  }
   void _joinRoomWithRetry(int roomId) async {
     _isRoomJoined = false;
     int retryCount = 0;
@@ -186,7 +202,9 @@ class ChatRoomCtrl extends GetxController {
         isBlockedStatus.value = action;
 
         CustomToastMessage.showToast(
-          isCurrentlyBlocked ? StrConst.chatUserUnblocked.tr : StrConst.chatUserBlocked.tr,
+          isCurrentlyBlocked
+              ? StrConst.chatUserUnblocked.tr
+              : StrConst.chatUserBlocked.tr,
           ToastType.success,
         );
         currentSkip.value = 0;
@@ -267,7 +285,7 @@ class ChatRoomCtrl extends GetxController {
     }
   }
 
-/*
+  /*
   Future<void> _checkAndUpdateBlockStatus() async {
     if (chat.roomId == null) return;
 
@@ -304,9 +322,9 @@ class ChatRoomCtrl extends GetxController {
 
   Future<bool> _checkNetworkConnection() async {
     try {
-      final result = await InternetAddress.lookup('google.com').timeout(
-        const Duration(seconds: 3),
-      );
+      final result = await InternetAddress.lookup(
+        'google.com',
+      ).timeout(const Duration(seconds: 3));
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } catch (_) {
       return false;
@@ -358,15 +376,15 @@ class ChatRoomCtrl extends GetxController {
   }
 
   Future<void> markRoomAsRead() async {
-    if (messages.isEmpty || chat.roomId == null || isBlockedStatus.value == 1) {
+    if (messages.isEmpty || chat.roomId == null || isBlockedStatus.value == 1)
       return;
-    }
 
     try {
       final lastMessage = messages.first;
       final currentUserId = app.userModel.value.id;
 
       if (lastMessage.senderId == currentUserId) return;
+      if (lastMessage.messageType == 4) return;
 
       final response = await chatRepo.markRoomAsRead(
         roomId: chat.roomId!,
@@ -393,14 +411,14 @@ class ChatRoomCtrl extends GetxController {
   void _scheduleMarkAsRead() {
     _markAsReadTimer?.cancel();
 
-    if (messages.isEmpty || chat.roomId == null || isBlockedStatus.value == 1) {
+    if (messages.isEmpty || chat.roomId == null || isBlockedStatus.value == 1)
       return;
-    }
 
     final currentUserId = app.userModel.value.id;
     final lastMessage = messages.first;
 
     if (lastMessage.senderId == currentUserId) return;
+    if (lastMessage.messageType == 4) return;
 
     _markAsReadTimer = Timer(const Duration(milliseconds: 500), () {
       if (!_isDisposed) {
@@ -411,9 +429,17 @@ class ChatRoomCtrl extends GetxController {
 
   void _setupScrollListener() {
     scrollController.addListener(() {
-      if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 200) {
+      if (scrollController.position.pixels >=
+          scrollController.position.maxScrollExtent - 200) {
         if (!isLoading.value && hasMoreMessages.value) {
           fetchChatMessages(isPagination: true);
+        }
+      }
+
+      if (scrollController.position.pixels <=
+          scrollController.position.minScrollExtent + 50) {
+        if (!isLoading.value) {
+          refreshMessages();
         }
       }
     });
@@ -421,6 +447,9 @@ class ChatRoomCtrl extends GetxController {
 
   void _setupSocketListener() {
     ever(connectSocket.socketData, (data) {
+      if (data.containsKey('new_message')) {
+        logger.i("🔴 RAW_NEW_MESSAGE IN CHAT_ROOM_CTRL: ${data['new_message']}");
+      }
       _handleSocketEvent('message_deleted', data, _handleMessageDeletedInRoom);
       _handleSocketEvent('new_message', data, _handleNewMessage);
       _handleSocketEvent('room_read_update', data, _updateMessageStatus);
@@ -430,7 +459,11 @@ class ChatRoomCtrl extends GetxController {
     });
   }
 
-  void _handleSocketEvent(String eventKey, Map<dynamic, dynamic> data, Function(Map<String, dynamic>) handler) {
+  void _handleSocketEvent(
+      String eventKey,
+      Map<dynamic, dynamic> data,
+      Function(Map<String, dynamic>) handler,
+      ) {
     if (!data.containsKey(eventKey)) return;
 
     final eventData = data[eventKey];
@@ -438,9 +471,7 @@ class ChatRoomCtrl extends GetxController {
 
     if (eventData is List && eventData.isNotEmpty) {
       final first = eventData[0];
-      if (first is Map) {
-        eventMap = Map<String, dynamic>.from(first);
-      }
+      if (first is Map) eventMap = Map<String, dynamic>.from(first);
     } else if (eventData is Map) {
       eventMap = Map<String, dynamic>.from(eventData);
     }
@@ -448,8 +479,10 @@ class ChatRoomCtrl extends GetxController {
     if (eventMap != null) {
       final eventRoomId = eventMap['room_id'];
       final currentUserId = app.userModel.value.id;
+      final messageType = eventMap['message_type'] ?? 1;
 
-      final bool isRoomMatch = eventRoomId == chat.roomId;
+      final bool isRoomMatch = eventRoomId != null && eventRoomId == chat.roomId;
+
       final bool isRequestMatch = eventRoomId == null &&
           chat.roomId == null &&
           (eventMap['sender_id'] == chat.lastSenderId ||
@@ -457,14 +490,44 @@ class ChatRoomCtrl extends GetxController {
           (eventMap['receiver_id'] == chat.lastSenderId ||
               eventMap['receiver_id'] == currentUserId);
 
-      if (isRoomMatch || isRequestMatch) {
-        if (eventKey != 'room_read_update') {
-          final messageId = eventMap['id'] ?? eventMap['message_id'];
-          if (messageId != null && _processedMessageIds.contains(messageId)) return;
-          if (messageId != null) _processedMessageIds.add(messageId);
+      final bool isVisibilityMatch = messageType == 4 &&
+          eventMap['sender_id'] == null &&
+          eventMap['visibility'] is List &&
+          (eventMap['visibility'] as List).contains(currentUserId);
+
+      final bool isRoomJustCreated = chat.roomId == null &&
+          eventRoomId != null &&
+          (eventMap['sender_id'] == currentUserId ||
+              eventMap['sender_id'] == chat.lastSenderId);
+
+      if (eventKey == 'new_message') {
+        final side = eventMap['sender_id'] == currentUserId ? 'SENDER_SIDE' : 'RECEIVER_SIDE';
+        logger.i("[$side] 📡 new_message received → message_type=${eventMap['message_type']}, room_id=${eventMap['room_id']}, content='${eventMap['content']}'");
+        logger.i("[$side] 🔍 Routing → isRoomMatch=$isRoomMatch, isRequestMatch=$isRequestMatch, isVisibilityMatch=$isVisibilityMatch, isRoomJustCreated=$isRoomJustCreated, chat.roomId=${chat.roomId}");
+      }
+
+      if (isRoomMatch || isRequestMatch || isVisibilityMatch || isRoomJustCreated) {
+        // Heal chat.roomId immediately from socket event if not yet set
+        if (isRoomJustCreated && chat.roomId == null && eventRoomId != null) {
+          logger.i("[SENDER_SIDE] 🔧 Early heal from socket → chat.roomId: null → $eventRoomId");
+          chat = chat.copyWith(roomId: eventRoomId);
+          app.setActiveRoom(eventRoomId);
+          _isRoomJoined = false;
+          _joinRoomWithRetry(eventRoomId);
         }
 
+        if (eventKey != 'room_read_update') {
+          final messageId = eventMap['id'] ?? eventMap['message_id'];
+          if (messageId != null && _processedMessageIds.contains(messageId)) {
+            logger.w("[BOTH_SIDES] ⚠️ Duplicate suppressed → message_id=$messageId (already in _processedMessageIds)");
+            return;
+          }
+          if (messageId != null) _processedMessageIds.add(messageId);
+        }
         handler(eventMap);
+      } else if (eventKey == 'new_message') {
+        final side = eventMap['sender_id'] == currentUserId ? 'SENDER_SIDE' : 'RECEIVER_SIDE';
+        logger.e("[$side] ❌ new_message DROPPED — no routing match! chat.roomId=${chat.roomId}, eventRoomId=$eventRoomId");
       }
     }
   }
@@ -483,7 +546,7 @@ class ChatRoomCtrl extends GetxController {
   void _handleRoomCreated(Map<dynamic, dynamic> data) {
     if (!data.containsKey('room_created')) return;
     if (_isDisposed) return;
-
+    logger.i("[SENDER_SIDE] 🏠 room_created event raw data: ${data['room_created']}");
     try {
       final roomData = data['room_created'];
       Map<String, dynamic>? roomMap;
@@ -508,14 +571,18 @@ class ChatRoomCtrl extends GetxController {
           if (p is Map) return p['user_id'] ?? p['id'];
           return p;
         }).toList();
-        isRelevant = participantIds.contains(currentUserId) && participantIds.contains(otherUserId);
+        isRelevant =
+            participantIds.contains(currentUserId) &&
+            participantIds.contains(otherUserId);
       }
 
       if (!isRelevant) {
         final roomSenderId = roomMap['sender_id'];
         final roomReceiverId = roomMap['receiver_id'];
         if (roomSenderId != null && roomReceiverId != null) {
-          isRelevant = (roomSenderId == currentUserId && roomReceiverId == otherUserId) ||
+          isRelevant =
+              (roomSenderId == currentUserId &&
+                  roomReceiverId == otherUserId) ||
               (roomSenderId == otherUserId && roomReceiverId == currentUserId);
         }
       }
@@ -556,19 +623,65 @@ class ChatRoomCtrl extends GetxController {
       final messageId = messageData['id'];
       final senderId = messageData['sender_id'];
       final currentUserId = app.userModel.value.id;
+      final messageType = messageData['message_type'] ?? 1;
+      final side = senderId == currentUserId ? 'SENDER_SIDE' : 'RECEIVER_SIDE';
 
-      if (senderId == currentUserId) {
-        messages.removeWhere((msg) => msg.senderId == currentUserId && msg.id > 1000000000000);
+      logger.i("[$side] ✅ _handleNewMessage reached → message_type=$messageType, id=$messageId, content='${messageData['content']}'");
+
+      if (senderId != null && senderId == currentUserId) {
+        messages.removeWhere(
+              (msg) => msg.senderId == currentUserId && msg.id > 1000000000000,
+        );
       }
 
       if (messages.any((msg) => msg.id == messageId)) return;
 
       final newMessage = ChatMessageModel.fromJson(messageData);
+
+      if (messageType == 4) {
+        // If POST is still in flight, hold this system message and process later
+        if (_isSendingInternalMessage) {
+          logger.i("[SENDER_SIDE] ⏳ type=4 arrived while POST in-flight → holding for flush");
+          _pendingSystemMessageData = messageData;
+          return;
+        }
+
+        final insertIndex = messages.indexWhere(
+              (msg) => msg.senderId == currentUserId && msg.id < 0,
+        );
+        if (insertIndex != -1) {
+          messages.insert(insertIndex + 1, newMessage);
+        } else {
+          messages.insert(0, newMessage);
+        }
+
+        messages.refresh();
+        _scrollToBottom();
+
+        final content = (messageData['content'] ?? '').toString().toLowerCase();
+        final derived = _deriveRequestStatusFromMessages(messages);
+        Future.delayed(const Duration(milliseconds: 100), () {
+          if (!_isDisposed) {
+            isRequestPending.value = false;
+            if (derived != null) {
+              requestStatus.value = derived;
+            } else if (content.contains('reject')) {
+              requestStatus.value = 2;
+            } else if (content.contains('accept') || content.contains('approved')) {
+              requestStatus.value = 1;
+            }
+          }
+        });
+        return;
+      }
+
       messages.insert(0, newMessage);
       messages.refresh();
       _scrollToBottom();
 
-      if (!newMessage.isMyMessage(currentUserId) && isBlockedStatus.value == 0) {
+      if (senderId != null &&
+          !newMessage.isMyMessage(currentUserId) &&
+          isBlockedStatus.value == 0) {
         _scheduleMarkAsRead();
       }
     } catch (_) {}
@@ -590,7 +703,9 @@ class ChatRoomCtrl extends GetxController {
       for (int i = 0; i < messages.length; i++) {
         final msg = messages[i];
 
-        if (msg.senderId == currentUserId && msg.status < 3 && msg.id <= lastMessageId) {
+        if (msg.senderId == currentUserId &&
+            msg.status < 3 &&
+            msg.id <= lastMessageId) {
           messages[i] = ChatMessageModel(
             id: msg.id,
             roomId: msg.roomId,
@@ -697,12 +812,15 @@ class ChatRoomCtrl extends GetxController {
     }
 
     if (verificationStatus.value == 2) {
-      final messagesSinceLastCheck = messagesSentCount.value - lastVerificationMessageCount.value;
-      if (messagesSinceLastCheck >= verificationMessageThreshold && !showVerificationBanner.value) {
+      final messagesSinceLastCheck =
+          messagesSentCount.value - lastVerificationMessageCount.value;
+      if (messagesSinceLastCheck >= verificationMessageThreshold &&
+          !showVerificationBanner.value) {
         showVerificationBanner.value = true;
       }
     } else {
-      if (messagesSentCount.value >= verificationMessageThreshold && !showVerificationBanner.value) {
+      if (messagesSentCount.value >= verificationMessageThreshold &&
+          !showVerificationBanner.value) {
         showVerificationBanner.value = true;
       }
     }
@@ -714,11 +832,16 @@ class ChatRoomCtrl extends GetxController {
       verificationStatus.value = action;
       lastVerificationMessageCount.value = messagesSentCount.value;
 
-      final response = await chatRepo.submitVerification(userId: chat.lastSenderId, action: action);
+      final response = await chatRepo.submitVerification(
+        userId: chat.lastSenderId,
+        action: action,
+      );
 
       if (response.isSuccess) {
         CustomToastMessage.showToast(
-          action == 1 ? StrConst.chatVerificationSubmitted.tr : StrConst.chatReportSubmitted.tr,
+          action == 1
+              ? StrConst.chatVerificationSubmitted.tr
+              : StrConst.chatReportSubmitted.tr,
           ToastType.success,
         );
       } else {
@@ -741,7 +864,9 @@ class ChatRoomCtrl extends GetxController {
 
       final response = await chatRepo.getChatMessages(queryParams: queryParams);
 
-      if (response.isSuccess && response.data != null && response.data is List) {
+      if (response.isSuccess &&
+          response.data != null &&
+          response.data is List) {
         final List<ChatMessageModel> newMessages = (response.data as List)
             .map((json) => ChatMessageModel.fromJson(json))
             .toList();
@@ -779,13 +904,23 @@ class ChatRoomCtrl extends GetxController {
             Future.delayed(const Duration(milliseconds: 100), _scrollToBottom);
 
             final currentUserId = app.userModel.value.id;
-            final shouldMarkAsRead = newMessages.any((msg) => msg.senderId != currentUserId);
+            final shouldMarkAsRead = newMessages.any(
+                  (msg) => msg.senderId != currentUserId,
+            );
 
             if (shouldMarkAsRead && isBlockedStatus.value == 0) {
               _scheduleMarkAsRead();
             }
 
             isRequestSender.value = false;
+
+            final derivedStatus = _deriveRequestStatusFromMessages(newMessages);
+            if (derivedStatus != null) {
+              requestStatus.value = derivedStatus;
+              if (derivedStatus == 1 || derivedStatus == 2) {
+                isRequestPending.value = false;
+              }
+            }
           }
         }
       } else {
@@ -803,6 +938,8 @@ class ChatRoomCtrl extends GetxController {
       isLoading.value = false;
     }
   }
+
+
 
   void onSuggestionTap(String text) {
     sendQuickMessage(htmlUnescape.convert(text));
@@ -843,6 +980,7 @@ class ChatRoomCtrl extends GetxController {
     File? file,
     int? fileType,
   }) async {
+    _isSendingInternalMessage = true;
     isSendingMessage.value = true;
     final tempMessageId = DateTime.now().millisecondsSinceEpoch;
 
@@ -895,56 +1033,68 @@ class ChatRoomCtrl extends GetxController {
         return;
       }
 
-      final response = await chatRepo.sendMessage(data: messageData, file: file);
+      final response = await chatRepo.sendMessage(
+        data: messageData,
+        file: file,
+      );
 
       if (response.isSuccess) {
         final responseData = response.data;
-        // CustomToastMessage.showToast(response.message, ToastType.success);
         if (responseData != null && responseData is Map<String, dynamic>) {
           final actualMessageId = responseData['id'];
+
+          final responseRoomId = responseData['room_id'];
+          if (chat.roomId == null && responseRoomId != null) {
+            logger.i("[SENDER_SIDE] 🔧 chat.roomId healed: null → $responseRoomId");
+            chat = chat.copyWith(roomId: responseRoomId);
+            app.setActiveRoom(responseRoomId);
+            _isRoomJoined = false;
+            _joinRoomWithRetry(responseRoomId);
+          }
 
           if (actualMessageId != null) {
             messages.removeWhere((msg) => msg.id == tempMessageId);
 
-            if (!_processedMessageIds.contains(actualMessageId) &&
-                !messages.any((msg) => msg.id == actualMessageId)) {
-              final actualMessage = ChatMessageModel.fromJson(responseData);
-              messages.insert(0, actualMessage);
+            if (!messages.any((msg) => msg.id == actualMessageId)) {
+              final confirmedMessage = ChatMessageModel.fromJson(responseData);
+              messages.insert(0, confirmedMessage);
+              _processedMessageIds.add(actualMessageId);
+              logger.i("[SENDER_SIDE] ✅ Confirmed message inserted from API response → id=$actualMessageId");
+            } else {
+              logger.i("[SENDER_SIDE] ⏭️ Confirmed message already in list (inserted by socket) → id=$actualMessageId");
               _processedMessageIds.add(actualMessageId);
             }
+
+            messages.refresh();
+            _scrollToBottom();
           } else {
-            final index = messages.indexWhere((msg) => msg.id == tempMessageId);
-            if (index != -1) {
-              final msg = messages[index];
-              messages[index] = ChatMessageModel(
-                id: msg.id,
-                roomId: msg.roomId,
-                senderId: msg.senderId,
-                messageType: msg.messageType,
-                content: msg.content,
-                fileUrl: msg.fileUrl,
-                replyTo: msg.replyTo,
-                edited: msg.edited,
-                isReported: msg.isReported,
-                status: 1,
-                isRequest: msg.isRequest,
-                createdAt: msg.createdAt,
-                updatedAt: msg.updatedAt,
-                fName: msg.fName,
-                lName: msg.lName,
-                profileImg: msg.profileImg,
-              );
-            }
+            messages.removeWhere((msg) => msg.id == tempMessageId);
+
+            final stableLocalId = -(DateTime.now().millisecondsSinceEpoch);
+            final confirmedLocalMessage = ChatMessageModel(
+              id: stableLocalId,
+              roomId: chat.roomId ?? 0,
+              senderId: app.userModel.value.id,
+              messageType: file != null ? fileType! : 1,
+              content: messageText ?? '',
+              fileUrl: file?.path,
+              edited: 0,
+              isReported: 0,
+              status: 1,
+              createdAt: DateTime.now().toUtc().toIso8601String(),
+              updatedAt: DateTime.now().toUtc().toIso8601String(),
+              fName: app.userModel.value.fName,
+              lName: app.userModel.value.lName,
+              profileImg: app.userModel.value.profileImg,
+            );
+            messages.insert(0, confirmedLocalMessage);
+            messages.refresh();
+
+            isRequestPending.value = true;
+            isRequestSender.value = true;
+            logger.i("[SENDER_SIDE] 📨 Request sent — no message id returned, marking as pending");
           }
-
-          messages.refresh();
-        } else {
-          messages.removeWhere((msg) => msg.id == tempMessageId);
-          messages.refresh();
         }
-
-        messagesSentCount.value++;
-        _checkVerificationBanner();
       } else {
         messages.removeWhere((msg) => msg.id == tempMessageId);
         messages.refresh();
@@ -990,9 +1140,23 @@ class ChatRoomCtrl extends GetxController {
         filePath: file?.path,
       );
     } finally {
+      _isSendingInternalMessage = false;
       isSendingMessage.value = false;
+
+      // Flush any held system message now that POST is complete
+      if (_pendingSystemMessageData != null) {
+        final pending = _pendingSystemMessageData!;
+        _pendingSystemMessageData = null;
+        logger.i("[SENDER_SIDE] 🔓 Flushing held type=4 system message after POST completed");
+        _handleNewMessage(pending);
+      }
     }
   }
+
+
+  bool _isSendingInternalMessage = false;
+  Map<String, dynamic>? _pendingSystemMessageData;
+
 
   Future<void> onAttachmentTap() async {
     messageFocusNode.unfocus();
@@ -1008,16 +1172,32 @@ class ChatRoomCtrl extends GetxController {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildAttachmentOption(Icons.photo_library, StrConst.chatChooseFromGallery.tr, pickImage),
-            _buildAttachmentOption(Icons.camera_alt, StrConst.chatTakePhoto.tr, takePhoto),
-            _buildAttachmentOption(Icons.video_library, StrConst.chatChooseVideo.tr, pickVideo),
+            _buildAttachmentOption(
+              Icons.photo_library,
+              StrConst.chatChooseFromGallery.tr,
+              pickImage,
+            ),
+            _buildAttachmentOption(
+              Icons.camera_alt,
+              StrConst.chatTakePhoto.tr,
+              takePhoto,
+            ),
+            _buildAttachmentOption(
+              Icons.video_library,
+              StrConst.chatChooseVideo.tr,
+              pickVideo,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildAttachmentOption(IconData icon, String label, VoidCallback onTap) {
+  Widget _buildAttachmentOption(
+    IconData icon,
+    String label,
+    VoidCallback onTap,
+  ) {
     return ListTile(
       leading: Icon(icon, color: AppColors.primaryColor),
       title: Text(label, style: Get.context!.textTheme.titleSmall),
@@ -1030,37 +1210,54 @@ class ChatRoomCtrl extends GetxController {
 
   Future<void> pickImage() async {
     try {
-      final XFile? image = await _imagePicker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+      final XFile? image = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+      );
       if (image != null) {
         selectedFile.value = File(image.path);
         selectedFileType.value = 2;
       }
     } catch (_) {
-      CustomToastMessage.showToast(StrConst.chatFailedToPickImage.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.chatFailedToPickImage.tr,
+        ToastType.error,
+      );
     }
   }
 
   Future<void> takePhoto() async {
     try {
-      final XFile? photo = await _imagePicker.pickImage(source: ImageSource.camera, imageQuality: 80);
+      final XFile? photo = await _imagePicker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 80,
+      );
       if (photo != null) {
         selectedFile.value = File(photo.path);
         selectedFileType.value = 2;
       }
     } catch (_) {
-      CustomToastMessage.showToast(StrConst.chatFailedToTakePhoto.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.chatFailedToTakePhoto.tr,
+        ToastType.error,
+      );
     }
   }
 
   Future<void> pickVideo() async {
     try {
-      final XFile? video = await _imagePicker.pickVideo(source: ImageSource.gallery);
+      final XFile? video = await _imagePicker.pickVideo(
+        source: ImageSource.gallery,
+      );
       if (video != null) {
         selectedFile.value = File(video.path);
         selectedFileType.value = 3;
       }
     } catch (_) {
-      CustomToastMessage.showToast(StrConst.chatFailedToPickVideo.tr, ToastType.error);
+      CustomToastMessage.showToast(
+        StrConst.chatFailedToPickVideo.tr,
+        ToastType.error,
+      );
     }
   }
 
@@ -1125,13 +1322,18 @@ class ChatRoomCtrl extends GetxController {
 
     try {
       isProcessingRequest.value = true;
-      final response = await chatRepo.respondToRequest(requestId: chat.requestId!, status: status);
+      final response = await chatRepo.respondToRequest(
+        requestId: chat.requestId!,
+        status: status,
+      );
 
       if (response.isSuccess) {
         isRequestPending.value = false;
         isRequestSender.value = false;
         CustomToastMessage.showToast(
-          status == 1 ? StrConst.chatRequestAccepted.tr : StrConst.chatRequestRejected.tr,
+          status == 1
+              ? StrConst.chatRequestAccepted.tr
+              : StrConst.chatRequestRejected.tr,
           ToastType.success,
         );
 
@@ -1151,7 +1353,12 @@ class ChatRoomCtrl extends GetxController {
             _joinRoomWithRetry(newRoomId!);
           }
         } else {
-          Get.back();
+          // chat.isRequest == 1 means current user is the RECEIVER
+          // Receiver stays in room to see the rejection system message
+          // Only the sender (isRequest != 1) navigates back
+          if (chat.isRequest != 1) {
+            Get.back();
+          }
         }
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
@@ -1176,7 +1383,10 @@ class ChatRoomCtrl extends GetxController {
 
       if (messages.isNotEmpty && chat.roomId != null) {
         try {
-          await chatRepo.markRoomAsRead(roomId: chat.roomId!, lastMessageId: messages.first.id);
+          await chatRepo.markRoomAsRead(
+            roomId: chat.roomId!,
+            lastMessageId: messages.first.id,
+          );
           break;
         } catch (_) {}
       }
@@ -1190,7 +1400,11 @@ class ChatRoomCtrl extends GetxController {
     }
   }
 
-  Future<void> deleteMessage(int messageId, int deleteFor, {int isRequest = 0}) async {
+  Future<void> deleteMessage(
+    int messageId,
+    int deleteFor, {
+    int isRequest = 0,
+  }) async {
     try {
       final response = await chatRepo.deleteMessage(
         messageId: messageId,
@@ -1227,7 +1441,10 @@ class ChatRoomCtrl extends GetxController {
           messages.removeWhere((msg) => msg.id == messageId);
           _processedMessageIds.remove(messageId);
         }
-        CustomToastMessage.showToast(StrConst.chatMessageDeleted.tr, ToastType.success);
+        CustomToastMessage.showToast(
+          StrConst.chatMessageDeleted.tr,
+          ToastType.success,
+        );
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
@@ -1236,17 +1453,26 @@ class ChatRoomCtrl extends GetxController {
 
   Future<void> clearChatHistory() async {
     if (chatCleared.value || messages.isEmpty || chat.roomId == null) {
-      CustomToastMessage.showToast(StrConst.chatNothingToClear.tr, ToastType.info);
+      CustomToastMessage.showToast(
+        StrConst.chatNothingToClear.tr,
+        ToastType.info,
+      );
       return;
     }
 
     if (isSendingMessage.value) {
-      CustomToastMessage.showToast(StrConst.chatWaitForUpload.tr, ToastType.info);
+      CustomToastMessage.showToast(
+        StrConst.chatWaitForUpload.tr,
+        ToastType.info,
+      );
       return;
     }
 
     try {
-      final response = await chatRepo.clearChatHistory(roomId: chat.roomId!, fromMessageId: messages.first.id);
+      final response = await chatRepo.clearChatHistory(
+        roomId: chat.roomId!,
+        fromMessageId: messages.first.id,
+      );
 
       if (response.isSuccess) {
         messages.clear();
@@ -1254,14 +1480,21 @@ class ChatRoomCtrl extends GetxController {
         currentSkip.value = 0;
         hasMoreMessages.value = true;
         chatCleared.value = true;
-        CustomToastMessage.showToast(StrConst.chatHistoryCleared.tr, ToastType.success);
+        CustomToastMessage.showToast(
+          StrConst.chatHistoryCleared.tr,
+          ToastType.success,
+        );
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
     } catch (_) {}
   }
 
-  Future<void> editMessage(int messageId, String newContent, {int isRequest = 0}) async {
+  Future<void> editMessage(
+    int messageId,
+    String newContent, {
+    int isRequest = 0,
+  }) async {
     try {
       final effectiveIsRequest = chat.roomId == null ? 1 : isRequest;
       final response = await chatRepo.editMessage(
@@ -1294,7 +1527,10 @@ class ChatRoomCtrl extends GetxController {
           );
           messages.refresh();
         }
-        CustomToastMessage.showToast(StrConst.chatMessageEdited.tr, ToastType.success);
+        CustomToastMessage.showToast(
+          StrConst.chatMessageEdited.tr,
+          ToastType.success,
+        );
       } else {
         CustomToastMessage.showToast(response.message, ToastType.error);
       }
@@ -1316,9 +1552,14 @@ class ChatRoomCtrl extends GetxController {
 
     Get.bottomSheet(
       Container(
-        padding: EdgeInsets.symmetric(horizontal: width * 0.05, vertical: height * 0.02),
+        padding: EdgeInsets.symmetric(
+          horizontal: width * 0.05,
+          vertical: height * 0.02,
+        ),
         decoration: BoxDecoration(
-          color: Get.isDarkMode ? AppColors.secondaryColor : AppColors.whiteColor,
+          color: Get.isDarkMode
+              ? AppColors.secondaryColor
+              : AppColors.whiteColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SingleChildScrollView(
@@ -1337,7 +1578,9 @@ class ChatRoomCtrl extends GetxController {
                 ),
               ),
               if (isRequestMsg) ...[
-                if (isMyMessage(message.senderId) && message.messageType == 1 && !isDeletedMessage)
+                if (isMyMessage(message.senderId) &&
+                    message.messageType == 1 &&
+                    !isDeletedMessage)
                   _OptionTile(
                     icon: Icons.edit_outlined,
                     iconColor: AppColors.primaryColor,
@@ -1348,7 +1591,9 @@ class ChatRoomCtrl extends GetxController {
                     },
                   ),
               ] else ...[
-                if (isMyMessage(message.senderId) && message.messageType == 1 && !isDeletedMessage)
+                if (isMyMessage(message.senderId) &&
+                    message.messageType == 1 &&
+                    !isDeletedMessage)
                   _OptionTile(
                     icon: Icons.edit_outlined,
                     iconColor: AppColors.primaryColor,
@@ -1361,7 +1606,9 @@ class ChatRoomCtrl extends GetxController {
                 if (!isDeletedMessage)
                   _OptionTile(
                     icon: Icons.delete_outline,
-                    iconColor: Get.isDarkMode ? Colors.red.withValues(alpha: 0.8) : Colors.red.withValues(alpha: 0.7),
+                    iconColor: Get.isDarkMode
+                        ? Colors.red.withValues(alpha: 0.8)
+                        : Colors.red.withValues(alpha: 0.7),
                     title: StrConst.chatDeleteForMe.tr,
                     onTap: () {
                       Get.back();
@@ -1394,7 +1641,9 @@ class ChatRoomCtrl extends GetxController {
                       );
 
                       if (result == true) {
-                        final index = messages.indexWhere((m) => m.id == message.id);
+                        final index = messages.indexWhere(
+                          (m) => m.id == message.id,
+                        );
 
                         if (index != -1) {
                           messages[index].isReported = 1;
@@ -1425,7 +1674,9 @@ class ChatRoomCtrl extends GetxController {
         child: Container(
           padding: EdgeInsets.all(width * 0.05),
           decoration: BoxDecoration(
-            color: Get.isDarkMode ? AppColors.secondaryColor : AppColors.whiteColor,
+            color: Get.isDarkMode
+                ? AppColors.secondaryColor
+                : AppColors.whiteColor,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -1440,7 +1691,9 @@ class ChatRoomCtrl extends GetxController {
                     'Edit Message',
                     style: context.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: Get.isDarkMode ? AppColors.warmColor : AppColors.secondaryColor,
+                      color: Get.isDarkMode
+                          ? AppColors.warmColor
+                          : AppColors.secondaryColor,
                     ),
                   ),
                 ],
@@ -1464,7 +1717,9 @@ class ChatRoomCtrl extends GetxController {
                   minLines: 3,
                   autofocus: true,
                   style: context.textTheme.bodyMedium?.copyWith(
-                    color: Get.isDarkMode ? AppColors.warmColor : AppColors.secondaryColor,
+                    color: Get.isDarkMode
+                        ? AppColors.warmColor
+                        : AppColors.secondaryColor,
                   ),
                   decoration: InputDecoration(
                     hintText: StrConst.chatEnterMessage.tr,
@@ -1498,7 +1753,9 @@ class ChatRoomCtrl extends GetxController {
                       child: Text(
                         StrConst.chatCancel.tr,
                         style: context.textTheme.titleSmall?.copyWith(
-                          color: Get.isDarkMode ? AppColors.warmColor : AppColors.greyColor,
+                          color: Get.isDarkMode
+                              ? AppColors.warmColor
+                              : AppColors.greyColor,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1509,16 +1766,23 @@ class ChatRoomCtrl extends GetxController {
                     child: ElevatedButton(
                       onPressed: () {
                         final newContent = editController.text.trim();
-                        if (newContent.isNotEmpty && newContent != message.content) {
+                        if (newContent.isNotEmpty &&
+                            newContent != message.content) {
                           Get.back();
-                          editMessage(message.id, newContent, isRequest: message.isRequest);
+                          editMessage(
+                            message.id,
+                            newContent,
+                            isRequest: message.isRequest,
+                          );
                         }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryColor,
                         foregroundColor: AppColors.whiteColor,
                         padding: EdgeInsets.symmetric(vertical: height * 0.015),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         elevation: 0,
                       ),
                       child: Text(
@@ -1551,7 +1815,9 @@ class ChatRoomCtrl extends GetxController {
         child: Container(
           padding: EdgeInsets.all(width * 0.05),
           decoration: BoxDecoration(
-            color: Get.isDarkMode ? AppColors.secondaryColor : AppColors.whiteColor,
+            color: Get.isDarkMode
+                ? AppColors.secondaryColor
+                : AppColors.whiteColor,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -1571,18 +1837,26 @@ class ChatRoomCtrl extends GetxController {
               ),
               SizedBox(height: height * 0.02),
               Text(
-                isCurrentlyBlocked ? StrConst.chatUnblockTitle.tr : StrConst.chatBlockTitle.tr,
+                isCurrentlyBlocked
+                    ? StrConst.chatUnblockTitle.tr
+                    : StrConst.chatBlockTitle.tr,
                 style: context.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: Get.isDarkMode ? AppColors.warmColor : AppColors.secondaryColor,
+                  color: Get.isDarkMode
+                      ? AppColors.warmColor
+                      : AppColors.secondaryColor,
                 ),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: height * 0.015),
               Text(
-                isCurrentlyBlocked ? StrConst.chatUnblockMessage.tr : StrConst.chatBlockMessage.tr,
+                isCurrentlyBlocked
+                    ? StrConst.chatUnblockMessage.tr
+                    : StrConst.chatBlockMessage.tr,
                 style: context.textTheme.bodyMedium?.copyWith(
-                  color: Get.isDarkMode ? AppColors.warmColor.withValues(alpha: 0.7) : AppColors.greyColor,
+                  color: Get.isDarkMode
+                      ? AppColors.warmColor.withValues(alpha: 0.7)
+                      : AppColors.greyColor,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -1606,7 +1880,9 @@ class ChatRoomCtrl extends GetxController {
                       child: Text(
                         StrConst.chatCancel.tr,
                         style: context.textTheme.titleSmall?.copyWith(
-                          color: Get.isDarkMode ? AppColors.warmColor : AppColors.greyColor,
+                          color: Get.isDarkMode
+                              ? AppColors.warmColor
+                              : AppColors.greyColor,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1623,11 +1899,15 @@ class ChatRoomCtrl extends GetxController {
                         backgroundColor: AppColors.primaryColor,
                         foregroundColor: AppColors.whiteColor,
                         padding: EdgeInsets.symmetric(vertical: height * 0.015),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         elevation: 0,
                       ),
                       child: Text(
-                        isCurrentlyBlocked ? StrConst.chatUnblock.tr : StrConst.chatBlock.tr,
+                        isCurrentlyBlocked
+                            ? StrConst.chatUnblock.tr
+                            : StrConst.chatBlock.tr,
                         style: context.textTheme.titleSmall?.copyWith(
                           color: AppColors.whiteColor,
                           fontWeight: FontWeight.w600,
@@ -1655,7 +1935,9 @@ class ChatRoomCtrl extends GetxController {
         child: Container(
           padding: EdgeInsets.all(width * 0.05),
           decoration: BoxDecoration(
-            color: Get.isDarkMode ? AppColors.secondaryColor : AppColors.whiteColor,
+            color: Get.isDarkMode
+                ? AppColors.secondaryColor
+                : AppColors.whiteColor,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -1667,14 +1949,20 @@ class ChatRoomCtrl extends GetxController {
                   color: Colors.red.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.delete_sweep, color: AppColors.primaryColor, size: 32),
+                child: Icon(
+                  Icons.delete_sweep,
+                  color: AppColors.primaryColor,
+                  size: 32,
+                ),
               ),
               SizedBox(height: height * 0.02),
               Text(
                 StrConst.chatClearHistoryTitle.tr,
                 style: context.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: Get.isDarkMode ? AppColors.warmColor : AppColors.secondaryColor,
+                  color: Get.isDarkMode
+                      ? AppColors.warmColor
+                      : AppColors.secondaryColor,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -1682,7 +1970,9 @@ class ChatRoomCtrl extends GetxController {
               Text(
                 StrConst.chatClearHistoryMessage.tr,
                 style: context.textTheme.bodyMedium?.copyWith(
-                  color: Get.isDarkMode ? AppColors.warmColor.withValues(alpha: 0.7) : AppColors.greyColor,
+                  color: Get.isDarkMode
+                      ? AppColors.warmColor.withValues(alpha: 0.7)
+                      : AppColors.greyColor,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -1706,7 +1996,9 @@ class ChatRoomCtrl extends GetxController {
                       child: Text(
                         'Cancel',
                         style: context.textTheme.titleSmall?.copyWith(
-                          color: Get.isDarkMode ? AppColors.warmColor : AppColors.greyColor,
+                          color: Get.isDarkMode
+                              ? AppColors.warmColor
+                              : AppColors.greyColor,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1723,7 +2015,9 @@ class ChatRoomCtrl extends GetxController {
                         backgroundColor: AppColors.primaryColor,
                         foregroundColor: AppColors.whiteColor,
                         padding: EdgeInsets.symmetric(vertical: height * 0.015),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         elevation: 0,
                       ),
                       child: Text(
@@ -1754,7 +2048,11 @@ class ChatRoomCtrl extends GetxController {
 
   void _scrollToBottom() {
     if (scrollController.hasClients) {
-      scrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -1785,7 +2083,10 @@ class _OptionTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: width * 0.04, vertical: height * 0.017),
+        padding: EdgeInsets.symmetric(
+          horizontal: width * 0.04,
+          vertical: height * 0.017,
+        ),
         margin: EdgeInsets.only(bottom: height * 0.01),
         decoration: BoxDecoration(
           color: Get.isDarkMode
@@ -1808,7 +2109,9 @@ class _OptionTile extends StatelessWidget {
               child: Text(
                 title,
                 style: Get.context!.textTheme.titleSmall?.copyWith(
-                  color: Get.isDarkMode ? AppColors.warmColor : AppColors.secondaryColor,
+                  color: Get.isDarkMode
+                      ? AppColors.warmColor
+                      : AppColors.secondaryColor,
                   fontWeight: FontWeight.w500,
                 ),
               ),

@@ -141,7 +141,10 @@ class ChatRoomScr extends StatelessWidget {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         await c.handleBackPress();
-        Get.back(result: c.isRequestPending.value);
+        Get.back(result: {
+          'isRequestPending': c.isRequestPending.value,
+          'requestStatus': c.requestStatus.value,
+        });
       },
       child: MainScaffold(
         body: GestureDetector(
@@ -156,7 +159,10 @@ class ChatRoomScr extends StatelessWidget {
                   children: [
                     CommonBackButton(
                       onPressed: () {
-                        c.handleBackPress().then((_) => Get.back(result: c.isRequestPending));
+                        c.handleBackPress().then((_) => Get.back(result: {
+                          'isRequestPending': c.isRequestPending.value,
+                          'requestStatus': c.requestStatus.value,
+                        }));
                       },
                     ),
                     SizedBox(width: 12),
@@ -372,11 +378,9 @@ class ChatRoomScr extends StatelessWidget {
                     );
                   }
 
-                  if (c.requestStatus.value == 2) {
-                    return SizedBox.shrink();
-                  }
-
-                  if (c.chat.isRequest == 1 && c.isRequestPending.value) {
+                  if (c.chat.isRequest == 1 &&
+                      c.isRequestPending.value &&
+                      c.requestStatus.value == 0) {
                     return RequestBanner(
                       onAccept: () => c.respondToRequest(1),
                       onReject: () => c.respondToRequest(2),
@@ -384,9 +388,18 @@ class ChatRoomScr extends StatelessWidget {
                     );
                   }
 
+                  if (c.requestStatus.value == 2 && c.chat.isRequest != 1) {
+                    return RejectedRequestBanner();
+                  }
+
+                  if (c.requestStatus.value == 2 && c.chat.isRequest == 1) {
+                    return SizedBox.shrink();
+                  }
+
                   return AnimatedSwitcher(
                     duration: Duration(milliseconds: 200),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Obx(() {
                           if (c.selectedFile.value != null) {
@@ -436,10 +449,7 @@ class ChatRoomScr extends StatelessWidget {
                                   ),
                                   IconButton(
                                     onPressed: c.clearSelectedFile,
-                                    icon: Icon(
-                                      Icons.close,
-                                      color: AppColors.primaryColor,
-                                    ),
+                                    icon: Icon(Icons.close, color: AppColors.primaryColor),
                                   ),
                                 ],
                               ),
@@ -1306,6 +1316,61 @@ class SendButton extends StatelessWidget {
           height: 20.h,
           width: 20.w,
         ),
+      ),
+    );
+  }
+}
+
+class RejectedRequestBanner extends StatelessWidget {
+  const RejectedRequestBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    return Container(
+      margin: EdgeInsets.only(top: height * 0.01),
+      padding: EdgeInsets.symmetric(
+        horizontal: width * 0.05,
+        vertical: height * 0.022,
+      ),
+      decoration: BoxDecoration(
+        color: Get.isDarkMode
+            ? AppColors.secondaryColor.withValues(alpha: 0.5)
+            : AppColors.greyColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Get.isDarkMode
+              ? AppColors.warmColor.withValues(alpha: 0.15)
+              : AppColors.greyColor.withValues(alpha: 0.25),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.cancel_outlined,
+            size: 18,
+            color: Get.isDarkMode
+                ? AppColors.warmColor.withValues(alpha: 0.5)
+                : AppColors.greyColor.withValues(alpha: 0.6),
+          ),
+          SizedBox(width: width * 0.025),
+          Text(
+            StrConst.chatRequestRejected.tr,
+            style: TextStyle(
+              fontSize: height * 0.016,
+              fontWeight: FontWeight.w500,
+              color: Get.isDarkMode
+                  ? AppColors.warmColor.withValues(alpha: 0.6)
+                  : AppColors.greyColor.withValues(alpha: 0.7),
+              fontStyle: FontStyle.italic,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }

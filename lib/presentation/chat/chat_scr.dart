@@ -19,6 +19,7 @@ import '../utils/main_scaffold.dart';
 class ChatScr extends StatelessWidget {
   ChatScr({super.key});
 
+  // final ChatCtrl c = Get.find<ChatCtrl>();
   final ChatCtrl c = Get.find<ChatCtrl>();
   final _htmlUnescape = HtmlUnescape();
 
@@ -240,7 +241,24 @@ class ChatScr extends StatelessWidget {
                               Get.toNamed(
                                 AppRoutes.chatRoomScr,
                                 arguments: chat,
-                              )?.then((_) {
+                              )?.then((result) {
+                                if (result is Map) {
+                                  final returnedStatus = result['requestStatus'];
+                                  if (returnedStatus != null) {
+                                    final idx = c.chatList.indexWhere(
+                                          (ch) =>
+                                      ch.roomId == chat.roomId ||
+                                          ch.requestId == chat.requestId,
+                                    );
+                                    if (idx != -1) {
+                                      c.chatList[idx] = c.chatList[idx].copyWith(
+                                        requestStatus: returnedStatus as int,
+                                      );
+                                      c.chatList.refresh();
+                                      c.onSearchChanged(c.searchController.text);
+                                    }
+                                  }
+                                }
                                 c.fetchChatLists();
                               });
                             },
