@@ -507,7 +507,6 @@ class ChatRoomCtrl extends GetxController {
       }
 
       if (isRoomMatch || isRequestMatch || isVisibilityMatch || isRoomJustCreated) {
-        // Heal chat.roomId immediately from socket event if not yet set
         if (isRoomJustCreated && chat.roomId == null && eventRoomId != null) {
           logger.i("[SENDER_SIDE] 🔧 Early heal from socket → chat.roomId: null → $eventRoomId");
           chat = chat.copyWith(roomId: eventRoomId);
@@ -518,12 +517,17 @@ class ChatRoomCtrl extends GetxController {
 
         if (eventKey != 'room_read_update') {
           final messageId = eventMap['id'] ?? eventMap['message_id'];
-          if (messageId != null && _processedMessageIds.contains(messageId)) {
-            logger.w("[BOTH_SIDES] ⚠️ Duplicate suppressed → message_id=$messageId (already in _processedMessageIds)");
-            return;
+          final isType4 = (eventMap['message_type'] ?? 1) == 4;
+
+          if (!isType4) {
+            if (messageId != null && _processedMessageIds.contains(messageId)) {
+              logger.w("[BOTH_SIDES] ⚠️ Duplicate suppressed → message_id=$messageId (already in _processedMessageIds)");
+              return;
+            }
+            if (messageId != null) _processedMessageIds.add(messageId);
           }
-          if (messageId != null) _processedMessageIds.add(messageId);
         }
+
         handler(eventMap);
       } else if (eventKey == 'new_message') {
         final side = eventMap['sender_id'] == currentUserId ? 'SENDER_SIDE' : 'RECEIVER_SIDE';
@@ -616,7 +620,7 @@ class ChatRoomCtrl extends GetxController {
     }
   }
 
-  void _handleNewMessage(Map<String, dynamic> messageData) {
+  /*void _handleNewMessage(Map<String, dynamic> messageData) {
     try {
       if (messageData['status'] == -1) return;
 
@@ -639,18 +643,18 @@ class ChatRoomCtrl extends GetxController {
       final newMessage = ChatMessageModel.fromJson(messageData);
 
       if (messageType == 4) {
-        // If POST is still in flight, hold this system message and process later
         if (_isSendingInternalMessage) {
           logger.i("[SENDER_SIDE] ⏳ type=4 arrived while POST in-flight → holding for flush");
           _pendingSystemMessageData = messageData;
           return;
         }
 
-        final insertIndex = messages.indexWhere(
-              (msg) => msg.senderId == currentUserId && msg.id < 0,
-        );
-        if (insertIndex != -1) {
-          messages.insert(insertIndex + 1, newMessage);
+        // Find the last message sent by current user (lowest index = most recent in reversed list)
+        // System message should appear BELOW it, i.e. at a higher index
+        final senderIndex = messages.indexWhere((msg) => msg.senderId == currentUserId);
+
+        if (senderIndex != -1) {
+          messages.insert(senderIndex + 1, newMessage);
         } else {
           messages.insert(0, newMessage);
         }
@@ -685,7 +689,7 @@ class ChatRoomCtrl extends GetxController {
         _scheduleMarkAsRead();
       }
     } catch (_) {}
-  }
+  }*/
 
   void _updateMessageStatus(Map<String, dynamic> updateData) {
     try {
@@ -1000,6 +1004,8 @@ class ChatRoomCtrl extends GetxController {
       messageData['receiver_id'] = chat.lastSenderId;
     }
 
+    int? _confirmedLocalId;
+
     try {
       final canSendNow = isSocketConnected.value && hasNetworkConnection.value;
 
@@ -1058,10 +1064,11 @@ class ChatRoomCtrl extends GetxController {
             if (!messages.any((msg) => msg.id == actualMessageId)) {
               final confirmedMessage = ChatMessageModel.fromJson(responseData);
               messages.insert(0, confirmedMessage);
+              _confirmedLocalId = actualMessageId;
               _processedMessageIds.add(actualMessageId);
-              logger.i("[SENDER_SIDE] ✅ Confirmed message inserted from API response → id=$actualMessageId");
+              logger.i("[SENDER_SIDE] ✅ Confirmed message inserted → id=$actualMessageId");
             } else {
-              logger.i("[SENDER_SIDE] ⏭️ Confirmed message already in list (inserted by socket) → id=$actualMessageId");
+              logger.i("[SENDER_SIDE] ⏭️ Already in list (by socket) → id=$actualMessageId");
               _processedMessageIds.add(actualMessageId);
             }
 
@@ -1071,6 +1078,8 @@ class ChatRoomCtrl extends GetxController {
             messages.removeWhere((msg) => msg.id == tempMessageId);
 
             final stableLocalId = -(DateTime.now().millisecondsSinceEpoch);
+            _confirmedLocalId = stableLocalId;
+
             final confirmedLocalMessage = ChatMessageModel(
               id: stableLocalId,
               roomId: chat.roomId ?? 0,
@@ -1092,7 +1101,7 @@ class ChatRoomCtrl extends GetxController {
 
             isRequestPending.value = true;
             isRequestSender.value = true;
-            logger.i("[SENDER_SIDE] 📨 Request sent — no message id returned, marking as pending");
+            logger.i("[SENDER_SIDE] 📨 Request sent — no message id, stableLocalId=$stableLocalId");
           }
         }
       } else {
@@ -1143,14 +1152,94 @@ class ChatRoomCtrl extends GetxController {
       _isSendingInternalMessage = false;
       isSendingMessage.value = false;
 
-      // Flush any held system message now that POST is complete
       if (_pendingSystemMessageData != null) {
         final pending = _pendingSystemMessageData!;
         _pendingSystemMessageData = null;
-        logger.i("[SENDER_SIDE] 🔓 Flushing held type=4 system message after POST completed");
-        _handleNewMessage(pending);
+        logger.i("[SENDER_SIDE] 🔓 Flushing held type=4 after POST — anchorId=$_confirmedLocalId");
+        _handleNewMessage(pending, anchorSenderMessageId: _confirmedLocalId);
       }
     }
+  }
+
+  void _handleNewMessage(Map<String, dynamic> messageData, {int? anchorSenderMessageId}) {
+    try {
+      if (messageData['status'] == -1) return;
+
+      final messageId = messageData['id'];
+      final senderId = messageData['sender_id'];
+      final currentUserId = app.userModel.value.id;
+      final messageType = messageData['message_type'] ?? 1;
+      final side = senderId == currentUserId ? 'SENDER_SIDE' : 'RECEIVER_SIDE';
+
+      logger.i("[$side] ✅ _handleNewMessage reached → message_type=$messageType, id=$messageId, content='${messageData['content']}'");
+
+      if (messageType == 4 && _isSendingInternalMessage) {
+        logger.i("[SENDER_SIDE] ⏳ type=4 arrived while POST in-flight → holding for flush");
+        _pendingSystemMessageData = messageData;
+        return;
+      }
+
+      if (senderId != null && senderId == currentUserId) {
+        messages.removeWhere(
+              (msg) => msg.senderId == currentUserId && msg.id > 1000000000000,
+        );
+      }
+
+      if (messages.any((msg) => msg.id == messageId)) return;
+
+      if (messageType != 4 && messageId != null && _processedMessageIds.contains(messageId)) {
+        logger.w("[$side] ⚠️ type=$messageType duplicate suppressed inside _handleNewMessage → id=$messageId");
+        return;
+      }
+
+      final newMessage = ChatMessageModel.fromJson(messageData);
+
+      if (messageType == 4) {
+        if (messageId != null) _processedMessageIds.add(messageId);
+
+        int insertIndex;
+
+        if (anchorSenderMessageId != null) {
+          final anchorIndex = messages.indexWhere((msg) => msg.id == anchorSenderMessageId);
+          insertIndex = anchorIndex != -1 ? anchorIndex : 0;
+          logger.i("[SENDER_SIDE] 📌 type=4 placed before anchor id=$anchorSenderMessageId at index=$insertIndex");
+        } else {
+          final senderIndex = messages.indexWhere((msg) => msg.senderId == currentUserId);
+          insertIndex = senderIndex != -1 ? senderIndex : 0;
+          logger.i("[BOTH_SIDES] 📌 type=4 placed before sender msg at index=$insertIndex");
+        }
+
+        messages.insert(insertIndex, newMessage);
+        messages.refresh();
+        _scrollToBottom();
+
+        final content = (messageData['content'] ?? '').toString().toLowerCase();
+        final derived = _deriveRequestStatusFromMessages(messages);
+        Future.delayed(const Duration(milliseconds: 100), () {
+          if (!_isDisposed) {
+            isRequestPending.value = false;
+            if (derived != null) {
+              requestStatus.value = derived;
+            } else if (content.contains('reject')) {
+              requestStatus.value = 2;
+            } else if (content.contains('accept') || content.contains('approved')) {
+              requestStatus.value = 1;
+            }
+          }
+        });
+        return;
+      }
+
+      messages.insert(0, newMessage);
+      messages.refresh();
+      _scrollToBottom();
+
+      if (senderId != null &&
+          !newMessage.isMyMessage(currentUserId) &&
+          isBlockedStatus.value == 0) {
+        _scheduleMarkAsRead();
+      }
+    } catch (_) {}
   }
 
 
