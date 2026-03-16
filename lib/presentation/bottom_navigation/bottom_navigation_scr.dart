@@ -100,7 +100,7 @@ class BottomNavigationScr extends StatelessWidget {
                                     unreadCount > 99 ? '99+' : unreadCount.toString(),
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 10,
+                                      fontSize: 10.sp,
                                       fontWeight: FontWeight.bold,
                                       height: 1,
                                     ),

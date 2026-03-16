@@ -93,7 +93,7 @@ class CreateGroupScr extends StatelessWidget {
                   );
                 }),
                 Positioned(
-                  bottom: 10,
+                  bottom: 10.h,
                   right: 15,
                   child: Container(
                     padding: const EdgeInsets.all(7),
@@ -101,9 +101,9 @@ class CreateGroupScr extends StatelessWidget {
                       color: AppColors.primaryColor.withOpacity(0.8),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child:  Icon(
                       Icons.camera_alt,
-                      size: 14,
+                      size: 14.sp,
                       color: Colors.white,
                     ),
                   ),
@@ -150,7 +150,8 @@ class CreateGroupScr extends StatelessWidget {
       currentFocus: c.descriptionFocusNode,
       keyboardType: TextInputType.multiline,
       validator: (value) => Validator.required(value, fieldName: 'Description'),
-      prefixWidget: SvgIconComponent(
+      prefixWidget:
+      SvgIconComponent(
         icon: AppAssets.textDescriptionIcon,
         height: 18,
         width: 18,
@@ -158,7 +159,16 @@ class CreateGroupScr extends StatelessWidget {
       ).paddingOnly(
         left: 18.w,
         right: 10.w,
-        bottom: ScreenUtil().deviceType(context) == DeviceType.tablet ? 140.h : 90.h,
+        top:
+        ScreenUtil().deviceType(context) ==
+            DeviceType.tablet
+            ? 15.h
+            : 0,
+        bottom:
+        ScreenUtil().deviceType(context) ==
+            DeviceType.tablet
+            ? 150
+            : 100,
       ),
     );
   }
@@ -185,7 +195,7 @@ class CreateGroupScr extends StatelessWidget {
                   Text(
                     StrConst.groupApprovalDesc.tr,
                     style: Get.context!.textTheme.labelSmall?.copyWith(
-                      fontSize: 8,
+                      fontSize: 8.sp,
                       color: AppColors.subtitleColor,
                     ),
                   ),

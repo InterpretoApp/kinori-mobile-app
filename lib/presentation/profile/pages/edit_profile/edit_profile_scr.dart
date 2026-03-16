@@ -209,20 +209,25 @@ class EditProfileScr extends StatelessWidget {
                         );
                       },
                       prefixWidget:
-                          SvgIconComponent(
-                            icon: AppAssets.textDescriptionIcon,
-                            height: 18,
-                            width: 18,
-                            color: AppColors.svgIconColor,
-                          ).paddingOnly(
-                            left: 18.w,
-                            right: 10.w,
-                            bottom:
-                                ScreenUtil().deviceType(context) ==
-                                    DeviceType.tablet
-                                ? 150.h
-                                : 100.h,
-                          ),
+                      SvgIconComponent(
+                        icon: AppAssets.textDescriptionIcon,
+                        height: 18,
+                        width: 18,
+                        color: AppColors.svgIconColor,
+                      ).paddingOnly(
+                        left: 18.w,
+                        right: 10.w,
+                        top:
+                        ScreenUtil().deviceType(context) ==
+                            DeviceType.tablet
+                            ? 15.h
+                            : 0,
+                        bottom:
+                        ScreenUtil().deviceType(context) ==
+                            DeviceType.tablet
+                            ? 150
+                            : 100,
+                      ),
                     ),
 
                     20.h.verticalSpace,

@@ -18,6 +18,7 @@ import '../../../../core/services/init_service.dart';
 import '../../../../core/utils/logger.dart';
 import '../../../../data/models/user_interests_model.dart';
 import '../../../utils/custom_toast_and_loader_component.dart';
+import '../../../utils/date_picker_dialog.dart';
 import '../../../utils/toast_view.dart';
 
 class EditProfileCtrl extends GetxController {
@@ -48,8 +49,8 @@ class EditProfileCtrl extends GetxController {
       app.logout();
       return;
     }
-    await app.loadUserInterests();
     _prefillUserData();
+
 
   }
 
@@ -93,19 +94,23 @@ class EditProfileCtrl extends GetxController {
   }
 
   Future<void> selectDob() async {
-    final today = DateTime.now();
-    final maxDate = DateTime(today.year - 13, today.month, today.day);
+    final DateTime today = DateTime.now();
+    final DateTime maxDate = DateTime(today.year - 13, today.month, today.day);
 
-    final picked = await showDatePicker(
+    final DateTime? pickedDate = await showDialog<DateTime>(
       context: Get.context!,
-      initialDate: selectedDob.value ?? maxDate,
-      firstDate: DateTime(1900),
-      lastDate: maxDate,
+      builder: (context) {
+        return CommonDatePickerDialog(
+          initialDate: maxDate,
+          firstDate: DateTime(1900),
+          lastDate: maxDate,
+        );
+      },
     );
 
-    if (picked != null) {
-      selectedDob.value = picked;
-      dobCtrl.text = DateFormat('dd/MM/yyyy').format(picked);
+    if (pickedDate != null) {
+      selectedDob.value = pickedDate;
+      dobCtrl.text = DateFormat('dd/MM/yyyy').format(selectedDob.value!);
     }
   }
 

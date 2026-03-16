@@ -359,7 +359,7 @@ class OriginInfoCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         "$mutualCount ${StrConst.profileMutualConnectionsMore.tr}",
-                        style: context.textTheme.titleSmall?.copyWith(fontSize: 12),
+                        style: context.textTheme.titleSmall?.copyWith(fontSize: 12.sp),
                       ),
                     ),
                   ],

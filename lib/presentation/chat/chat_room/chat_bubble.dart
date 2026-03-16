@@ -6,6 +6,7 @@ import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/constants/url_const.dart';
 import 'package:flutter_kinori/presentation/utils/enums.dart';
 import 'package:flutter_kinori/presentation/utils/svg_icon_component.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 
@@ -157,7 +158,7 @@ class ChatBubble extends StatelessWidget {
                       child: Text(
                         StrConst.chatEdited.tr,
                         style: context.textTheme.labelSmall?.copyWith(
-                          fontSize: 8,
+                          fontSize: 8.sp,
                           color: isMe
                               ? AppColors.whiteColor.withValues(alpha: 0.7)
                               : AppColors.subtitleColor,
@@ -182,7 +183,7 @@ class ChatBubble extends StatelessWidget {
               Text(
                 time,
                 style: context.textTheme.labelSmall?.copyWith(
-                  fontSize: 8,
+                  fontSize: 8.sp,
                   color: AppColors.subtitleColor,
                 ),
               ),
@@ -213,7 +214,7 @@ class ChatBubble extends StatelessWidget {
                 Text(
                   StrConst.reported.tr,
                   style: context.textTheme.labelSmall?.copyWith(
-                    fontSize: 8,
+                    fontSize: 8.sp,
                     color: Colors.red.withValues(alpha: 0.8),
                     fontStyle: FontStyle.italic,
                   ),
@@ -224,7 +225,7 @@ class ChatBubble extends StatelessWidget {
           ),
         ),
       ],
-    );
+    ).paddingSymmetric(horizontal: 20);
   }
 
   Widget _buildStatusIcon() {

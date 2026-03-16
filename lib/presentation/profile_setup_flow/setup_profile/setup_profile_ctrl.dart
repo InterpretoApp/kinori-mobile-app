@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_kinori/core/constants/app_colors.dart';
 import 'package:flutter_kinori/core/services/init_service.dart';
 import 'package:flutter_kinori/data/models/user_interests_model.dart';
 import 'package:flutter_kinori/presentation/utils/toast_view.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:get/get_rx/src/rx_types/rx_types.dart';
@@ -16,6 +18,7 @@ import 'package:intl/intl.dart';
 import '../../../core/services/image_picker_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../utils/custom_toast_and_loader_component.dart';
+import '../../utils/date_picker_dialog.dart';
 
 class SetupProfileCtrl extends GetxController {
   final formKey = GlobalKey<FormState>();
@@ -100,27 +103,26 @@ class SetupProfileCtrl extends GetxController {
 
   Future<void> selectDob() async {
     final DateTime today = DateTime.now();
+    final DateTime maxDate = DateTime(today.year - 13, today.month, today.day);
 
-    /// Max allowed DOB → user must be at least 13 years old
-    final DateTime maxDate =
-    DateTime(today.year - 13, today.month, today.day);
-
-    final DateTime? pickedDate = await showDatePicker(
+    final DateTime? pickedDate = await showDialog<DateTime>(
       context: Get.context!,
-      initialDate: maxDate,
-      firstDate: DateTime(1900),
-      lastDate: maxDate,
-      helpText: 'Select Date of Birth',
+      builder: (context) {
+        return CommonDatePickerDialog(
+          initialDate: maxDate,
+          firstDate: DateTime(1900),
+          lastDate: maxDate,
+        );
+      },
     );
 
     if (pickedDate != null) {
       selectedDob.value = pickedDate;
-
-      /// Format: DD/MM/YYYY (change if needed)
-      dobCtrl.text =
-          DateFormat('dd/MM/yyyy').format(selectedDob.value!);
+      dobCtrl.text = DateFormat('dd/MM/yyyy').format(selectedDob.value!);
     }
   }
+
+
 
   Future<void> submitProfile() async {
 
@@ -179,3 +181,4 @@ class SetupProfileCtrl extends GetxController {
     }
   }
 }
+

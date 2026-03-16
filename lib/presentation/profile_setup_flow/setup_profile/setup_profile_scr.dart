@@ -77,17 +77,20 @@ class SetupProfileScr extends StatelessWidget {
                               if (imagePath.isNotEmpty) {
                                 return CircleAvatar(
                                   radius: 80.r,
-                                  backgroundColor: AppColors.primaryLight.withValues(alpha: 0.4),
+                                  backgroundColor: AppColors.primaryLight
+                                      .withValues(alpha: 0.4),
                                   backgroundImage: imagePath.startsWith('http')
                                       ? CachedNetworkImageProvider(imagePath)
-                                      : FileImage(File(imagePath)) as ImageProvider,
+                                      : FileImage(File(imagePath))
+                                            as ImageProvider,
                                 );
                               }
 
                               /// Placeholder
                               return CircleAvatar(
                                 radius: 80.r,
-                                backgroundColor: AppColors.primaryLight.withValues(alpha: 0.4),
+                                backgroundColor: AppColors.primaryLight
+                                    .withValues(alpha: 0.4),
                                 child: Image.asset(
                                   AppAssets.profilePlaceholderImg,
                                 ),
@@ -95,7 +98,7 @@ class SetupProfileScr extends StatelessWidget {
                             }),
                             // Camera icon overlay
                             Positioned(
-                              bottom: 10,
+                              bottom: 10.h,
                               right: 15,
                               child: Container(
                                 padding: const EdgeInsets.all(7),
@@ -107,7 +110,7 @@ class SetupProfileScr extends StatelessWidget {
                                 ),
                                 child: Icon(
                                   Icons.camera_alt,
-                                  size: 14,
+                                  size: 14.sp,
                                   color: AppColors.whiteColor,
                                 ),
                               ),
@@ -185,11 +188,16 @@ class SetupProfileScr extends StatelessWidget {
                           ).paddingOnly(
                             left: 18.w,
                             right: 10.w,
+                            top:
+                                ScreenUtil().deviceType(context) ==
+                                    DeviceType.tablet
+                                ? 15.h
+                                : 0,
                             bottom:
                                 ScreenUtil().deviceType(context) ==
                                     DeviceType.tablet
-                                ? 150.h
-                                : 100.h,
+                                ? 150
+                                : 100,
                           ),
                     ),
 
@@ -206,7 +214,7 @@ class SetupProfileScr extends StatelessWidget {
                     /// Interest Chips
                     Obx(() {
                       return Wrap(
-                        spacing: 8.w,
+                        spacing: 8,
                         runSpacing: 8.h,
                         children: app.userInterestsList.map((interest) {
                           return ProfileChip(

@@ -295,7 +295,7 @@ class _MultilineTextFieldComponentState
 
             isDense: true, // 🔥 reduces internal padding
 
-            prefix: widget.prefixWidget != null
+            prefixIcon: widget.prefixWidget != null
                 ? Padding(
               padding: const EdgeInsets.only(top: 12),
               child: widget.prefixWidget,

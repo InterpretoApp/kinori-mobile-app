@@ -81,6 +81,9 @@ class _AppThemes {
         borderSide: BorderSide(color: AppColors.dangerColor, width: 2.w),
       ),
     ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      constraints: BoxConstraints(maxWidth: double.infinity),
+    ),
     useMaterial3: true,
     visualDensity: VisualDensity.adaptivePlatformDensity,
   );

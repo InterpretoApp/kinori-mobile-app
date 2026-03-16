@@ -55,7 +55,7 @@ class ProfileChip extends StatelessWidget {
             child: Text(
               title,
               style: context.textTheme.titleSmall?.copyWith(
-                fontSize: 12,
+                fontSize: 12.sp,
                 color: AppColors.secondaryColor,
               ),
             ),
@@ -127,7 +127,7 @@ class MapChip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 12.sp,
                 fontWeight: FontWeight.w500,
                 color: isSelected
                     ? Get.isDarkMode
@@ -177,6 +177,7 @@ class OriginChip extends StatelessWidget {
       child: AnimatedContainer(
        // height: 26.h,
         duration: const Duration(milliseconds: 200),
+        alignment: Alignment.center,
         padding: EdgeInsets.only(
           top: 4.h,
           bottom: 4.h,

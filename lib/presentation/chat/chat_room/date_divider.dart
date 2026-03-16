@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_kinori/core/constants/app_colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 class ChatDateDivider extends StatelessWidget {
@@ -26,7 +27,7 @@ class ChatDateDivider extends StatelessWidget {
                 ? AppColors.warmColor.withValues(alpha: 0.8)
                 : AppColors.secondaryColor.withValues(alpha: 0.7),
             fontWeight: FontWeight.w500,
-            fontSize: 12,
+            fontSize: 12.sp,
           ),
         ),
       ),

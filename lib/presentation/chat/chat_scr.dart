@@ -69,6 +69,10 @@ class ChatScr extends StatelessWidget {
                     ? AppColors.whiteColor.withValues(alpha: 0.08)
                     : AppColors.whiteColor.withValues(alpha: 0.85),
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(width: 1, color: AppColors.primaryColor)
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none,
@@ -147,7 +151,7 @@ class ChatScr extends StatelessWidget {
                             leading: Stack(
                               children: [
                                 CircleAvatar(
-                                  radius: 25,
+                                  radius: 25.r,
                                   backgroundColor: AppColors.greyColor
                                       .withValues(alpha: 0.2),
                                   backgroundImage: chat.profileImage.isNotEmpty
@@ -187,7 +191,7 @@ class ChatScr extends StatelessWidget {
                             title: Text(
                               chat.displayName,
                               style: context.textTheme.headlineSmall?.copyWith(
-                                fontSize: 16,
+                                fontSize: 16.sp,
                               ),
                             ),
                             subtitle: Text(
@@ -196,7 +200,7 @@ class ChatScr extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: context.textTheme.titleSmall?.copyWith(
                                 color: AppColors.subtitleColor,
-                                fontSize: 12,
+                                fontSize: 12.sp,
                               ),
                             ),
                             trailing: Column(
@@ -229,7 +233,7 @@ class ChatScr extends StatelessWidget {
                                           ?.copyWith(
                                             color: Colors.white,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 10,
+                                            fontSize: 10.sp,
                                           ),
                                     ),
                                   ),

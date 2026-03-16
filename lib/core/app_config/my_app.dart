@@ -31,6 +31,19 @@ class MyApp extends StatelessWidget {
       initialRoute: AppRoutes.splashScr,
       fallbackLocale: localizationService.fallbackLocale,
       locale: localizationService.getCurrentLocale(),
+
+      builder: (context, child) {
+
+        final isTablet = MediaQuery.of(context).size.shortestSide >= 600;
+        double scale = isTablet ? 0.60 : 1.0;
+
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(scale),
+          ),
+          child: child!,
+        );
+      },
     );
   }
 }

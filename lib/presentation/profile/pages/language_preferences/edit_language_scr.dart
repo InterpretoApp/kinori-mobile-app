@@ -30,6 +30,7 @@ class EditLanguageScr extends StatelessWidget {
               /// Language Grid
               GridView.builder(
                 itemCount: c.languages.length,
+                physics: NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,

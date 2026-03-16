@@ -46,6 +46,7 @@ class LanguagePreferencesScr extends StatelessWidget {
               GridView.builder(
                 itemCount: c.languages.length,
                 shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   mainAxisSpacing: 12,

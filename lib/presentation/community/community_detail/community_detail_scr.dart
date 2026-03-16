@@ -107,7 +107,7 @@ class CommunityDetailScr extends StatelessWidget {
                             style: context.textTheme.titleMedium?.copyWith(
                               color: AppColors.whiteColor,
                               fontWeight: FontWeight.w600,
-                              fontSize: 20,
+                              fontSize: 20.sp,
                             ),
                           ),
                         ),
@@ -123,7 +123,7 @@ class CommunityDetailScr extends StatelessWidget {
                             Text(
                               StrConst.communityAboutThisGroup.tr,
                               style: context.textTheme.headlineMedium?.copyWith(
-                                fontSize: 18,
+                                fontSize: 18.sp,
                               ),
                             ),
                             10.h.verticalSpace,
@@ -141,7 +141,7 @@ class CommunityDetailScr extends StatelessWidget {
                                   ? StrConst.communityOwners.tr
                                   : StrConst.communityOwner.tr,
                               style: context.textTheme.headlineMedium?.copyWith(
-                                fontSize: 18,
+                                fontSize: 18.sp,
                               ),
                             ),
                             10.h.verticalSpace,
@@ -229,7 +229,7 @@ class CommunityDetailScr extends StatelessWidget {
                             Text(
                               '${StrConst.communityTotalMembers.tr} (${c.members.length})',
                               style: context.textTheme.headlineMedium?.copyWith(
-                                fontSize: 18,
+                                fontSize: 18.sp,
                               ),
                             ),
                             10.h.verticalSpace,
@@ -273,7 +273,7 @@ class CommunityDetailScr extends StatelessWidget {
                                           member.fullName,
                                           style: context
                                               .textTheme.headlineSmall
-                                              ?.copyWith(fontSize: 16),
+                                              ?.copyWith(fontSize: 16.sp),
                                         ),
                                       ),
                                     ],

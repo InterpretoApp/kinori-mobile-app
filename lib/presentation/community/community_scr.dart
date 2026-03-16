@@ -163,8 +163,8 @@ class CommunityCard extends StatelessWidget {
                 10.h.verticalSpace,
                 Row(
                   children: [
-                    Icon(Icons.group, size: 16, color: AppColors.svgIconColor),
-                    10.w.horizontalSpace,
+                    Icon(Icons.group, size: 16.r, color: AppColors.svgIconColor),
+                    10.horizontalSpace,
                     Text(
                       '${item.members} members',
                       style: context.textTheme.bodySmall,

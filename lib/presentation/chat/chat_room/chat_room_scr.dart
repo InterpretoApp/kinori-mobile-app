@@ -259,7 +259,7 @@ class ChatRoomScr extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
+                ).paddingOnly(left: 20, right: 20, top: 20),
                 SvgIconComponent(
                   icon: AppAssets.dividerFullIcon,
                   color: AppColors.dividerColor,
@@ -490,6 +490,7 @@ class ChatRoomScr extends StatelessWidget {
                             SendButton(onTap: c.sendMessage),
                           ],
                         ),
+                        8.h.verticalSpace,
                         Obx(() {
                           if (c.isEmojiPickerVisible.value) {
                             return c.buildEmojiPicker();
@@ -501,7 +502,7 @@ class ChatRoomScr extends StatelessWidget {
                   );
                 }),
               ],
-            ).paddingSymmetric(horizontal: 20.w, vertical: 20.h),
+            ),
           ),
         ),
       ),
@@ -593,7 +594,7 @@ class BlockedUserBanner extends StatelessWidget {
     final height = MediaQuery.of(context).size.height;
 
     return Container(
-      margin: EdgeInsets.only(top: height * 0.01),
+      margin: EdgeInsets.only(top: height * 0.01, left: 20, right: 20, bottom: 20),
       padding: EdgeInsets.all(width * 0.04),
       decoration: BoxDecoration(
         color: Get.isDarkMode
@@ -770,7 +771,7 @@ class RequestBanner extends StatelessWidget {
     final height = MediaQuery.of(context).size.height;
 
     return Container(
-      margin: EdgeInsets.only(bottom: height * 0.02, top: height * 0.01),
+      margin: EdgeInsets.only(bottom: height * 0.02, top: height * 0.01, left: 20, right: 20),
       padding: EdgeInsets.all(width * 0.04),
       decoration: BoxDecoration(
         color: Get.isDarkMode
@@ -1202,6 +1203,7 @@ class ChatSuggestionChips extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: suggestions.length,
+        padding: EdgeInsets.symmetric(horizontal: 20),
         separatorBuilder: (_, __) => 8.w.horizontalSpace,
         itemBuilder: (context, index) {
           return InkWell(
@@ -1237,6 +1239,7 @@ class ChatInputBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 45.h,
+      margin: EdgeInsets.only(left: 20),
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
         color: AppColors.primaryColor.withValues(alpha: 0.15),
@@ -1305,6 +1308,7 @@ class SendButton extends StatelessWidget {
       child: Container(
         width: 45.w,
         height: 45.h,
+        margin: EdgeInsets.only(right: 20),
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.primaryColor.withValues(alpha: 0.15),
@@ -1330,7 +1334,7 @@ class RejectedRequestBanner extends StatelessWidget {
     final height = MediaQuery.of(context).size.height;
 
     return Container(
-      margin: EdgeInsets.only(top: height * 0.01),
+      margin: EdgeInsets.only(top: height * 0.01, bottom: 20, left: 20, right: 20),
       padding: EdgeInsets.symmetric(
         horizontal: width * 0.05,
         vertical: height * 0.022,

@@ -205,7 +205,7 @@ class LocationInfoCard extends StatelessWidget {
               Container(
                 // width: 32.w,
                 // height: 32.h,
-                padding: EdgeInsets.all(10),
+                padding: EdgeInsets.all(10.r),
                 margin: EdgeInsets.only(right: 8.w),
                 decoration: BoxDecoration(
                   color: AppColors.primaryColor.withValues(alpha: 0.1),
@@ -213,7 +213,7 @@ class LocationInfoCard extends StatelessWidget {
                 ),
                 child: SvgIconComponent(icon: AppAssets.locationMarkerIcon, color: AppColors.primaryColor),
               ),
-              5.w.horizontalSpace,
+              5.horizontalSpace,
               Expanded(
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),

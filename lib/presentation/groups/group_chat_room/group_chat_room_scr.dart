@@ -116,11 +116,11 @@ class GroupChatRoomScr extends StatelessWidget {
                     ],
                   ),
                 ],
-              ),
+              ).paddingOnly(top: 20, left: 20, right: 20),
               SvgIconComponent(
                 icon: AppAssets.dividerFullIcon,
                 color: AppColors.dividerColor,
-              ),
+              ).paddingSymmetric(horizontal: 20),
               Expanded(
                 child: Obx(() {
                   if (c.isLoading.value && c.messages.isEmpty) {
@@ -297,7 +297,7 @@ class GroupChatRoomScr extends StatelessWidget {
                 ],
               ),
             ],
-          ).paddingSymmetric(horizontal: 20.w, vertical: 20.h),
+          ),
         ),
       ),
     );
@@ -623,6 +623,7 @@ class ChatSuggestionChips extends StatelessWidget {
       height: 26.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 20),
         itemCount: suggestions.length,
         separatorBuilder: (_, __) => 8.w.horizontalSpace,
         itemBuilder: (context, index) {
@@ -660,6 +661,7 @@ class ChatInputBar extends StatelessWidget {
     return Container(
       height: 45.h,
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+      margin: EdgeInsets.only(left: 20, bottom: 20),
       decoration: BoxDecoration(
         color: AppColors.primaryColor.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(10),
@@ -734,6 +736,7 @@ class SendButton extends StatelessWidget {
         width: 45.w,
         height: 45.h,
         padding: EdgeInsets.all(12),
+        margin: EdgeInsets.only(right: 20, bottom: 20),
         decoration: BoxDecoration(
           color: AppColors.primaryColor.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(10),

@@ -23,7 +23,6 @@ import '../utils/svg_icon_component.dart';
 import 'home_ctrl.dart';
 import 'notification/notification_ctrl.dart';
 
-
 class HomeScr extends StatelessWidget {
   HomeScr({super.key});
 
@@ -138,7 +137,7 @@ class TopBar extends StatelessWidget {
                                           .toString(),
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 10,
+                                  fontSize: 10.sp,
                                   fontWeight: FontWeight.bold,
                                   height: 1,
                                 ),
@@ -261,7 +260,7 @@ class ViewTabs extends StatelessWidget {
                         child: Text(
                           StrConst.homeListView.tr,
                           style: context.textTheme.headlineMedium?.copyWith(
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             fontWeight: isListView
                                 ? FontWeight.w600
                                 : FontWeight.w400,
@@ -285,7 +284,7 @@ class ViewTabs extends StatelessWidget {
                         child: Text(
                           StrConst.homeMapView.tr,
                           style: context.textTheme.headlineMedium?.copyWith(
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             fontWeight: c.viewType.value == 1
                                 ? FontWeight.w600
                                 : FontWeight.w400,
@@ -327,7 +326,8 @@ class ListViewContent extends StatelessWidget {
       }
 
       // ── No more users empty state (after last card is swiped away) ──
-      if (c.noMoreUsers.value || (c.feedUsers.isEmpty && !c.hasMoreUsers.value)) {
+      if (c.noMoreUsers.value ||
+          (c.feedUsers.isEmpty && !c.hasMoreUsers.value)) {
         return Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -655,7 +655,7 @@ class _SwipeActionButtons extends StatelessWidget {
               child: Container(
                 height: 48.h,
                 width: 45.w,
-                padding: EdgeInsets.all(15),
+                padding: EdgeInsets.all(15.r),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.primaryColor),
@@ -674,7 +674,8 @@ class _SwipeActionButtons extends StatelessWidget {
                     : SvgIconComponent(
                         icon: AppAssets.closeIcon,
                         height: 15.h,
-                  width: 15.w,color: AppColors.primaryColor,
+                        width: 15.w,
+                        color: AppColors.primaryColor,
                       ),
               ),
             ),
@@ -725,7 +726,7 @@ class _ActionButtonsMap extends StatelessWidget {
               child: Container(
                 height: 48.h,
                 width: 45.w,
-                padding: EdgeInsets.all(15),
+                padding: EdgeInsets.all(15.r),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.primaryColor),
@@ -1073,7 +1074,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     ),
                     InkWell(
                       onTap: () => Get.back(),
-                      child: Icon(Icons.close, color: AppColors.greyColor),
+                      child: Icon(Icons.close, size: 20.r, color: AppColors.greyColor),
                     ),
                   ],
                 ),
@@ -1112,8 +1113,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         child: Row(
                           children: [
                             Container(
-                              height: 16,
-                              width: 16,
+                              height: 16.h,
+                              width: 16.w,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(2),
                                 border: Border.all(
@@ -1127,9 +1128,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                                     : Colors.transparent,
                               ),
                               child: isSelected
-                                  ? const Icon(
+                                  ?  Icon(
                                       Icons.check,
-                                      size: 14,
+                                      size: 14.r,
                                       color: Colors.white,
                                     )
                                   : null,
@@ -1154,7 +1155,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       Text(
                         '${minRadius.toInt()}–${maxRadius.toInt()} km',
                         style: context.textTheme.titleSmall?.copyWith(
-                          fontSize: 10,
+                          fontSize: 10.sp,
                         ),
                       ),
                     ],

@@ -281,7 +281,7 @@ class GroupChatBubble extends StatelessWidget {
           ),
         ),
       ],
-    );
+    ).paddingSymmetric(horizontal: 20);
   }
 
   Widget _buildStatusIcon() {
