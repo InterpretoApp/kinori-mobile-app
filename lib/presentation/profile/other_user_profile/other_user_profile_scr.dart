@@ -49,7 +49,7 @@ class OtherUserProfileScr extends StatelessWidget {
                   child: Text(
                     user.fName,
                     style: context.textTheme.headlineLarge?.copyWith(
-                      fontSize: 20,
+                      fontSize: 20.sp,
                     ),
                   ),
                 ),

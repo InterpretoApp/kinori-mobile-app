@@ -141,7 +141,22 @@ class CreateGroupScr extends StatelessWidget {
   }
 
   Widget _buildDescriptionField(BuildContext context) {
-    return TextFieldComponent(
+    return MultilineTextFieldComponent(
+      controller: c.descriptionCtrl,
+      currentFocus: c.descriptionFocusNode,
+      labelText: StrConst.groupDescriptionLabel.tr,
+      hintText: StrConst.groupDescriptionHint.tr,
+      maxLines: 7,
+      maxLength: 300,
+      validator: (value) => Validator.required(value, fieldName: 'Description'),
+      prefixWidget: SvgIconComponent(
+        icon: AppAssets.textDescriptionIcon,
+        height: 18,
+        width: 18,
+        color: AppColors.svgIconColor,
+      ),
+    );
+      /*TextFieldComponent(
       c.descriptionCtrl,
       labelText: StrConst.groupDescriptionLabel.tr,
       hintText: StrConst.groupDescriptionHint.tr,
@@ -170,7 +185,7 @@ class CreateGroupScr extends StatelessWidget {
             ? 150
             : 100,
       ),
-    );
+    );*/
   }
 
   Widget _buildApprovalToggle() {
@@ -195,7 +210,7 @@ class CreateGroupScr extends StatelessWidget {
                   Text(
                     StrConst.groupApprovalDesc.tr,
                     style: Get.context!.textTheme.labelSmall?.copyWith(
-                      fontSize: 8.sp,
+                      fontSize: 10.sp,
                       color: AppColors.subtitleColor,
                     ),
                   ),

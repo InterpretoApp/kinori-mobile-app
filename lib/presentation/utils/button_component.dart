@@ -271,7 +271,7 @@ class CommonBackButton extends StatelessWidget {
       onTap: onPressed ?? Get.back,
       child: Container(
         height: size ?? 30.h,
-        width: size ?? 30.w,
+        width: size ?? 30.h,
         decoration: BoxDecoration(
           color: backgroundColor?? (Get.isDarkMode
               ? AppColors.warmColor.withValues(alpha: 0.1)

@@ -276,66 +276,85 @@ class _MultilineTextFieldComponentState
           8.h.verticalSpace,
         ],
 
-        TextFormField(
-          controller: widget.controller,
-          focusNode: widget.currentFocus,
-          maxLines: widget.maxLines,
-          maxLength: widget.maxLength,
-          cursorColor: AppColors.secondaryColor,
-          validator: widget.validator,
-          onTap: widget.onTap,
-          textAlignVertical: TextAlignVertical.top, // 🔥 IMPORTANT
-          style: widget.textStyle ??
-              context.textTheme.labelMedium
-                  ?.copyWith(fontWeight: FontWeight.w400),
-          decoration: InputDecoration(
-            counterText: '',
-            filled: true,
-            fillColor: AppColors.transparentColor,
+        Stack(
+          children: [
+            TextFormField(
+              controller: widget.controller,
+              focusNode: widget.currentFocus,
+              maxLines: widget.maxLines,
+              maxLength: widget.maxLength,
+              cursorColor: AppColors.secondaryColor,
+              validator: widget.validator,
+              onTap: widget.onTap,
+              textAlignVertical: TextAlignVertical.top,
+              keyboardType: TextInputType.multiline,
+              style: widget.textStyle ??
+                  context.textTheme.labelMedium
+                      ?.copyWith(fontWeight: FontWeight.w400),
+              decoration: InputDecoration(
+                counterText: '',
+                filled: true,
+                fillColor: AppColors.transparentColor,
 
-            isDense: true, // 🔥 reduces internal padding
+                isDense: true,
 
-            prefixIcon: widget.prefixWidget != null
-                ? Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: widget.prefixWidget,
-            )
-                : null,
+                //prefix: widget.prefixWidget,
 
-            prefixIconConstraints: const BoxConstraints(
-              minHeight: 0,
-              minWidth: 40,
-            ),
+                // prefixIconConstraints: const BoxConstraints(
+                //   minHeight: 0,
+                //   minWidth: 40,
+                // ),
 
-            contentPadding: const EdgeInsets.only(
-             // top: 15,
-              bottom: 15,
-              right: 15,
-            ),
+                // contentPadding: const EdgeInsets.only(
+                //  // top: 15,
+                //   bottom: 15,
+                //   right: 15,
+                // ),
 
-            hintText: widget.hintText,
-            hintStyle: context.textTheme.labelMedium?.copyWith(
-              color: AppColors.hintColor,
-              fontWeight: FontWeight.w400,
-            ),
+                hintText: widget.hintText,
+                hintStyle: context.textTheme.labelMedium?.copyWith(
+                  color: AppColors.hintColor,
+                  fontWeight: FontWeight.w400,
+                ),
 
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: AppColors.borderColor, width: 0.5),
-              borderRadius: BorderRadius.circular(12),
+                contentPadding: EdgeInsets.only(
+                  top: ScreenUtil().deviceType(context) ==
+                      DeviceType.tablet
+                      ? 12.h: 13.h,
+                  bottom: 14.h,
+                  right: 14.w,
+                  left: ScreenUtil().deviceType(context) ==
+                      DeviceType.tablet
+                      ? 40.w: 47.w,
+                ),
+
+              //  alignLabelWithHint: true, // ← important for multiline + label
+
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: AppColors.borderColor, width: 0.5),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: AppColors.primaryColor, width: 0.5),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: AppColors.dangerColor, width: 0.5),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: AppColors.dangerColor, width: 0.5),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: AppColors.primaryColor, width: 0.5),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: AppColors.dangerColor, width: 0.5),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: AppColors.dangerColor, width: 0.5),
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
+            if (widget.prefixWidget != null)
+              Positioned(
+                top: 12.h,
+                left: 20.w,
+                child: widget.prefixWidget!,
+              ),
+          ],
         ),
       ],
     );

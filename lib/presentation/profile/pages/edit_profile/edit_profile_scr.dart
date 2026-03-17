@@ -171,7 +171,7 @@ class EditProfileScr extends StatelessWidget {
                     15.h.verticalSpace,
 
                     /// Short Intro
- /*                   MultilineTextFieldComponent(
+                    MultilineTextFieldComponent(
                       controller: c.introCtrl,
                       currentFocus: c.introFocusNode,
                       labelText: StrConst.shortIntroLabel.tr,
@@ -184,17 +184,14 @@ class EditProfileScr extends StatelessWidget {
                           fieldName: 'Short introduction',
                         );
                       },
-                      prefixWidget: Padding(
-                        padding: EdgeInsets.only(left: 18.w, right: 10.w),
-                        child: SvgIconComponent(
-                          icon: AppAssets.textDescriptionIcon,
-                          height: 18,
-                          width: 18,
-                          color: AppColors.svgIconColor,
-                        ),
+                      prefixWidget: SvgIconComponent(
+                        icon: AppAssets.textDescriptionIcon,
+                        height: 18,
+                        width: 18,
+                        color: AppColors.svgIconColor,
                       ),
-                    ),*/
-                    TextFieldComponent(
+                    ),
+                    /*TextFieldComponent(
                       c.introCtrl,
                       labelText: StrConst.shortIntroLabel.tr,
                       hintText: StrConst.shortIntroHint.tr,
@@ -228,7 +225,7 @@ class EditProfileScr extends StatelessWidget {
                             ? 150
                             : 100,
                       ),
-                    ),
+                    ),*/
 
                     20.h.verticalSpace,
 

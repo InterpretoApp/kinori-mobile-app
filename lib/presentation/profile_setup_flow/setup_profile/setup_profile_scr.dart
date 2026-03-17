@@ -165,7 +165,28 @@ class SetupProfileScr extends StatelessWidget {
                     15.h.verticalSpace,
 
                     /// Short Intro
-                    TextFieldComponent(
+                    MultilineTextFieldComponent(
+                      controller: c.introCtrl,
+                      currentFocus: c.introFocusNode,
+                      labelText: StrConst.shortIntroLabel.tr,
+                      hintText: StrConst.shortIntroHint.tr,
+                      maxLines: 7,
+                      maxLength: 300,
+                      validator: (value) {
+                        return Validator.required(
+                          value,
+                          fieldName: 'Short introduction',
+                        );
+                      },
+                      prefixWidget: SvgIconComponent(
+                        icon: AppAssets.textDescriptionIcon,
+                        height: 18,
+                        width: 18,
+                        color: AppColors.svgIconColor,
+                      ),
+                    ),
+
+                    /*TextFieldComponent(
                       c.introCtrl,
                       labelText: StrConst.shortIntroLabel.tr,
                       hintText: StrConst.shortIntroHint.tr,
@@ -199,8 +220,7 @@ class SetupProfileScr extends StatelessWidget {
                                 ? 150
                                 : 100,
                           ),
-                    ),
-
+                    ),*/
                     20.h.verticalSpace,
 
                     /// Interests

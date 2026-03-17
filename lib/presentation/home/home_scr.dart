@@ -1114,7 +1114,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                           children: [
                             Container(
                               height: 16.h,
-                              width: 16.w,
+                              width: 16.h,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(2),
                                 border: Border.all(
@@ -1130,7 +1130,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                               child: isSelected
                                   ?  Icon(
                                       Icons.check,
-                                      size: 14.r,
+                                      size: 14,
                                       color: Colors.white,
                                     )
                                   : null,

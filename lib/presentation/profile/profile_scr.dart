@@ -69,7 +69,9 @@ class ProfileScr extends StatelessWidget {
                   grewUpIn: app.userModel().hometownCity,
                   movedTo: app.userModel().currentCity,
                   mutualCount: app.userModel().mutualConnections.length,
-                  avatarImages: app.userModel().mutualConnections
+                  avatarImages: app
+                      .userModel()
+                      .mutualConnections
                       .take(3)
                       .map((conn) => conn.profileImageUrl)
                       .toList(),
@@ -165,15 +167,22 @@ class ProfileScr extends StatelessWidget {
                       icon: AppAssets.privacyPolicyIcon,
                       title: StrConst.profilePrivacyPolicy.tr,
                       onTap: () {
-                        Get.toNamed(AppRoutes.privacyPolicyScr, arguments: 'privacy-policy');
-                        },
+                        Get.toNamed(
+                          AppRoutes.privacyPolicyScr,
+                          arguments: 'privacy-policy',
+                        );
+                      },
                     ),
                     ProfileDivider(),
                     ProfileMenuItem(
                       icon: AppAssets.termsAndConditionsIcon,
                       title: StrConst.profileTermsConditions.tr,
                       onTap: () {
-                        Get.toNamed(AppRoutes.termsOfServicesScr, arguments: 'terms-conditions');                      },
+                        Get.toNamed(
+                          AppRoutes.termsOfServicesScr,
+                          arguments: 'terms-conditions',
+                        );
+                      },
                     ),
                     8.h.verticalSpace,
                   ],
@@ -234,12 +243,12 @@ class ProfileAvatar extends StatelessWidget {
               );
             }),
           ),
-          if(app.userModel().isVerified == 1)
-          Positioned(
-            bottom: 6,
-            right: 8,
-            child: SvgIconComponent(icon: AppAssets.profileVerifiedLogoIcon),
-          ),
+          if (app.userModel().isVerified == 1)
+            Positioned(
+              bottom: 6,
+              right: 8,
+              child: SvgIconComponent(icon: AppAssets.profileVerifiedLogoIcon),
+            ),
         ],
       ),
     );
@@ -321,7 +330,11 @@ class OriginInfoCard extends StatelessWidget {
           /// Origin Text
           RichText(
             text: TextSpan(
-              style: context.textTheme.titleSmall?.copyWith(fontSize: 12.sp),
+              style: context.textTheme.titleSmall?.copyWith(
+                fontSize: ScreenUtil().deviceType(context) == DeviceType.tablet
+                    ? 8.sp
+                    : 12.sp,
+              ),
               children: [
                 TextSpan(text: "${StrConst.profileBornIn.tr}: "),
                 TextSpan(text: bornIn),
@@ -336,39 +349,39 @@ class OriginInfoCard extends StatelessWidget {
           ),
 
           /// Mutual Connection Title
-          if(mutualCount > 0)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              10.h.verticalSpace,
-              Text(
-                StrConst.profileMutualConnectionsTitle.tr,
-                style: context.textTheme.headlineSmall,
-              ),
-              5.h.verticalSpace,
-
-              /// Mutual Avatars + Text
-              GestureDetector(
-                onTap: () {
-                  // TODO: Open bottom sheet to show user list
-                },
-                child: Row(
-                  children: [
-                    MutualAvatarStack(images: avatarImages),
-                    5.w.horizontalSpace,
-                    Expanded(
-                      child: Text(
-                        "$mutualCount ${StrConst.profileMutualConnectionsMore.tr}",
-                        style: context.textTheme.titleSmall?.copyWith(fontSize: 12.sp),
-                      ),
-                    ),
-                  ],
+          if (mutualCount > 0)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                10.h.verticalSpace,
+                Text(
+                  StrConst.profileMutualConnectionsTitle.tr,
+                  style: context.textTheme.headlineSmall,
                 ),
-              ),
-            ],
-          ),
+                5.h.verticalSpace,
 
-
+                /// Mutual Avatars + Text
+                GestureDetector(
+                  onTap: () {
+                    // TODO: Open bottom sheet to show user list
+                  },
+                  child: Row(
+                    children: [
+                      MutualAvatarStack(images: avatarImages),
+                      5.w.horizontalSpace,
+                      Expanded(
+                        child: Text(
+                          "$mutualCount ${StrConst.profileMutualConnectionsMore.tr}",
+                          style: context.textTheme.titleSmall?.copyWith(
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );

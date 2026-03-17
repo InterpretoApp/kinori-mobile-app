@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 
@@ -53,6 +54,13 @@ class CommonDatePickerDialogState extends State<CommonDatePickerDialog> {
             //       .titleLarge
             //       ?.copyWith(fontWeight: FontWeight.bold),
             // ),
+            Text(
+              DateFormat('EEE, MMM d').format(_selectedDate),
+              style: TextStyle(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 15),
 
             // Calendar
