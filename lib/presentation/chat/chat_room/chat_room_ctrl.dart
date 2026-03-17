@@ -428,9 +428,24 @@ class ChatRoomCtrl extends GetxController {
   }
 
   void _setupScrollListener() {
+    try {
+      scrollController.addListener(() {
+        if (scrollController.hasClients &&
+            scrollController.position.pixels >=
+                scrollController.position.maxScrollExtent - 200) {
+          if (!isLoading.value && hasMoreMessages.value) {
+            fetchChatMessages(isPagination: true);
+          }
+        }
+      });
+    } catch (e) {
+      logger.e('Error setting up scroll listener: $e');
+    }
+  }
+
+  /*void _setupScrollListener() {
     scrollController.addListener(() {
-      if (scrollController.position.pixels >=
-          scrollController.position.maxScrollExtent - 200) {
+      if (scrollController.position.pixels <= 200) {
         if (!isLoading.value && hasMoreMessages.value) {
           fetchChatMessages(isPagination: true);
         }
@@ -443,7 +458,7 @@ class ChatRoomCtrl extends GetxController {
         }
       }
     });
-  }
+  }*/
 
   void _setupSocketListener() {
     ever(connectSocket.socketData, (data) {

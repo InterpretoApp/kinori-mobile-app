@@ -287,7 +287,7 @@ class GroupChatRoomScr extends StatelessWidget {
                     ],
                   ),
                   if(c.chat.memberStatus!=1)
-                  Text(StrConst.joinGroupToSendMessage.tr, style: context.textTheme.bodyMedium),
+                  Text(StrConst.joinGroupToSendMessage.tr, style: context.textTheme.bodyMedium).paddingAll(20),
                   Obx(() {
                     if (c.isEmojiPickerVisible.value) {
                       return c.buildEmojiPicker();
