@@ -39,8 +39,8 @@ class SplashScr extends StatelessWidget {
             },
             child: Image.asset(
               Get.isDarkMode
-                  ? AppAssets.splashLogoDarkImg
-                  : AppAssets.splashLogoLightImg,
+                  ? AppAssets.appNameLogoDarkImg
+                  : AppAssets.appNameLogoImg,
               height: 100.h,
               width: 260.w,
               fit: BoxFit.contain,
