@@ -320,6 +320,10 @@ class English {
     StrConst.profileLogoutTitle: "Do you want to Log Out?",
     StrConst.profileLogoutSubtitle: "Are you sure you want to log out",
     StrConst.profileInterestsLabel: "Interests",
+    StrConst.profileDeleteAccount: "Delete Account",
+    StrConst.profileDeleteAccountTitle: "Delete Account?",
+    StrConst.profileDeleteAccountSubtitle: "Are you sure you want to delete your account permanently?",
+
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Change Password",
@@ -364,7 +368,7 @@ class English {
     StrConst.successProfileUpdate: "Profile Updated Successfully",
     StrConst.successChangePassword: "Password Changed Successfully",
     StrConst.successAddress: "Address updated successfully",
-
+    StrConst.successDeleteAccount: "Account Deleted Successfully",
 
 
 

@@ -319,6 +319,9 @@ class Hindi {
     StrConst.profileLogoutTitle: "क्या आप लॉग आउट करना चाहते हैं?",
     StrConst.profileLogoutSubtitle: "क्या आप वाकई लॉग आउट करना चाहते हैं",
     StrConst.profileInterestsLabel: "रुचियाँ",
+    StrConst.profileDeleteAccount: "खाता हटाएं",
+    StrConst.profileDeleteAccountTitle: "खाता हटाएं?",
+    StrConst.profileDeleteAccountSubtitle: "क्या आप वाकई अपना खाता स्थायी रूप से हटाना चाहते हैं?",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "पासवर्ड बदलें",
@@ -363,6 +366,7 @@ class Hindi {
     StrConst.successProfileUpdate: "प्रोफ़ाइल सफलतापूर्वक अपडेट की गई",
     StrConst.successChangePassword: "पासवर्ड सफलतापूर्वक बदला गया",
     StrConst.successAddress: "पता सफलतापूर्वक अपडेट किया गया",
+    StrConst.successDeleteAccount: "खाता सफलतापूर्वक हटाया गया",
 
 
 

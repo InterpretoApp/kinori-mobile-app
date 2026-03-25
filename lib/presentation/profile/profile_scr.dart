@@ -208,6 +208,21 @@ class ProfileScr extends StatelessWidget {
                   },
                 ),
               ),
+              15.h.verticalSpace,
+              GestureDetector(
+                onTap: (){
+                  DeleteAccountDialog.show();
+                },
+                child: Align(
+                  alignment: Alignment.center,
+                  child: Text(
+                    StrConst.profileDeleteAccount.tr,
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: Colors.redAccent,
+                    ),
+                  ),
+                ),
+              ),
 
               20.h.verticalSpace,
             ],
@@ -542,6 +557,77 @@ class LogoutDialog extends StatelessWidget {
                       loadingWidget: LottieLoader(isPrimary: true),
                       asyncFunction: () async {
                         await app.logout();
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ).paddingAll(20),
+    );
+  }
+}
+
+class DeleteAccountDialog extends StatelessWidget {
+  const DeleteAccountDialog({super.key});
+
+  static Future<void> show() {
+    return Get.dialog(const DeleteAccountDialog());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ProfileCtrl c = Get.find<ProfileCtrl>();
+
+    return Dialog(
+      backgroundColor: AppColors.dialogBgColor,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.delete_forever, color: Colors.red, size: 45),
+          10.h.verticalSpace,
+
+          Text(
+            StrConst.profileDeleteAccountTitle.tr,
+            textAlign: TextAlign.center,
+            style: context.textTheme.headlineMedium,
+          ),
+
+          5.h.verticalSpace,
+
+          Text(
+            StrConst.profileDeleteAccountSubtitle.tr,
+            textAlign: TextAlign.center,
+            style: context.textTheme.bodyMedium,
+          ),
+
+          20.h.verticalSpace,
+
+          Row(
+            children: [
+              Expanded(
+                child: OutlineButtonComponent(
+                  btnText: StrConst.cancel.tr,
+                  borderColor: Colors.redAccent,
+                  onBtnPressed: () {
+                    Get.back();
+                  },
+                ),
+              ),
+              6.w.horizontalSpace,
+              Expanded(
+                child: ButtonComponent(
+                  StrConst.delete.tr,
+                  btnColor: Colors.redAccent,
+                  onBtnPressed: () {
+                    Get.showOverlay(
+                      loadingWidget: LottieLoader(isPrimary: true),
+                      asyncFunction: () async {
+                        await app.deleteAccount();
                       },
                     );
                   },

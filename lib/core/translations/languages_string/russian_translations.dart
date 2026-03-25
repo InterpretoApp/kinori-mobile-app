@@ -313,6 +313,9 @@ class Russian {
     StrConst.profileLogoutTitle: "Вы хотите выйти?",
     StrConst.profileLogoutSubtitle: "Вы уверены, что хотите выйти",
     StrConst.profileInterestsLabel: "Интерес",
+    StrConst.profileDeleteAccount: "Удалить аккаунт",
+    StrConst.profileDeleteAccountTitle: "Удалить аккаунт?",
+    StrConst.profileDeleteAccountSubtitle: "Вы уверены, что хотите навсегда удалить свой аккаунт?",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Сменить пароль",
@@ -356,5 +359,7 @@ class Russian {
     StrConst.successProfileUpdate: "Профиль успешно обновлен",
     StrConst.successChangePassword: "Пароль успешно изменен",
     StrConst.successAddress: "Адрес успешно обновлен",
+    StrConst.successDeleteAccount: "Аккаунт успешно удален",
+
   };
 }

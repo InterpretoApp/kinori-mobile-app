@@ -313,6 +313,9 @@ class Italian {
     StrConst.profileLogoutTitle: "Vuoi Uscire?",
     StrConst.profileLogoutSubtitle: "Sei sicuro di voler uscire",
     StrConst.profileInterestsLabel: "Interessi",
+    StrConst.profileDeleteAccount: "Elimina account",
+    StrConst.profileDeleteAccountTitle: "Eliminare l'account?",
+    StrConst.profileDeleteAccountSubtitle: "Sei sicuro di voler eliminare definitivamente il tuo account?",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Cambia Password",
@@ -355,5 +358,7 @@ class Italian {
     StrConst.successProfileUpdate: "Profilo Aggiornato con Successo",
     StrConst.successChangePassword: "Password Cambiata con Successo",
     StrConst.successAddress: "Indirizzo aggiornato con successo",
+    StrConst.successDeleteAccount: "Account eliminato con successo",
+
   };
 }

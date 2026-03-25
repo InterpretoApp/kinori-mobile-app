@@ -320,6 +320,9 @@ class Bengali {
     StrConst.profileLogoutTitle: "আপনি কি লগ আউট করতে চান?",
     StrConst.profileLogoutSubtitle: "আপনি কি নিশ্চিত যে আপনি লগ আউট করতে চান",
     StrConst.profileInterestsLabel: "সুদ",
+    StrConst.profileDeleteAccount: "অ্যাকাউন্ট মুছুন",
+    StrConst.profileDeleteAccountTitle: "অ্যাকাউন্ট মুছবেন?",
+    StrConst.profileDeleteAccountSubtitle: "আপনি কি নিশ্চিত যে আপনি আপনার অ্যাকাউন্ট স্থায়ীভাবে মুছতে চান?",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "পাসওয়ার্ড পরিবর্তন করুন",
@@ -364,6 +367,7 @@ class Bengali {
     StrConst.successProfileUpdate: "প্রোফাইল সফলভাবে আপডেট হয়েছে",
     StrConst.successChangePassword: "পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে",
     StrConst.successAddress: "ঠিকানা সফলভাবে আপডেট হয়েছে",
+    StrConst.successDeleteAccount: "অ্যাকাউন্ট সফলভাবে মুছে ফেলা হয়েছে",
 
 
 

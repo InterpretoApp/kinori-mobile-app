@@ -297,6 +297,9 @@ class German {
     StrConst.profileLogoutTitle: "Möchten Sie sich abmelden?",
     StrConst.profileLogoutSubtitle: "Sind Sie sicher, dass Sie sich abmelden möchten",
     StrConst.profileInterestsLabel: "Interesse",
+    StrConst.profileDeleteAccount: "Konto löschen",
+    StrConst.profileDeleteAccountTitle: "Konto löschen?",
+    StrConst.profileDeleteAccountSubtitle: "Sind Sie sicher, dass Sie Ihr Konto dauerhaft löschen möchten?",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "Passwort ändern",
@@ -339,6 +342,7 @@ class German {
     StrConst.successProfileUpdate: "Profil erfolgreich aktualisiert",
     StrConst.successChangePassword: "Passwort erfolgreich geändert",
     StrConst.successAddress: "Adresse erfolgreich aktualisiert",
+    StrConst.successDeleteAccount: "Konto erfolgreich gelöscht",
 
   };
 }

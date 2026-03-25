@@ -322,6 +322,9 @@ class Urdu {
     StrConst.profileLogoutTitle: "کیا آپ لاگ آؤٹ کرنا چاہتے ہیں؟",
     StrConst.profileLogoutSubtitle: "کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں",
     StrConst.profileInterestsLabel: "دلچسپی",
+    StrConst.profileDeleteAccount: "اکاؤنٹ حذف کریں",
+    StrConst.profileDeleteAccountTitle: "اکاؤنٹ حذف کریں؟",
+    StrConst.profileDeleteAccountSubtitle: "کیا آپ واقعی اپنا اکاؤنٹ مستقل طور پر حذف کرنا چاہتے ہیں؟",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "پاس ورڈ تبدیل کریں",
@@ -365,5 +368,7 @@ class Urdu {
     StrConst.successProfileUpdate: "پروفائل کامیابی سے اپ ڈیٹ ہو گئی",
     StrConst.successChangePassword: "پاس ورڈ کامیابی سے تبدیل ہو گیا",
     StrConst.successAddress: "پتہ کامیابی سے اپ ڈیٹ ہو گیا",
+    StrConst.successDeleteAccount: "اکاؤنٹ کامیابی سے حذف ہو گیا",
+
   };
 }

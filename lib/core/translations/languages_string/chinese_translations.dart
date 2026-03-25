@@ -314,6 +314,9 @@ class Chinese {
     StrConst.profileLogoutTitle: "您要退出登录吗？",
     StrConst.profileLogoutSubtitle: "您确定要退出吗？",
     StrConst.profileInterestsLabel: "兴趣",
+    StrConst.profileDeleteAccount: "删除账户",
+    StrConst.profileDeleteAccountTitle: "删除账户？",
+    StrConst.profileDeleteAccountSubtitle: "您确定要永久删除您的账户吗？",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "更改密码",
@@ -357,5 +360,7 @@ class Chinese {
     StrConst.successProfileUpdate: "资料更新成功",
     StrConst.successChangePassword: "密码更改成功",
     StrConst.successAddress: "地址更新成功",
+    StrConst.successDeleteAccount: "账户删除成功",
+
   };
 }

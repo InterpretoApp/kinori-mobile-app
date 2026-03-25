@@ -323,6 +323,9 @@ class StrConst {
   static const String profileLogoutTitle = "profile_logout_title";
   static const String profileLogoutSubtitle = "profile_logout_subtitle";
   static const String profileInterestsLabel = "profile_interest_label";
+  static const String profileDeleteAccount = "profile_delete_account";
+  static const String profileDeleteAccountTitle = "profile_delete_account_title";
+  static const String profileDeleteAccountSubtitle = "profile_delete_account_subtitle";
 
   /* -------------------- CHANGE PASSWORD -------------------- */
   static const String changePasswordTitle = "change_password_title";
@@ -375,4 +378,5 @@ class StrConst {
   static const String successProfileUpdate = "success_profile_update";
   static const String successChangePassword = "success_change_password";
   static const String successAddress = "success_address";
+  static const String successDeleteAccount = "success_delete_account";
 }

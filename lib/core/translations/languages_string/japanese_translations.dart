@@ -313,6 +313,9 @@ class Japanese {
     StrConst.profileLogoutTitle: "ログアウトしますか？",
     StrConst.profileLogoutSubtitle: "本当にログアウトしますか？",
     StrConst.profileInterestsLabel: "興味",
+    StrConst.profileDeleteAccount: "アカウントを削除",
+    StrConst.profileDeleteAccountTitle: "アカウントを削除しますか？",
+    StrConst.profileDeleteAccountSubtitle: "アカウントを完全に削除してもよろしいですか？",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "パスワード変更",
@@ -356,5 +359,7 @@ class Japanese {
     StrConst.successProfileUpdate: "プロフィール更新成功",
     StrConst.successChangePassword: "パスワード変更成功",
     StrConst.successAddress: "住所が更新されました",
+    StrConst.successDeleteAccount: "アカウントが正常に削除されました",
+
   };
 }

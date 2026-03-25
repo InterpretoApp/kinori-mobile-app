@@ -24,7 +24,5 @@ class ProfileCtrl extends GetxController {
     Get.changeThemeMode(
       value ? ThemeMode.dark : ThemeMode.light,
     );
-
-
   }
 }

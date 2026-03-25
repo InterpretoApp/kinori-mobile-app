@@ -354,6 +354,32 @@ class _InitService {
     }
   }
 
+  Future<void> deleteAccount({bool isBlocked = false}) async {
+    try {
+      await addFcmTokenApi(isLogout: true);
+
+      await prefs.removeUser();
+      userModel.value = UserModel();
+
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      Get.offAllNamed(AppRoutes.loginScr);
+
+      if(isBlocked){
+        CustomToastMessage.showToast(
+          'Your account has been blocked. Please contact support',
+          ToastType.error,
+        );
+      }else{
+        CustomToastMessage.showToast(StrConst.successLogout.tr, ToastType.success);
+      }
+
+      logger.i('User logged out successfully');
+    } catch (e, stackTrace) {
+      logger.e('Logout failed: $e', stackTrace);
+    }
+  }
+
   Future<void> addFcmTokenApi({bool isLogout = false}) async {
     try {
       String fcmToken = '0';

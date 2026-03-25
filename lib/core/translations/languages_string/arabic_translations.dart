@@ -319,6 +319,9 @@ class Arabic {
     StrConst.profileLogoutTitle: "هل تريد تسجيل الخروج؟",
     StrConst.profileLogoutSubtitle: "هل أنت متأكد أنك تريد تسجيل الخروج",
     StrConst.profileInterestsLabel: "اهتمام",
+    StrConst.profileDeleteAccount: "حذف الحساب",
+    StrConst.profileDeleteAccountTitle: "حذف الحساب؟",
+    StrConst.profileDeleteAccountSubtitle: "هل أنت متأكد أنك تريد حذف حسابك نهائيًا؟",
 
     /* -------------------- CHANGE PASSWORD -------------------- */
     StrConst.changePasswordTitle: "تغيير كلمة المرور",
@@ -363,6 +366,7 @@ class Arabic {
     StrConst.successProfileUpdate: "تم تحديث الملف الشخصي بنجاح",
     StrConst.successChangePassword: "تم تغيير كلمة المرور بنجاح",
     StrConst.successAddress: "تم تحديث العنوان بنجاح",
+    StrConst.successDeleteAccount: "تم حذف الحساب بنجاح",
 
 
 
