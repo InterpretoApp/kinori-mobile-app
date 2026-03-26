@@ -354,29 +354,41 @@ class _InitService {
     }
   }
 
-  Future<void> deleteAccount({bool isBlocked = false}) async {
+  Future<void> deleteAccount() async {
     try {
-      await addFcmTokenApi(isLogout: true);
+      /// CALL DELETE API
+      final res = await userRepo.deleteAccount();
 
-      await prefs.removeUser();
-      userModel.value = UserModel();
+      if (res.isSuccess) {
 
-      await Future.delayed(const Duration(milliseconds: 100));
+        /// Clear local data
+        await prefs.removeUser();
+        userModel.value = UserModel();
 
-      Get.offAllNamed(AppRoutes.loginScr);
+        await Future.delayed(const Duration(milliseconds: 100));
 
-      if(isBlocked){
+        /// Navigate
+        Get.offAllNamed(AppRoutes.loginScr);
+
         CustomToastMessage.showToast(
-          'Your account has been blocked. Please contact support',
-          ToastType.error,
+          StrConst.successDeleteAccount.tr,
+          ToastType.success,
         );
       }else{
-        CustomToastMessage.showToast(StrConst.successLogout.tr, ToastType.success);
+        CustomToastMessage.showToast(
+          res.message,
+          ToastType.error,
+        );
+        return;
       }
-
-      logger.i('User logged out successfully');
+      logger.i('User account deleted successfully');
     } catch (e, stackTrace) {
-      logger.e('Logout failed: $e', stackTrace);
+      logger.e('Account delete failed: $e', stackTrace);
+
+      CustomToastMessage.showToast(
+        "Something went wrong",
+        ToastType.error,
+      );
     }
   }
 

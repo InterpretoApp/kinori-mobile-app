@@ -89,4 +89,24 @@ class UserImpl extends UserRepo{
     }
   }
 
+  @override
+  Future<ApiResponse> deleteAccount() async {
+    try {
+      final res = await apiService.delete(
+        url: UrlConst.deleteAccountUrl,
+      );
+
+      ApiResponse response = ApiResponse.fromJson(res.data);
+
+      if (response.isSuccess) {
+        return response;
+      }
+
+      return response;
+    } catch (e) {
+      logger.e('Error delete account: ${e.toString()}');
+      rethrow;
+    }
+  }
+
 }
